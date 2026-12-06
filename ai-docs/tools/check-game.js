@@ -6,7 +6,7 @@ const html = fs.readFileSync(process.argv[2] || 'GoT-v2.html', 'utf8');
 const scripts = [...html.matchAll(/<script(?: id="[^"]*")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 let els = {};
 const mk = () => { let h = ''; const e = { innerText: '', disabled: false, scrollTop: 0, scrollHeight: 0, kids: [],
-  classList: { add(){}, remove(){} }, appendChild(c){ this.kids.push(c); },
+  cls: new Set(), get classList() { const c = this.cls; return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x) }; }, appendChild(c){ this.kids.push(c); },
   get innerHTML() { return h; }, set innerHTML(v) { h = v; this.kids = []; } }; e.children = [{ innerText: '' }]; return e; };
 let timers = []; const alerts = [];
 const ctx = { console, Date, Math, alert: m => alerts.push(m),
@@ -206,5 +206,17 @@ check('E1 locked during battle', run('buyItem(0)') === false); run('gameState.in
 check('E1 bought book can be learned', run('buyItem(0)') === true && run('learnSkill(0, validSlots(SKILL_DB[gameState.inventory[0].skillId])[0])') === true);
 win(); run('nextStage()');
 check('E1 new stock every stage', run('gameState.shop.length') === 3);
+
+// ---------- C1 prep screen ----------
+const prepOpen = () => !els['prep-modal'].classList.contains('hidden') && run('gameState.screen') === 'prep';
+newGame('Warrior');
+check('C1 prep screen opens before the first stage', prepOpen() && els['prep-stage'].innerText === '1-1', els['prep-enemy'].innerText);
+check('C1 prep has shop / skills / points / equip (disabled) / start buttons', ['prep-shop','prep-skills','prep-points','btn-prep-fight'].every(id => html.includes(`id="${id}"`)) && /id="btn-prep-equip" disabled/.test(html));
+check('C1 win -> no prep until next stage, then prep opens', win() && !prepOpen() && (run('openPrep()') === false) && (run('nextStage()'), prepOpen()) && els['prep-stage'].innerText === '1-2');
+newGame('Warrior'); run(`setStat('hp', 1)`); run('startBattle()'); flush();
+check('C1 loss -> back to prep screen with a note', els['battle-status'].innerText === 'พ่ายแพ้' && prepOpen() && els['prep-note'].innerText.includes('💀'));
+run(`setStat('hp', 9999)`);
+check('C1 press start fight -> battle runs and is won', win());
+check('C1 nextStage blocked unless the stage was won', (newGame('Warrior'), run('nextStage()'), els['stage-val'].innerText === '1-1'));
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

@@ -54,42 +54,6 @@
                     <div class="flex justify-between"><span>MP Max (มานา):</span><span id="stat-mp" class="font-bold text-sky-400">0</span></div>
                 </div>
 
-                <!-- C3: ใส่แต้มอิสระ (ATK / HP / MP เท่านั้น) -->
-                <div class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
-                    <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระคงเหลือ:</span><span id="free-points" class="text-amber-300">0</span></div>
-                    <div class="text-[10px] text-slate-500">key stat ของ Class: <span id="key-stat">-</span> (+3 แต้มอัตโนมัติทุกเลเวล)</div>
-                    <div class="flex gap-1 pt-1">
-                        <button id="btn-pt-atk" onclick="assignPoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
-                        <button id="btn-pt-hp" onclick="assignPoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
-                        <button id="btn-pt-mp" onclick="assignPoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
-                    </div>
-                    <div class="text-[10px] text-slate-500">ใส่แล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
-                </div>
-
-                <!-- Equipped Skills (Q6/Q7/Q11: ช่อง 1–2 สกิลปกติ active, ช่อง 3 active/passive, ช่อง Ultimate) -->
-                <div>
-                    <div class="text-xs font-semibold text-slate-400 mb-1">สกิลที่ติดตั้ง (2 ทั่วไป + 1 active/passive + 1 Ultimate):</div>
-                    <div class="space-y-1">
-                        <div id="skill-1" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
-                            <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 1</span>
-                        </div>
-                        <div id="skill-2" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
-                            <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 2</span>
-                        </div>
-                        <div id="skill-3" class="text-xs p-2 bg-emerald-950/40 rounded border border-emerald-800/60 flex justify-between">
-                            <span>- ว่าง -</span><span class="text-emerald-400">ช่อง 3 (active/passive)</span>
-                        </div>
-                        <div id="skill-ult" class="text-xs p-2 bg-purple-950/40 rounded border border-purple-800/60 flex justify-between">
-                            <span>- ว่าง -</span><span class="text-purple-400 font-semibold">Ultimate</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Q5: ผู้เล่นจัดลำดับการใช้สกิลเอง (เปลี่ยนได้เฉพาะนอกการต่อสู้) -->
-                <div>
-                    <div class="text-xs font-semibold text-slate-400 mb-1">ลำดับการใช้สกิล (บนสุดใช้ก่อน ถ้าคูลดาวน์หมด):</div>
-                    <div id="skill-order" class="space-y-1 text-xs text-slate-500">- ยังไม่มีสกิล active -</div>
-                </div>
             </div>
 
             <!-- Center Panel: Battle Grid & Log -->
@@ -127,8 +91,8 @@
 
                 <!-- Actions / Controls -->
                 <div class="flex gap-2">
-                    <button id="btn-start-battle" onclick="startBattle()" disabled class="flex-1 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
-                        เริ่มการต่อสู้ (Auto Battle)
+                    <button id="btn-start-battle" onclick="openPrep()" disabled class="flex-1 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
+                        🛠️ หน้าเตรียมตัว / เริ่มสู้
                     </button>
                     <button id="btn-next-stage" onclick="nextStage()" disabled class="py-2 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
                         ไปด่านถัดไป ➔
@@ -137,17 +101,81 @@
             </div>
         </div>
 
-        <!-- Inventory / Shop & Class Selection Modal -->
-        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-            <h3 class="text-sm font-bold text-slate-200 mb-2">ช่องเก็บของ & ร้านค้า (กระเป๋า / Skill Book) <span id="bag-count" class="text-xs text-slate-400 font-normal">0/6</span></h3>
-            <div id="inventory-list" class="flex flex-wrap gap-2 min-h-[50px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
-                <span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>
+    </div>
+
+    <!-- C1: หน้าเตรียมตัว — ขึ้นก่อนทุกด่าน (และหลังแพ้) · ร้านค้า สกิล ใส่แต้ม สวมใส่ เริ่มสู้ -->
+    <div id="prep-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 z-40">
+        <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl max-w-4xl mx-auto space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-2">
+                <h2 class="text-lg font-bold text-amber-400">🛠️ เตรียมตัวก่อนด่าน <span id="prep-stage">1-1</span></h2>
+                <div class="text-xs text-slate-300">ศัตรู: <span id="prep-enemy" class="font-bold text-red-300">-</span> · ทอง <span id="prep-gold" class="font-bold text-emerald-400">0</span> G</div>
             </div>
-            <!-- E1: ร้านค้า (สินค้าสุ่มใหม่ทุกด่าน แยกตาม Class สุ่มตาม rank) -->
-            <h3 class="text-sm font-bold text-slate-200 mt-3 mb-2">🛒 ร้านค้า <span class="text-xs text-slate-400 font-normal">(สุ่มสินค้าใหม่ทุกด่าน)</span></h3>
-            <div id="shop-list" class="flex flex-wrap gap-2 min-h-[40px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
-                <span class="text-xs text-slate-500 self-center">เลือก Class ก่อน</span>
+            <div id="prep-note" class="text-xs text-slate-400"></div>
+            <div class="text-xs text-slate-300 bg-slate-900/60 p-2 rounded border border-slate-800">สเตตัสตอนนี้: <span id="prep-stats">-</span></div>
+            <div class="flex flex-wrap gap-2 text-xs">
+                <button onclick="prepGo('prep-shop')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">🛒 ร้านค้า</button>
+                <button onclick="prepGo('prep-skills')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">📘 สกิล</button>
+                <button onclick="prepGo('prep-points')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">⭐ ใส่แต้ม</button>
+                <button id="btn-prep-equip" disabled title="ยังไม่มีไอเทมสวมใส่ (งาน C4)" class="px-3 py-1.5 bg-slate-700 rounded disabled:opacity-40">🛡️ สวมใส่ (เร็ว ๆ นี้)</button>
+                <button onclick="closePrep()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">👁️ ดูสนามรบ</button>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div id="prep-points" class="space-y-2">
+                        <!-- C3: ใส่แต้มอิสระ (ATK / HP / MP เท่านั้น) -->
+                        <div class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
+                            <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระคงเหลือ:</span><span id="free-points" class="text-amber-300">0</span></div>
+                            <div class="text-[10px] text-slate-500">key stat ของ Class: <span id="key-stat">-</span> (+3 แต้มอัตโนมัติทุกเลเวล)</div>
+                            <div class="flex gap-1 pt-1">
+                                <button id="btn-pt-atk" onclick="assignPoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
+                                <button id="btn-pt-hp" onclick="assignPoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
+                                <button id="btn-pt-mp" onclick="assignPoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
+                            </div>
+                            <div class="text-[10px] text-slate-500">ใส่แล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
+                        </div>
+
+                </div>
+                <div id="prep-skills" class="space-y-3">
+                        <!-- Equipped Skills (Q6/Q7/Q11: ช่อง 1–2 สกิลปกติ active, ช่อง 3 active/passive, ช่อง Ultimate) -->
+                        <div>
+                            <div class="text-xs font-semibold text-slate-400 mb-1">สกิลที่ติดตั้ง (2 ทั่วไป + 1 active/passive + 1 Ultimate):</div>
+                            <div class="space-y-1">
+                                <div id="skill-1" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                                    <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 1</span>
+                                </div>
+                                <div id="skill-2" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                                    <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 2</span>
+                                </div>
+                                <div id="skill-3" class="text-xs p-2 bg-emerald-950/40 rounded border border-emerald-800/60 flex justify-between">
+                                    <span>- ว่าง -</span><span class="text-emerald-400">ช่อง 3 (active/passive)</span>
+                                </div>
+                                <div id="skill-ult" class="text-xs p-2 bg-purple-950/40 rounded border border-purple-800/60 flex justify-between">
+                                    <span>- ว่าง -</span><span class="text-purple-400 font-semibold">Ultimate</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Q5: ผู้เล่นจัดลำดับการใช้สกิลเอง (เปลี่ยนได้เฉพาะนอกการต่อสู้) -->
+                        <div>
+                            <div class="text-xs font-semibold text-slate-400 mb-1">ลำดับการใช้สกิล (บนสุดใช้ก่อน ถ้าคูลดาวน์หมด):</div>
+                            <div id="skill-order" class="space-y-1 text-xs text-slate-500">- ยังไม่มีสกิล active -</div>
+                        </div>
+                </div>
+                <div id="prep-shop" class="md:col-span-2">
+                    <!-- E1: กระเป๋า + ร้านค้า -->
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                        <h3 class="text-sm font-bold text-slate-200 mb-2">ช่องเก็บของ & ร้านค้า (กระเป๋า / Skill Book) <span id="bag-count" class="text-xs text-slate-400 font-normal">0/6</span></h3>
+                        <div id="inventory-list" class="flex flex-wrap gap-2 min-h-[50px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
+                            <span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>
+                        </div>
+                        <!-- E1: ร้านค้า (สินค้าสุ่มใหม่ทุกด่าน แยกตาม Class สุ่มตาม rank) -->
+                        <h3 class="text-sm font-bold text-slate-200 mt-3 mb-2">🛒 ร้านค้า <span class="text-xs text-slate-400 font-normal">(สุ่มสินค้าใหม่ทุกด่าน)</span></h3>
+                        <div id="shop-list" class="flex flex-wrap gap-2 min-h-[40px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
+                            <span class="text-xs text-slate-500 self-center">เลือก Class ก่อน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button id="btn-prep-fight" onclick="startBattle()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">⚔️ เริ่มสู้</button>
         </div>
     </div>
 
@@ -564,7 +592,8 @@
             player: null,
             enemy: null,  // แม่แบบศัตรูของด่าน (ไม่ถูกแก้ระหว่างสู้ จึงรีเซ็ตทุกครั้งที่สู้ใหม่ — งาน A2)
             inventory: [],
-            inBattle: false
+            inBattle: false,
+            screen: 'class' // C1: 'class' | 'prep' | 'battle' | 'result' | 'tournament'
         };
 
         // ที่อ่านสเตตัสผู้เล่นที่เดียว ทั้งหน้าจอและการต่อสู้ใช้ฟังก์ชันนี้ (งาน A4)
@@ -667,9 +696,35 @@
             });
             updateSkillOrderUI(s);
 
+            // C1: หัวหน้าเตรียมตัว
+            document.getElementById('prep-stage').innerText = inTournament ? 'Tournament' : `${gameState.phase}-${gameState.subStage}`;
+            document.getElementById('prep-enemy').innerText = gameState.enemy ? `${gameState.enemy.avatar} ${gameState.enemy.name} (HP ${gameState.enemy.hp} · ATK ${gameState.enemy.atk})` : '-';
+            document.getElementById('prep-gold').innerText = gameState.gold;
+            document.getElementById('prep-stats').innerText = `ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp} · แต้มอิสระ ${p.freePoints}`;
+
             updateInventoryUI();
             updateShopUI();
             updateBoard();
+        }
+
+        // C1: หน้าเตรียมตัว (ร้านค้า / สกิล / ใส่แต้ม / สวมใส่ / เริ่มสู้) ขึ้นก่อนทุกด่านและหลังแพ้
+        function openPrep(note) {
+            if (!gameState.player || gameState.inBattle || !gameState.enemy) return false;
+            if (gameState.screen === 'result' || gameState.screen === 'tournament') return false; // ชนะแล้วต้องกดไปด่านถัดไปก่อน
+            gameState.screen = 'prep';
+            if (note !== undefined) document.getElementById('prep-note').innerText = note;
+            document.getElementById('prep-modal').classList.remove('hidden');
+            updateUI();
+            return true;
+        }
+
+        function closePrep() {
+            document.getElementById('prep-modal').classList.add('hidden');
+        }
+
+        function prepGo(id) {
+            const el = document.getElementById(id);
+            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function updateBoard() {
@@ -696,11 +751,15 @@
             document.getElementById('btn-start-battle').disabled = false;
             document.getElementById('btn-next-stage').disabled = true;
             document.getElementById('battle-status').innerText = 'พร้อมต่อสู้';
-            updateUI(); // งาน A5: อัปเดตทั้งหน้าจอ (ป้ายด่าน ชื่อ อวตาร) ไม่ใช่แค่กระดาน
+            gameState.screen = 'stage';
+            openPrep('เตรียมตัวให้พร้อม แล้วกด "เริ่มสู้" (ระหว่างสู้เปลี่ยนอะไรไม่ได้)'); // C1 (เรียก updateUI ให้ด้วย — งาน A5)
         }
 
         function startBattle() {
             if (gameState.inBattle) return;
+            if (gameState.screen !== 'prep') return; // C1: เริ่มสู้ได้จากหน้าเตรียมตัวเท่านั้น
+            closePrep();
+            gameState.screen = 'battle';
             gameState.inBattle = true;
             document.getElementById('btn-start-battle').disabled = true;
             document.getElementById('battle-status').innerText = 'กำลังต่อสู้...';
@@ -852,17 +911,21 @@
 
                 document.getElementById('btn-next-stage').disabled = false;
                 document.getElementById('battle-status').innerText = 'ชนะการต่อสู้';
+                gameState.screen = 'result';
             } else {
                 const why = result.winner === 'draw' ? 'หมดเวลา' : 'พ่ายแพ้';
                 log(`💀 ${why}! กรุณาลองใหม่อีกครั้ง (ศัตรูจะกลับมา HP เต็ม ${gameState.enemy.hp})`);
                 document.getElementById('btn-start-battle').disabled = false;
                 document.getElementById('battle-status').innerText = 'พ่ายแพ้';
+                gameState.screen = 'stage';
+                // C1: แพ้แล้วกลับหน้าเตรียมตัวทันที
+                openPrep(`💀 ${why}ในด่านนี้ (ศัตรูเหลือ HP ${result.enemyHp}) ลองซื้อสกิล ใส่แต้ม หรือจัดลำดับสกิลใหม่ แล้วสู้อีกครั้ง`);
             }
             updateUI();
         }
 
         function nextStage() {
-            if (gameState.inBattle) return;
+            if (gameState.inBattle || gameState.screen !== 'result') return; // C1: ต้องชนะก่อน
             if(gameState.subStage < gameState.maxSubStage) {
                 gameState.subStage++;
             } else {
@@ -911,6 +974,8 @@
         }
 
         function triggerTournament() {
+            gameState.screen = 'tournament';
+            closePrep();
             updateUI();
             log(`🏆 ยินดีด้วย! คุณผ่าน Phase สุดท้ายเข้าสู่รอบ "แพ้คัดออก (Tournament)"`);
             document.getElementById('btn-start-battle').disabled = true;
