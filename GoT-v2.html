@@ -143,6 +143,11 @@
             <div id="inventory-list" class="flex flex-wrap gap-2 min-h-[50px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
                 <span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>
             </div>
+            <!-- E1: ร้านค้า (สินค้าสุ่มใหม่ทุกด่าน แยกตาม Class สุ่มตาม rank) -->
+            <h3 class="text-sm font-bold text-slate-200 mt-3 mb-2">🛒 ร้านค้า <span class="text-xs text-slate-400 font-normal">(สุ่มสินค้าใหม่ทุกด่าน)</span></h3>
+            <div id="shop-list" class="flex flex-wrap gap-2 min-h-[40px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
+                <span class="text-xs text-slate-500 self-center">เลือก Class ก่อน</span>
+            </div>
         </div>
     </div>
 
@@ -261,6 +266,63 @@
         // ---- D4: เกจ Ultimate (01_Rules ตกลงแล้ว: สะสมเมื่อตีโดนและโดนตี เต็มแล้วใช้อัตโนมัติ) ----
         // ⚠️ ASSUMPTION: แต้มเกจต่อครั้ง รอตาราง B3 (ขนาดเกจอยู่ในแต่ละ Ultimate ใน SKILL_DB)
         const ULT_RULES = { GAUGE_PER_HIT_DEALT: 15, GAUGE_PER_HIT_TAKEN: 15 };
+
+        // ---- E1 (Q7 คำตอบเจ้านาย): ร้านค้าแสดงสกิลตาม Class และมี rank ที่กำหนดโอกาสปรากฏ ----
+        // ⚠️ ASSUMPTION ทั้งหมด รอตาราง B5: ชื่อ rank, โอกาส, ราคา, จำนวนสินค้า, ใครซื้อได้
+        const SHOP = {
+            SLOTS: 3,                                   // จำนวนสินค้าต่อด่าน
+            RANKS: {
+                C: { weight: 60, price: 30 },           // โอกาสสัมพัทธ์ 60 : 30 : 10
+                B: { weight: 30, price: 60 },
+                A: { weight: 10, price: 120 }
+            },
+            // rank ของแต่ละสกิล และ Class (สาย Lv1) ที่เห็นสกิลนี้ในร้าน · ไม่ระบุ classes = ทุก Class
+            ITEMS: {
+                slash:          { rank: 'C', classes: ['Warrior'] },
+                fireball:       { rank: 'C', classes: ['Mage'] },
+                quick_strike:   { rank: 'C', classes: ['Rogue'] },
+                power_smash:    { rank: 'C' },
+                sharp_edge:     { rank: 'B' },
+                iron_skin:      { rank: 'B' },
+                power_slash:    { rank: 'B', classes: ['Warrior'] },
+                holy_strike:    { rank: 'B', classes: ['Warrior'] },
+                sword_qi:       { rank: 'B', classes: ['Warrior'] },
+                fire_tornado:   { rank: 'B', classes: ['Mage'] },
+                guardian_bolt:  { rank: 'B', classes: ['Mage'] },
+                curse_bolt:     { rank: 'B', classes: ['Mage'] },
+                shadow_strike:  { rank: 'B', classes: ['Rogue'] },
+                execute:        { rank: 'B', classes: ['Rogue'] },
+                riposte_thrust: { rank: 'B', classes: ['Rogue'] },
+                omega_buster:   { rank: 'A' },
+                meteor_fall:    { rank: 'A' },
+                last_stand:     { rank: 'A' }
+            }
+        };
+
+        function shopPool(classGroup) {
+            return Object.keys(SHOP.ITEMS).filter(id => {
+                const it = SHOP.ITEMS[id];
+                return !it.classes || it.classes.includes(classGroup);
+            });
+        }
+
+        // สุ่มสินค้า SLOTS ชิ้น ไม่ซ้ำกัน: สุ่ม rank ตามโอกาสก่อน แล้วสุ่มสกิลใน rank นั้น (rng ส่งเข้ามาได้เพื่อทดสอบ)
+        function rollShop(classGroup, rng = Math.random) {
+            const pool = shopPool(classGroup);
+            const stock = [];
+            while (stock.length < SHOP.SLOTS && pool.length) {
+                const ranks = Object.keys(SHOP.RANKS).filter(rk => pool.some(id => SHOP.ITEMS[id].rank === rk));
+                let r = rng() * ranks.reduce((a, rk) => a + SHOP.RANKS[rk].weight, 0);
+                let k = 0;
+                while (k < ranks.length - 1 && r >= SHOP.RANKS[ranks[k]].weight) { r -= SHOP.RANKS[ranks[k]].weight; k++; }
+                const inRank = pool.filter(id => SHOP.ITEMS[id].rank === ranks[k]);
+                const id = inRank[Math.floor(rng() * inRank.length)];
+                pool.splice(pool.indexOf(id), 1);
+                const rank = SHOP.ITEMS[id].rank;
+                stock.push({ ...makeSkillBook(id), rank, buyPrice: SHOP.RANKS[rank].price });
+            }
+            return stock;
+        }
 
         // ⚠️ ASSUMPTION (Q12: v2 ผู้เล่นต้องชนะได้): ตัวคูณสเตตัสศัตรูชั่วคราว จนกว่าจะมีตาราง B1
         // ค่าที่เลือก: จำลองทั้ง 3 Class เล่นครบ 9 ด่านโดยไม่เรียนสกิลเพิ่ม ชนะครบทุกด่าน และบอส Phase 3 ยังสูสี
@@ -525,7 +587,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { BATTLE_RULES, ULT_RULES, CLASS_LV2, EVOLUTION, pickEvolution, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { SHOP, rollShop, shopPool, buyItem, BATTLE_RULES, ULT_RULES, CLASS_LV2, EVOLUTION, pickEvolution, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -606,6 +668,7 @@
             updateSkillOrderUI(s);
 
             updateInventoryUI();
+            updateShopUI();
             updateBoard();
         }
 
@@ -627,6 +690,7 @@
 
         function setupStage() {
             gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage);
+            gameState.shop = rollShop(gameState.player.classGroup); // E1: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
 
             log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
             document.getElementById('btn-start-battle').disabled = false;
@@ -663,6 +727,38 @@
                 }, ev.t * ms);
             });
             setTimeout(done, (result.time + 1) * ms);
+        }
+
+        // ---- E1: ซื้อของ (ทองต้องพอ กระเป๋าต้องว่าง ห้ามระหว่างสู้) ----
+        function buyItem(index) {
+            const p = gameState.player;
+            const item = (gameState.shop || [])[index];
+            if (!p || !item || gameState.inBattle) return false;
+            if (gameState.gold < item.buyPrice) { log(`❌ ทองไม่พอซื้อ [${item.name}] (${gameState.gold}/${item.buyPrice}G)`); return false; }
+            if (gameState.inventory.length >= bagCapacity(p)) { log(`❌ กระเป๋าเต็ม ซื้อ [${item.name}] ไม่ได้`); return false; }
+            gameState.gold -= item.buyPrice;
+            const { rank, buyPrice, ...book } = item;
+            gameState.inventory.push(book);
+            gameState.shop.splice(index, 1);
+            log(`🛒 ซื้อ [${item.name}] ราคา ${buyPrice}G (เหลือ ${gameState.gold}G)`);
+            updateUI();
+            return true;
+        }
+
+        function updateShopUI() {
+            const box = document.getElementById('shop-list');
+            const stock = gameState.shop || [];
+            if (stock.length === 0) { box.innerHTML = `<span class="text-xs text-slate-500 self-center">ของหมดแล้ว รอด่านถัดไป</span>`; return; }
+            box.innerHTML = '';
+            const rankColor = { C: 'text-slate-300', B: 'text-sky-300', A: 'text-amber-300' };
+            stock.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
+                const dis = (gameState.inBattle || gameState.gold < item.buyPrice) ? 'disabled' : '';
+                el.innerHTML = `<span><b class="${rankColor[item.rank] || ''}">[${item.rank}]</b> ${item.name}</span>
+                    <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`;
+                box.appendChild(el);
+            });
         }
 
         // ---- C3: ใส่แต้มอิสระทีละ 1 แต้ม (ATK/HP/MP เท่านั้น, ห้ามเกินแต้มที่มี, ห้ามระหว่างสู้) ----
