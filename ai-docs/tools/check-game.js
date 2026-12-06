@@ -42,9 +42,9 @@ newGame('Warrior');
 check('win 1-1', win());
 run('nextStage()');
 check('A5 stage label updates immediately', els['stage-val'].innerText === '1-2', els['stage-val'].innerText);
-const dmgBefore = run(`simulateBattle(getPlayerStats(), gameState.enemy).events[0].dmg`);
+const dmgBefore = run(`simulateBattle(getPlayerStats(), gameState.enemy).events.find(e => e.actor === 'player').dmg`);
 run(`setStat('atk', 100)`);
-const dmgAfter = run(`simulateBattle(getPlayerStats(), gameState.enemy).events[0].dmg`);
+const dmgAfter = run(`simulateBattle(getPlayerStats(), gameState.enemy).events.find(e => e.actor === 'player').dmg`);
 check('A4 setStat atk -> screen', els['stat-atk'].innerText.startsWith('100'), els['stat-atk'].innerText);
 check('A4 setStat atk -> damage', dmgAfter > dmgBefore, `${dmgBefore} -> ${dmgAfter}`);
 run(`gameState.inventory.push({type:'equip', name:'Test Shield', atk:5, def:7, price:1}); updateUI()`);
@@ -121,8 +121,8 @@ for (const cls of ['Warrior', 'Mage', 'Rogue']) for (const st of ['atk', 'hp', '
 
 
 // ---------- D4 Ultimate gauge ----------
-newGame('Warrior');
-const dummy = `{ name: 'Dummy', hp: 999999, atk: 5, def: 0 }`;
+newGame('Warrior'); run(`setStat('spd', 10)`); // same speed as the dummy: 1 action per second each (K 10 ÷ SPD 10)
+const dummy = `{ name: 'Dummy', hp: 999999, atk: 5, def: 0, spd: 10 }`;
 const ultTimes = id => { run(`gameState.player.skills[ULT_SLOT] = '${id}'`);
   return run(`simulateBattle(getPlayerStats(), ${dummy}, { rules: { MAX_TIME: 30 } }).events.filter(e => e.ult).map(e => e.t)`); };
 const perSec = run('ULT_RULES.GAUGE_PER_HIT_DEALT + ULT_RULES.GAUGE_PER_HIT_TAKEN');
@@ -226,5 +226,13 @@ check('C1 nextStage blocked unless the stage was won', (newGame('Warrior'), run(
 check('B1 9 stages in the table; enemy matches the table', Object.keys(run('ENEMY_TABLE')).length === 9 && ['1-1','2-3','3-3'].every(k => { const [ph, sb] = k.split('-').map(Number); const e = run(`makeEnemy(${ph}, ${sb})`), t = run(`ENEMY_TABLE['${k}']`); return e.hp === t.hp && e.atk === t.atk && e.def === t.def; }));
 newGame('Warrior'); const g0 = run('gameState.gold'); win();
 check('B1 win reward = table gold and EXP', run('gameState.gold') === g0 + run("ENEMY_TABLE['1-1'].gold") && run('gameState.player.totalExp') === run("ENEMY_TABLE['1-1'].exp"));
+
+// ---------- D2 SPD ----------
+check('D2 action interval = K / SPD (K 10): SPD 10 -> 1 s, SPD 5 -> 2 s, no SPD -> 1 s', run('actionInterval(10)') === 1 && run('actionInterval(5)') === 2 && run('actionInterval(0)') === 1);
+newGame('Rogue');
+const acts = spd => { run(`setStat('spd', ${spd})`); return run(`simulateBattle(getPlayerStats(), { name: 'Dummy', hp: 999999, atk: 1, def: 0, spd: 5 }, { rules: { MAX_TIME: 20 } }).events.filter(e => e.actor === 'player').length`); };
+const slow = acts(5), fast = acts(20);
+check('D2 higher SPD -> more actions in the same time (SPD 5 vs 20 over 20 s)', slow === 10 && fast === 40, `${slow} vs ${fast}`);
+check('D2 enemy SPD from the B1 table', Object.values(run('ENEMY_TABLE')).every(r => r.spd > 0) && run('makeEnemy(1,1).spd') === run("ENEMY_TABLE['1-1'].spd"));
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
