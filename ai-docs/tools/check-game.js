@@ -198,7 +198,7 @@ newGame('Warrior');
 const books = () => run(`gameState.shop.filter(i => i.type === 'book')`);
 check('E1 shop has 3 skill books, no duplicates (+ C4 equipment)', books().length === 3 && new Set(books().map(i => i.skillId)).size === 3, books().map(i => i.rank + ":" + i.skillId).join(", "));
 let cnt = { C: 0, B: 0, A: 0 }; const seed = 1; const rng = `(() => { let x = ${seed}; return () => (x = (x * 16807) % 2147483647) / 2147483647; })()`;
-const ranks = run(`(() => { const r = ${rng}; const out = []; for (let i = 0; i < 2000; i++) out.push(rollShop('Warrior', r)[0].rank); return out; })()`);
+const ranks = run(`(() => { const r = ${rng}; const out = []; for (let i = 0; i < 2000; i++) rollShop('Warrior', r).filter(x => x.type === 'book').forEach(x => out.push(x.rank)); return out; })()`);
 ranks.forEach(r => cnt[r]++);
 check('E1 rank sets the chance to appear (C most, A least)', cnt.C > cnt.B && cnt.B > cnt.A && cnt.A > 0, JSON.stringify(cnt));
 run('gameState.gold = 200'); const item0 = run('gameState.shop[0]');
@@ -210,7 +210,7 @@ run('gameState.gold = 999; gameState.inventory = Array.from({length: bagCapacity
 check('E1 full bag -> cannot buy', run('buyItem(0)') === false && run('gameState.gold') === 999);
 run('gameState.inventory = []; gameState.inBattle = true');
 check('E1 locked during battle', run('buyItem(0)') === false); run('gameState.inBattle = false');
-check('E1 bought book can be learned', run('buyItem(0)') === true && run('learnSkill(0, validSlots(SKILL_DB[gameState.inventory[0].skillId])[0])') === true);
+check('E1 bought book can be learned', run(`buyItem(gameState.shop.findIndex(i => i.type === 'book'))`) === true && run('learnSkill(0, validSlots(SKILL_DB[gameState.inventory[0].skillId])[0])') === true);
 win(); run('nextStage()');
 check('E1 new stock every stage', books().length === 3);
 
@@ -366,4 +366,13 @@ flush();
 check('FX: effects clear after the fight', cells.every(c => !c.classList.contains('fx-shake')));
 }
 
+
+// ---------- UX (boss 2026-12-07): can't-use alert goes to the shop, shop sorted by price ----------
+{
+newGame('Warrior');
+check('Shop sorted from highest to lowest price', ['Warrior','Mage','Rogue'].every(c => { for (let k = 0; k < 30; k++) { const st = run(`rollShop('${c}')`); if (st.some((x, i) => i && x.buyPrice > st[i - 1].buyPrice)) return false; } return true; }));
+run(`gameState.inventory = [makeEquip('wand', 'C', 'Mage'), makeSkillBook('fire_tornado')]; prepTab('char'); updateUI()`);
+check('Bag: item that cannot be equipped shows an alert button to the shop tab', els['char-bag-list'].kids[0].innerHTML.includes("onclick=\"prepTab('shop')\"") && els['char-bag-list'].kids[0].innerHTML.includes('ใส่ไม่ได้'));
+check('Bag: book that cannot be learned shows the same alert button', els['skill-bag-list'].kids[0].innerHTML.includes("onclick=\"prepTab('shop')\"") && els['skill-bag-list'].kids[0].innerHTML.includes('เรียนไม่ได้'));
+}
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

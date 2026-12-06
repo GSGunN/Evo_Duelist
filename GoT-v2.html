@@ -546,7 +546,8 @@
                 const id = eqPool.splice(Math.floor(rng() * eqPool.length), 1)[0];
                 stock.push({ ...makeEquip(id, rank, classGroup), buyPrice: EQUIP_RANKS[rank].price });
             }
-            return stock;
+            // UX (เจ้านาย 2026-12-07): เรียงสินค้าจากราคาสูงไปต่ำ (ราคาเท่ากันคงลำดับเดิม)
+            return stock.sort((a, b) => b.buyPrice - a.buyPrice);
         }
 
         // ---- งาน B1 / D1: ตารางศัตรู 9 ด่าน + รางวัลต่อด่าน ----
@@ -1392,6 +1393,10 @@
         }
 
         // กระเป๋าแสดงใน 3 แท็บ: ตัวละคร (ใส่อุปกรณ์) · สกิล (เรียน Skill Book) · ร้านค้า (ขาย)
+        // UX (เจ้านาย 2026-12-07): ของที่ใส่/เรียนไม่ได้ กดปุ่มเตือนแล้วไปแท็บร้านค้า (ขายทิ้งได้)
+        function cantUseBtn(text) {
+            return `<button onclick="prepTab('shop')" title="ไปแท็บร้านค้าเพื่อขาย" class="px-2 py-0.5 bg-red-900/60 hover:bg-red-800 text-red-200 rounded text-[10px]">⚠️ ${text} · ไปร้านค้า ➔</button>`;
+        }
         function bagRow(item, index, mode) {
             const el = document.createElement('div');
             el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex flex-wrap items-center justify-between gap-2';
@@ -1407,11 +1412,11 @@
                 if (item.type === 'equip') {
                     const ce = canEquip(gameState.player, item);
                     action = ce.ok ? `<button ${dis} onclick="equipItem(${index})" class="px-2 py-0.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded text-[10px] disabled:opacity-40">ใส่</button>`
-                                   : `<span class="text-[10px] text-red-300">ใส่ไม่ได้: ${ce.reason}</span>`;
+                                   : cantUseBtn(`ใส่ไม่ได้: ${ce.reason}`);
                 } else action = `<button onclick="prepTab('skills')" class="text-[10px] text-sky-300 underline">ไปเรียนที่แท็บสกิล</button>`;
             } else if (sk) {
                 const rule = canLearnSkill(gameState.player, sk.id);
-                action = !rule.ok ? `<span class="text-[10px] text-red-300">เรียนไม่ได้: ${rule.reason}</span>`
+                action = !rule.ok ? cantUseBtn(`เรียนไม่ได้: ${rule.reason}`)
                     : validSlots(sk).map(slot =>
                         `<button ${dis} onclick="learnSkill(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`).join(' ');
             }
