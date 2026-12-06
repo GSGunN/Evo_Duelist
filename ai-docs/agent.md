@@ -121,7 +121,7 @@ Note: bug IDs B1–B7 clash with task IDs B1–B5. Always write "bug B1" or "tas
 
 ## 8. v2 tasks (04_Tasks) — status as of 2026-12-06
 
-Done: **A1**, plus **A2–A5** in the new file `GoT-v2.html` (built 2026-12-06; `GoT.html` is untouched; not yet marked in the xlsx). Build later tasks on `GoT-v2.html`. Everything else is not started or awaiting a draft.
+Done: **A1**, plus **A2–A6** in the new file `GoT-v2.html` (built 2026-12-06; `GoT.html` is untouched; not yet marked in the xlsx). **C2 partly done:** EXP now levels up at 100 per level (⚠️ ASSUMPTION until task B1; no stat points yet). A6 only stops the repeat evolution (Q10 still open). Check: `node ai-docs/tools/check-a2-a6.js GoT-v2.html`. Build later tasks on `GoT-v2.html`. Everything else is not started or awaiting a draft.
 
 | Group | Tasks | Waiting on |
 |---|---|---|

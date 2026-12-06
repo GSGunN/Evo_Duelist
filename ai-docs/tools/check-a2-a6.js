@@ -78,4 +78,20 @@ check('A4 direct edit base.atk -> screen', els['stat-atk'].innerText.startsWith(
 // equip item counted once in both places
 run(`gameState.inventory.push({type:'equip', name:'Test Sword', atk:5, price:1}); updateUI()`);
 check('A4 equip item adds to screen and battle', els['stat-atk'].innerText === '12 (+5)' && run('getPlayerStats().atk') === 12, els['stat-atk'].innerText);
+
+// A6 + C2(partial): full run with a strong Warrior
+timers = []; els['combat-log'] = mk();
+run(`Object.assign(gameState,{phase:1,subStage:1,gold:50,inventory:[]}); selectClass('Warrior'); setStat('atk', 400); setStat('hp', 5000)`);
+const seen = [];
+for (let i=0;i<9;i++) { run('startBattle()'); flush();
+  seen.push({ stage: els['stage-val'].innerText, exp: els['char-exp'].innerText, lvl: els['char-lvl'].innerText, name: els['char-name'].innerText, atk: run('gameState.player.base.atk') });
+  run('nextStage()'); }
+const evoLogs = logText().filter(x => x.includes('ร่างใหม่ของคุณคือ'));
+check('A6 evolves exactly once over 3 phases', evoLogs.length === 1, `(${evoLogs.length})`);
+check('A6 ATK +20 only once', run('gameState.player.base.atk') === 420, run('gameState.player.base.atk'));
+check('A6 name not duplicated', !/ร่าง 2.*ร่าง 2/.test(run('gameState.player.name')) && run('gameState.player.name') === 'Warrior Berserker (ร่าง 2)', run('gameState.player.name'));
+check('A6 tournament reached', logText().some(x => x.includes('Tournament')) && logs.some(x => x.startsWith('ALERT')));
+check('B6 EXP never shown above 100', seen.every(x => +x.exp < 100), seen.map(x => x.exp + '@LV' + x.lvl).join(' '));
+check('B6 level goes up (9 wins x 40 = 360 EXP -> LV4, 60/100)', run('gameState.player.lvl') === 4 && run('gameState.player.exp') === 60);
+check('Ult still unlocks after 2nd win', logText().filter(x => x.includes('Ultimate ปลดล็อค')).length === 1);
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok?0:1);
