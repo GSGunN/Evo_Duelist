@@ -1,0 +1,24 @@
+﻿กติกาวิวัฒนาการ Lv1 → Lv2 และตัวจำลอง,,,,,,,
+"ผู้เล่นใส่แต้มได้เฉพาะ ATK, HP, MP จึงตัดสินจากสัดส่วน 3 กลุ่มนี้ (DEF/SPD ถูกกำหนดโดยอาชีพ)",,,,,,,
+,,,,,,,
+เกณฑ์ลูกผสม (สัดส่วนต่ำสุด),0.25,สมมติฐาน ใช้กับ Wuxia Hero เท่านั้น (Warrior ที่มีแต้ม MP และ ATK อย่างละ ≥ เกณฑ์),,,,,
+,,,,,,,
+สาย (Lv1),แต้มมากสุดคือ ATK,แต้มมากสุดคือ HP,แต้มมากสุดคือ MP,กรณีพิเศษ (ตรวจก่อน),,,
+Warrior,Berserker,Paladin,Wuxia Hero,MP และ ATK ต่างก็ ≥ เกณฑ์ → Wuxia Hero,,,
+Mage,Archmage,Warden,Warlock,-,,,
+Rogue,Assassin,Duelist,Shadow,-,,,
+แต้มเสมอกันตามลำดับ ATK > HP > MP จำนวนแต้มรวมและอัตราแปลงแต้มเป็นสเตตัสรอตาราง B1,,,,,,,
+,,,,,,,
+ตัวจำลอง (กรอกช่องสีน้ำเงิน) – ตัวอย่างใช้ 10 แต้ม เพื่อแสดงว่าทั้ง 9 อาชีพเข้าได้จริง,,,,,,,
+สาย (Lv1),แต้ม ATK,แต้ม HP,แต้ม MP,แต้มรวม,ผลวิวัฒนาการ,ผลที่คาดหวัง,ตรงกัน?
+Warrior,7,2,1,10,Berserker,Berserker,ตรง
+Warrior,2,7,1,10,Paladin,Paladin,ตรง
+Warrior,4,2,4,10,Wuxia Hero,Wuxia Hero,ตรง
+Mage,6,1,3,10,Archmage,Archmage,ตรง
+Mage,1,6,3,10,Warden,Warden,ตรง
+Mage,2,1,7,10,Warlock,Warlock,ตรง
+Rogue,6,2,2,10,Assassin,Assassin,ตรง
+Rogue,2,6,2,10,Duelist,Duelist,ตรง
+Rogue,2,2,6,10,Shadow,Shadow,ตรง
+,,,,,,,
+ตรวจทั้งหมด,ผ่านครบ 9 แถว,,,,,,

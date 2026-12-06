@@ -361,8 +361,10 @@
             const s = getPlayerStats();
 
             document.getElementById('gold-val').innerText = gameState.gold;
-            document.getElementById('stage-val').innerText = `${gameState.phase}-${gameState.subStage}`;
-            document.getElementById('phase-val').innerText = gameState.phase;
+            // หลังจบ Phase สุดท้าย phase จะเป็น maxPhase + 1 จึงต้องแสดงเป็น Tournament แทน "4-1"
+            const inTournament = gameState.phase > gameState.maxPhase;
+            document.getElementById('stage-val').innerText = inTournament ? 'Tournament' : `${gameState.phase}-${gameState.subStage}`;
+            document.getElementById('phase-val').innerText = inTournament ? '-' : gameState.phase;
 
             document.getElementById('char-class').innerText = p.classGroup;
             document.getElementById('char-avatar').innerText = s.avatar;
@@ -370,6 +372,9 @@
             document.getElementById('char-lvl').innerText = p.lvl;
             document.getElementById('char-exp').innerText = p.exp;
             document.getElementById('char-exp-max').innerText = PROGRESSION.EXP_PER_LEVEL;
+            // ป้ายวิวัฒนาการถัดไป: เดิมค้างที่ "Phase 1 End" ตลอดเกม
+            const canEvolve = p.evolutions < PROGRESSION.MAX_EVOLUTIONS && gameState.phase < gameState.maxPhase;
+            document.getElementById('next-evo-stage').innerText = canEvolve ? `Phase ${gameState.phase} End` : '- (วิวัฒนาการแล้ว)';
 
             // แสดงสเตตัสรวม และวงเล็บคือส่วนที่มาจากไอเทม
             document.getElementById('stat-atk').innerText = `${s.atk} (+${s.items.atk})`;

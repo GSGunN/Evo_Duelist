@@ -94,4 +94,12 @@ check('A6 tournament reached', logText().some(x => x.includes('Tournament')) && 
 check('B6 EXP never shown above 100', seen.every(x => +x.exp < 100), seen.map(x => x.exp + '@LV' + x.lvl).join(' '));
 check('B6 level goes up (9 wins x 40 = 360 EXP -> LV4, 60/100)', run('gameState.player.lvl') === 4 && run('gameState.player.exp') === 60);
 check('Ult still unlocks after 2nd win', logText().filter(x => x.includes('Ultimate ปลดล็อค')).length === 1);
+
+// Small UI bugs: header after Tournament, next-evolution label
+check('Tournament header shows Tournament, not 4-1', els['stage-val'].innerText === 'Tournament' && els['phase-val'].innerText === '-', els['stage-val'].innerText + ' / Phase ' + els['phase-val'].innerText);
+timers = []; run(`Object.assign(gameState,{phase:1,subStage:1,gold:50,inventory:[]}); selectClass('Mage')`);
+const evoBefore = els['next-evo-stage'].innerText;
+run(`setStat('atk', 400); setStat('hp', 5000)`);
+for (let i=0;i<3;i++){ run('startBattle()'); flush(); run('nextStage()'); }
+check('Next-evolution label updates after evolving', evoBefore === 'Phase 1 End' && els['next-evo-stage'].innerText.startsWith('-'), `${evoBefore} -> ${els['next-evo-stage'].innerText}`);
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok?0:1);
