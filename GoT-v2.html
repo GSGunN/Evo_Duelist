@@ -33,6 +33,7 @@
             <div class="text-right">
                 <div class="text-sm font-semibold text-emerald-400">ทอง: <span id="gold-val">50</span> G</div>
                 <div class="text-xs text-slate-400">ด่านปัจจุบัน: <span id="stage-val" class="text-slate-200 font-bold">1-1</span> (Phase <span id="phase-val">1</span>)</div>
+                <button id="btn-help" onclick="showHelp()" class="mt-1 px-3 py-1 bg-sky-700 hover:bg-sky-600 text-white rounded-lg text-xs font-bold">❓ วิธีเล่น / จุดเด่นแต่ละคลาส</button>
             </div>
         </header>
 
@@ -233,6 +234,17 @@
         </div>
     </div>
 
+    <!-- UX (เจ้านาย 2026-12-07): ปุ่มวิธีเล่น — บอกว่าทำอะไรได้บ้างและจุดเด่นของแต่ละคลาส -->
+    <div id="help-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[65]" onclick="if (event.target === this) closeHelp()">
+        <div class="bg-slate-800 border border-slate-600 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center p-4 border-b border-slate-700">
+                <h2 class="text-lg font-bold text-amber-400">❓ วิธีเล่น</h2>
+                <button id="btn-help-close" onclick="closeHelp()" class="w-8 h-8 flex items-center justify-center bg-slate-700 hover:bg-red-700 rounded-full">✕</button>
+            </div>
+            <div id="help-body" class="p-4 overflow-y-auto text-xs space-y-3"></div>
+        </div>
+    </div>
+
     <!-- UX (เจ้านาย 2026-12-07): หน้าต่างยืนยัน Yes/No (แต้มอัปเกรดเหลือ / เรียนสกิลทับช่องที่มีอยู่) -->
     <div id="confirm-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-[70]">
         <div class="bg-slate-800 border border-amber-600/60 p-5 rounded-2xl max-w-sm w-full space-y-3">
@@ -293,6 +305,7 @@
                     <span class="text-[10px] text-slate-400">เน้น SPD & Crit</span>
                 </button>
             </div>
+            <button onclick="showHelp()" class="w-full py-2 bg-sky-700 hover:bg-sky-600 text-white rounded-lg text-sm font-bold">❓ วิธีเล่น / ดูจุดเด่นของแต่ละคลาส</button>
         </div>
     </div>
 
@@ -1668,6 +1681,52 @@
             gameState.inventory.splice(index, 1);
             updateUI();
         }
+
+        // ---- UX (เจ้านาย 2026-12-07): ปุ่มวิธีเล่น — บอกว่าทำอะไรได้บ้างและจุดเด่นของแต่ละคลาส ----
+        // ⚠️ จุดเด่นของคลาสอ่านจากตัวเลขสเตตัสที่ยังเป็นค่าสมมติ (ยังไม่อนุมัติ) ถ้าตัวเลขเปลี่ยน ให้ทบทวนข้อความด้านล่างด้วย
+        // ตัวเลขสเตตัสที่โชว์ดึงจาก CLASS_DATA / CLASS_LV2 โดยตรง จึงไม่คลาดเคลื่อน
+        const HELP_STEPS = [
+            ['⚔️ เป้าหมาย', 'ชนะ 9 ด่าน (3 Phase × 3 ด่าน) ด่านสุดท้ายของแต่ละ Phase คือบอส ชนะครบแล้วเข้ารอบ Tournament'],
+            ['🛠️ หน้าเตรียมตัว', 'ขึ้นก่อนทุกด่าน การต่อสู้เป็นแบบอัตโนมัติ และเปลี่ยนอะไรระหว่างสู้ไม่ได้ จึงต้องจัดให้พร้อมก่อนกด "เริ่มสู้"'],
+            ['👤 แท็บตัวละคร', 'ดูสเตตัส เลือกแต้มอัปเกรด (ATK / HP / MP) แล้วกด "ยืนยัน" ใส่หรือถอดอุปกรณ์ 6 ช่อง และดูว่าจะวิวัฒนาการเป็นคลาสอะไร'],
+            ['📘 แท็บสกิล', 'เรียนสกิลจาก Skill Book (สกิลเดิมในช่องนั้นจะหาย) จัดลำดับการใช้สกิลด้วยลูกศรหรือลากวาง ชี้ที่ชื่อสกิลเพื่อดูรายละเอียด'],
+            ['🛒 แท็บร้านค้า', 'ซื้อของด้วยทองที่ได้จากการชนะ และขายของในกระเป๋า ปุ่มซื้อสีแดงหรือมี ✕ แปลว่าคลาสของคุณใช้ของนั้นไม่ได้'],
+            ['⭐ แต้มและเลเวล', 'ชนะแล้วได้ EXP ทุกเลเวลได้แต้ม key stat ของคลาสอัตโนมัติ + แต้มอิสระให้เลือกลง ATK / HP / MP เอง'],
+            ['🧬 วิวัฒนาการ', 'จบ Phase 1 และ 2 ตัวละครจะเปลี่ยนร่าง คลาสใหม่ขึ้นกับแต้มที่คุณลงเอง (ไม่นับแต้ม key stat) ดูคำทำนายได้ที่แท็บตัวละคร'],
+            ['🎁 ของดรอป', 'ชนะแล้วได้สกิลหรืออุปกรณ์ 1 ชิ้น สีบอก rank: เขียว C · ฟ้า B · ม่วง A · ทอง S'],
+            ['💥 ระหว่างสู้', 'ความเร็ว (SPD) กำหนดว่าตีถี่แค่ไหน สกิลใช้ MP และมีคูลดาวน์ ตีและโดนตีเพื่อเติมเกจ Ultimate พอเต็มจะใช้เองอัตโนมัติ']
+        ];
+        const HELP_CLASSES = {
+            Warrior: { color: 'text-red-400', strong: 'อึดที่สุดตอนเริ่ม (HP และ DEF สูง) เล่นง่ายและปลอดภัย',
+                evolve: { Berserker: 'ตีแรงและเร็วขึ้น สายบุก', Paladin: 'อึดที่สุดในเกม (HP / DEF สูงสุด)', WuxiaHero: 'ตีแรง + ใช้สกิลได้บ่อย ต้องลงแต้ม ATK และ MP อย่างละ ≥ 25% (⚠️ ค่า 25% ยังไม่อนุมัติ)' } },
+            Mage: { color: 'text-purple-400', strong: 'ATK สูงสุดตอนเริ่ม และ MP เยอะ สกิลแรง แต่ HP กับ DEF น้อย ต้องรีบจบไฟต์',
+                evolve: { Archmage: 'ATK สูงสุดในเกม สกิลหนักมาก แต่เปราะ (HP / DEF น้อย)', Warden: 'Mage สายอึด HP และ DEF สูงขึ้นมาก', Warlock: 'MP สูงสุดในเกม ใช้สกิลได้ต่อเนื่อง' } },
+            Rogue: { color: 'text-green-400', strong: 'เร็วที่สุดตอนเริ่ม (SPD สูง) จึงตีได้ถี่ที่สุด',
+                evolve: { Shadow: 'เร็วที่สุดในเกม ตีถี่ที่สุด', Assassin: 'สกิลดาเมจสูง (Execute) แต่ตัวบาง HP / DEF น้อย', Duelist: 'สมดุล อึดที่สุดในสาย Rogue' } }
+        };
+        function helpStatLine(d) { return `ATK ${d.atk} · DEF ${d.def}% · SPD ${d.spd} · HP ${d.hp} · MP ${d.mp}`; }
+        function buildHelp() {
+            const steps = HELP_STEPS.map(([t, d]) => `<div><b class="text-amber-300">${t}</b> <span class="text-slate-300">${d}</span></div>`).join('');
+            const classes = Object.keys(HELP_CLASSES).map(c => {
+                const h = HELP_CLASSES[c], d = CLASS_DATA[c];
+                const evo = Object.keys(h.evolve).map(k => {
+                    const e = CLASS_LV2[k];
+                    return `<div class="ml-3"><b>${e.avatar} ${e.name || k}</b> <span class="text-slate-500">${helpStatLine(e)}</span><br><span class="text-slate-300">${h.evolve[k]}</span></div>`;
+                }).join('');
+                return `<div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3 space-y-1">
+                    <div><b class="${h.color} text-sm">${d.avatar} ${c}</b> <span class="text-slate-500">เริ่มต้น: ${helpStatLine(d)}</span></div>
+                    <div class="text-slate-200">💪 จุดเด่น: ${h.strong}</div>${evo}</div>`;
+            }).join('');
+            return `<div class="space-y-1">${steps}</div>
+                <h3 class="text-sm font-bold text-amber-400 pt-1">จุดเด่นของแต่ละคลาส</h3>${classes}
+                <div class="text-[10px] text-amber-300">⚠️ จุดเด่นอ้างอิงจากตัวเลขสเตตัสที่ยังเป็นค่าสมมติ (ยังไม่ผ่านการอนุมัติ) อาจเปลี่ยนเมื่อมีการปรับบาลานซ์</div>`;
+        }
+        function showHelp() {
+            document.getElementById('help-body').innerHTML = buildHelp();
+            document.getElementById('help-modal').classList.remove('hidden');
+            return true;
+        }
+        function closeHelp() { document.getElementById('help-modal').classList.add('hidden'); }
 
         // ---- UX: รายละเอียดสกิล (ชี้ = ย่อ, คลิก = เต็ม) ----
         function skillShort(sk) {

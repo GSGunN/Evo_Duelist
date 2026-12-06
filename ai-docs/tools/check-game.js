@@ -469,4 +469,20 @@ check('Learn button is short ("เรียน 1" / "เรียน 2", full sl
 check('"Go to Skills tab" is a button styled like the others', /<button onclick="prepTab\('skills'\)" class="px-2 py-0\.5 bg-slate-600[^"]*"/.test(row) && !row.includes('text-sky-300 underline'));
 }
 
+
+// ---------- UX (boss 2026-12-07): help button ----------
+{
+const hid = id => !els[id] || els[id].classList.contains('hidden');
+newGame('Mage');
+check('Help: buttons in the header and on the class-select screen', html.includes('id="btn-help" onclick="showHelp()"') && (html.match(/onclick="showHelp\(\)"/g) || []).length === 2);
+check('Help: closed at first, opens with the button', hid('help-modal') && run('showHelp()') === true && !hid('help-modal'));
+const hb = els['help-body'].innerHTML;
+check('Help: explains the game (prep screen, tabs, evolution, drops, Ultimate)', ['หน้าเตรียมตัว', 'แท็บตัวละคร', 'แท็บสกิล', 'แท็บร้านค้า', 'วิวัฒนาการ', 'ของดรอป', 'Ultimate'].every(w => hb.includes(w)));
+check('Help: strong point of all 3 classes and all 9 evolved classes', ['Warrior', 'Mage', 'Rogue', 'Berserker', 'Paladin', 'Wuxia Hero', 'Archmage', 'Warden', 'Warlock', 'Shadow', 'Assassin', 'Duelist'].every(w => hb.includes(w)) && (hb.match(/จุดเด่น:/g) || []).length === 3);
+check('Help: stats shown come from the game data (no copy to drift)', hb.includes(`ATK ${run('CLASS_DATA.Warrior.atk')} · DEF ${run('CLASS_DATA.Warrior.def')}% · SPD ${run('CLASS_DATA.Warrior.spd')} · HP ${run('CLASS_DATA.Warrior.hp')}`) && hb.includes(`ATK ${run('CLASS_LV2.Archmage.atk')} · DEF ${run('CLASS_LV2.Archmage.def')}%`));
+check('Help: says the strong points rest on unapproved numbers (⚠️)', hb.includes('⚠️') && hb.includes('ยังเป็นค่าสมมติ'));
+run('closeHelp()'); check('Help: closes', hid('help-modal'));
+run('showHelp()'); check('Help: can also be opened during class select / any screen without touching the game', run('gameState.player.classGroup') === 'Mage' && run('gameState.screen') === 'prep'); run('closeHelp()');
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
