@@ -118,4 +118,24 @@ for (const cls of ['Mage', 'Rogue']) {
   check(`Q12 ${cls} clears all 9 stages with starting skills`, n === 9, `${n}/9`);
 }
 
+
+// ---------- D4 Ultimate gauge ----------
+newGame('Warrior');
+const dummy = `{ name: 'Dummy', hp: 999999, atk: 5, def: 0 }`;
+const ultTimes = id => { run(`gameState.player.skills[ULT_SLOT] = '${id}'`);
+  return run(`simulateBattle(getPlayerStats(), ${dummy}, { rules: { MAX_TIME: 30 } }).events.filter(e => e.ult).map(e => e.t)`); };
+const perSec = run('ULT_RULES.GAUGE_PER_HIT_DEALT + ULT_RULES.GAUGE_PER_HIT_TAKEN');
+const expectFirst = g => Math.ceil(g / perSec) + 1; // full after N exchanges, fired on the next player action
+const om = ultTimes('omega_buster'), me = ultTimes('meteor_fall');
+check('D4 Omega Buster (gauge 100) fires when full', om[0] === expectFirst(100), `first at ${om[0]}s, expected ${expectFirst(100)}s; all ${om.join(',')}`);
+check('D4 Meteor Fall (gauge 160) fires later than Omega Buster', me[0] === expectFirst(160) && me[0] > om[0], `first at ${me[0]}s; all ${me.join(',')}`);
+const evs = run(`gameState.player.skills[ULT_SLOT] = 'omega_buster'; simulateBattle(getPlayerStats(), ${dummy}, { rules: { MAX_TIME: 30 } }).events`);
+let gaugeBefore = 0, early = false;
+for (const e of evs) { if (e.ult && gaugeBefore < 100) early = true; gaugeBefore = e.gauge; }
+check('D4 never fires before the gauge is full, gauge resets after', !early && evs.filter(e => e.ult).every(e => e.gauge === 0 || e.gauge === run('ULT_RULES.GAUGE_PER_HIT_TAKEN')));
+run(`gameState.player.skills[ULT_SLOT] = 'last_stand'`);
+check('D4 passive Ultimate has no gauge and never fires', run(`simulateBattle(getPlayerStats(), ${dummy}, { rules: { MAX_TIME: 30 } }).events.filter(e => e.ult).length`) === 0);
+run(`gameState.player.skills[ULT_SLOT] = null`);
+check('D4 no Ultimate equipped -> no gauge in log', run(`simulateBattle(getPlayerStats(), ${dummy}, { rules: { MAX_TIME: 5 } }).events.every(e => e.gaugeMax === null)`));
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

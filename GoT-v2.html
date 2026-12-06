@@ -203,7 +203,9 @@
             power_smash:  { id: 'power_smash',  name: 'Power Smash',  kind: 'normal',   mode: 'active',  dmg: 30, cd: 6, price: 30 },
             sharp_edge:   { id: 'sharp_edge',   name: 'Sharp Edge',   kind: 'normal',   mode: 'passive', bonus: { atk: 5 },  price: 30 },
             iron_skin:    { id: 'iron_skin',    name: 'Iron Skin',    kind: 'normal',   mode: 'passive', bonus: { def: 5 },  price: 30 },
-            omega_buster: { id: 'omega_buster', name: 'Omega Buster', kind: 'ultimate', mode: 'active',  dmg: 70, cd: 0, price: 60 },
+            // Ultimate active: gauge = ขนาดเกจ ต่างกันตามแต่ละ Ultimate (D4) ⚠️ ASSUMPTION รอ B3
+            omega_buster: { id: 'omega_buster', name: 'Omega Buster', kind: 'ultimate', mode: 'active',  dmg: 70,  gauge: 100, price: 60 },
+            meteor_fall:  { id: 'meteor_fall',  name: 'Meteor Fall',  kind: 'ultimate', mode: 'active',  dmg: 120, gauge: 160, price: 60 },
             last_stand:   { id: 'last_stand',   name: 'Last Stand',   kind: 'ultimate', mode: 'passive', bonus: { hp: 30 }, price: 60 }
         };
 
@@ -232,6 +234,10 @@
             const ids = Object.keys(SKILL_DB);
             return makeSkillBook(ids[Math.floor(rng() * ids.length)]);
         }
+
+        // ---- D4: เกจ Ultimate (01_Rules ตกลงแล้ว: สะสมเมื่อตีโดนและโดนตี เต็มแล้วใช้อัตโนมัติ) ----
+        // ⚠️ ASSUMPTION: แต้มเกจต่อครั้ง รอตาราง B3 (ขนาดเกจอยู่ในแต่ละ Ultimate ใน SKILL_DB)
+        const ULT_RULES = { GAUGE_PER_HIT_DEALT: 15, GAUGE_PER_HIT_TAKEN: 15 };
 
         // ⚠️ ASSUMPTION (Q12: v2 ผู้เล่นต้องชนะได้): ตัวคูณสเตตัสศัตรูชั่วคราว จนกว่าจะมีตาราง B1
         // ค่าที่เลือก: จำลองทั้ง 3 Class เล่นครบ 9 ด่านโดยไม่เรียนสกิลเพิ่ม ชนะครบทุกด่าน และบอส Phase 3 ยังสูสี
@@ -330,8 +336,13 @@
                     return sk && sk.mode === 'active' && sk.kind === 'normal';
                 }),
                 skills: playerStats.skills, cdReady: {},
+                // D4: Ultimate แบบ active ในช่อง Ultimate เท่านั้นที่มีเกจ (เกจเริ่มที่ 0 ทุกไฟต์)
+                ult: (playerStats.skills[ULT_SLOT] && playerStats.skills[ULT_SLOT].mode === 'active') ? playerStats.skills[ULT_SLOT] : null,
+                gauge: 0,
                 interval: rules.TURN_INTERVAL, next: rules.TURN_INTERVAL
             };
+            const ultRules = { ...ULT_RULES, ...(opts.ultRules || {}) };
+            const addGauge = n => { if (p.ult) p.gauge = Math.min(p.ult.gauge, p.gauge + n); };
             const e = {
                 side: 'enemy', name: enemyStats.name, atk: enemyStats.atk,
                 baseDefPct: enemyStats.def, equipDef: enemyStats.equipDef || 0,
@@ -349,12 +360,18 @@
                 if (actor.next > rules.MAX_TIME) break;
                 t = actor.next;
 
-                let dmg, action;
+                let dmg, action, isUlt = false;
                 if (actor === p) {
-                    // Q5: ไล่ตามลำดับที่ผู้เล่นจัด ใช้สกิลแรกที่คูลดาวน์หมด ถ้าไม่มีให้โจมตีธรรมดา
+                    // D4: เกจเต็มแล้วใช้ Ultimate อัตโนมัติก่อนสกิลอื่น แล้วรีเซ็ตเกจ
+                    // Q5: ไม่งั้นไล่ตามลำดับที่ผู้เล่นจัด ใช้สกิลแรกที่คูลดาวน์หมด ถ้าไม่มีให้โจมตีธรรมดา
                     const slot = p.order.find(i => (p.cdReady[i] || 0) <= t);
                     let power = p.atk;
-                    if (slot !== undefined) {
+                    if (p.ult && p.gauge >= p.ult.gauge) {
+                        isUlt = true;
+                        action = p.ult.name;
+                        power = p.atk + p.ult.dmg;
+                        p.gauge = 0;
+                    } else if (slot !== undefined) {
                         const sk = p.skills[slot];
                         action = sk.name;
                         power = p.atk + sk.dmg;
@@ -363,15 +380,18 @@
                         action = 'โจมตีธรรมดา';
                     }
                     dmg = calcDamage(power, e, rules);
+                    if (!isUlt) addGauge(ultRules.GAUGE_PER_HIT_DEALT);
                     turns++;
                 } else {
                     action = 'attack';
                     dmg = calcDamage(e.atk, p, rules);
+                    addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
                 }
                 target.hp -= dmg;
                 if (keepEvents) {
                     events.push({ t, turn: turns, actor: actor.side, actorName: actor.name, targetName: target.name,
-                                  action, dmg, targetHp: Math.max(0, target.hp) });
+                                  action, dmg, targetHp: Math.max(0, target.hp), ult: isUlt,
+                                  gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null });
                 }
                 actor.next += actor.interval;
             }
@@ -422,7 +442,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { BATTLE_RULES, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { BATTLE_RULES, ULT_RULES, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -481,7 +501,8 @@
 
             // Skills UI
             const skillLabel = sk => !sk ? '- ว่าง -'
-                : sk.mode === 'passive' ? `${sk.name} (passive)` : `${sk.name}${sk.cd ? ` · CD ${sk.cd}s` : ''}`;
+                : sk.mode === 'passive' ? `${sk.name} (passive)`
+                : sk.kind === 'ultimate' ? `${sk.name} · เกจ ${sk.gauge}` : `${sk.name}${sk.cd ? ` · CD ${sk.cd}s` : ''}`;
             ['skill-1', 'skill-2', 'skill-3', 'skill-ult'].forEach((id, i) => {
                 document.getElementById(id).children[0].innerText = skillLabel(s.skills[i]);
             });
@@ -534,10 +555,13 @@
             const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
             result.events.forEach(ev => {
                 setTimeout(() => {
-                    if (ev.actor === 'player') {
-                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})`);
+                    const g = ev.gaugeMax ? ` [เกจ ${ev.gauge}/${ev.gaugeMax}]` : '';
+                    if (ev.ult) {
+                        log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
+                    } else if (ev.actor === 'player') {
+                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
                     } else {
-                        log(`Turn ${ev.turn}: ${ev.actorName} โจมตีกลับใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})`);
+                        log(`Turn ${ev.turn}: ${ev.actorName} โจมตีกลับใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
                     }
                 }, ev.t * ms);
             });
@@ -609,7 +633,7 @@
                 if (lvUp > 0) log(`⬆️ เลเวลอัพ! ตอนนี้ LV ${gameState.player.lvl}`);
 
                 // Ult unlock: กติกาเดิม ใช้ EXP สะสม (ไม่ใช่ EXP ในหลอด) เพื่อให้จังหวะปลดล็อกเหมือนเดิม — แก้ในงาน D4
-                // (ยังไม่ถูกใช้ในการต่อสู้: รอเกจ Ultimate งาน D4)
+                // D4: ใช้ในการต่อสู้อัตโนมัติเมื่อเกจเต็ม
                 if(gameState.player.totalExp >= PROGRESSION.ULT_UNLOCK_TOTAL_EXP && !gameState.player.skills[ULT_SLOT]) {
                     gameState.player.skills[ULT_SLOT] = 'omega_buster';
                     log(`✨ สกิล Ultimate ปลดล็อคแล้ว! ได้รับ [Omega Buster]`);
