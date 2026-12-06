@@ -47,7 +47,7 @@ run(`setStat('atk', 100)`);
 const dmgAfter = run(`simulateBattle(getPlayerStats(), gameState.enemy).events.find(e => e.actor === 'player').dmg`);
 check('A4 setStat atk -> screen', els['stat-atk'].innerText.startsWith('100'), els['stat-atk'].innerText);
 check('A4 setStat atk -> damage', dmgAfter > dmgBefore, `${dmgBefore} -> ${dmgAfter}`);
-run(`gameState.inventory.push({type:'equip', name:'Test Shield', atk:5, def:7, price:1}); updateUI()`);
+run(`gameState.inventory.push({type:'equip', slot:'hands', classes:null, name:'Test Shield', atk:5, def:7, price:1}); equipItem(gameState.inventory.length - 1)`);
 check('A4/Q8 equip item: ATK adds, DEF counted as flat equip DEF', els['stat-atk'].innerText === '105 (+5)' && run('getPlayerStats().equipDef') === 7 && els['stat-def'].innerText === '8% (+7)', `${els['stat-atk'].innerText} | DEF ${els['stat-def'].innerText}`);
 
 // ---------- A2 enemy HP reset ----------
@@ -195,29 +195,30 @@ check('C5 screen previews the evolution result', els['next-evo-stage'].innerText
 check('E1 every shop item is a real skill', run('Object.keys(SHOP.ITEMS).every(id => SKILL_DB[id])'));
 check('E1 shop is per class (Warrior never sees Fireball)', !run(`shopPool('Warrior')`).includes('fireball') && run(`shopPool('Mage')`).includes('fireball'));
 newGame('Warrior');
-check('E1 shop has 3 items, no duplicates', run('gameState.shop.length') === 3 && new Set(run('gameState.shop.map(i => i.skillId)')).size === 3, run('gameState.shop.map(i => i.rank + ":" + i.skillId).join(", ")'));
+const books = () => run(`gameState.shop.filter(i => i.type === 'book')`);
+check('E1 shop has 3 skill books, no duplicates (+ C4 equipment)', books().length === 3 && new Set(books().map(i => i.skillId)).size === 3, books().map(i => i.rank + ":" + i.skillId).join(", "));
 let cnt = { C: 0, B: 0, A: 0 }; const seed = 1; const rng = `(() => { let x = ${seed}; return () => (x = (x * 16807) % 2147483647) / 2147483647; })()`;
 const ranks = run(`(() => { const r = ${rng}; const out = []; for (let i = 0; i < 2000; i++) out.push(rollShop('Warrior', r)[0].rank); return out; })()`);
 ranks.forEach(r => cnt[r]++);
 check('E1 rank sets the chance to appear (C most, A least)', cnt.C > cnt.B && cnt.B > cnt.A && cnt.A > 0, JSON.stringify(cnt));
 run('gameState.gold = 200'); const item0 = run('gameState.shop[0]');
 const bagBefore = run('gameState.inventory.length');
-check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 200 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 2 && els['gold-val'].innerText === 200 - item0.buyPrice);
+check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 200 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 5 && els['gold-val'].innerText === 200 - item0.buyPrice);
 run('gameState.gold = 0');
-check('E1 not enough gold -> cannot buy', run('buyItem(0)') === false && run('gameState.shop.length') === 2);
+check('E1 not enough gold -> cannot buy', run('buyItem(0)') === false && run('gameState.shop.length') === 5);
 run('gameState.gold = 999; gameState.inventory = Array.from({length: bagCapacity(gameState.player)}, () => makeSkillBook("slash"))');
 check('E1 full bag -> cannot buy', run('buyItem(0)') === false && run('gameState.gold') === 999);
 run('gameState.inventory = []; gameState.inBattle = true');
 check('E1 locked during battle', run('buyItem(0)') === false); run('gameState.inBattle = false');
 check('E1 bought book can be learned', run('buyItem(0)') === true && run('learnSkill(0, validSlots(SKILL_DB[gameState.inventory[0].skillId])[0])') === true);
 win(); run('nextStage()');
-check('E1 new stock every stage', run('gameState.shop.length') === 3);
+check('E1 new stock every stage', books().length === 3);
 
 // ---------- C1 prep screen ----------
 const prepOpen = () => !els['prep-modal'].classList.contains('hidden') && run('gameState.screen') === 'prep';
 newGame('Warrior');
 check('C1 prep screen opens before the first stage', prepOpen() && els['prep-stage'].innerText === '1-1', els['prep-enemy'].innerText);
-check('C1 prep has shop / skills / points / equip (disabled) / start buttons', ['prep-shop','prep-skills','prep-points','btn-prep-fight'].every(id => html.includes(`id="${id}"`)) && /id="btn-prep-equip" disabled/.test(html));
+check('C1 prep has shop / skills / points / equip / start buttons', ['prep-shop','prep-skills','prep-points','prep-equip','btn-prep-fight'].every(id => html.includes(`id="${id}"`)) && /id="btn-prep-equip" onclick/.test(html));
 check('C1 win -> prep closed; reopen shows next-stage button; next stage opens prep for 1-2', win() && !prepOpen() && run('openPrep()') === true && els['btn-prep-fight'].innerText.includes('ถัดไป') && (run('prepMainAction()'), prepOpen()) && els['prep-stage'].innerText === '1-2');
 newGame('Warrior'); win(); run('nextStage()'); win(); run('nextStage()'); win(); run('openPrep()'); run(`while (gameState.player.freePoints > 0) assignPoint('hp')`); run('prepMainAction()');
 check('C1 after boss win, points spent on the prep screen decide evolution (all HP -> Paladin)', run('gameState.player.line') === 'Paladin' && prepOpen() && els['prep-stage'].innerText === '2-1', run('gameState.player.line'));
@@ -274,5 +275,32 @@ check('Learn: class skill (Fire Tornado, Mage only) learnable by Mage, not by Wa
 check('Learn: class rule also accepts the Lv2 class name', run('(SKILL_LEARN.__t = { classes: ["Paladin"] }, canLearnSkill({classGroup:"Warrior", line:"Paladin"}, "__t").ok && !canLearnSkill({classGroup:"Warrior", line:"Berserker"}, "__t").ok)'));
 check('Learn: shop never offers a skill the class cannot learn', ['Warrior','Mage','Rogue'].every(c => run(`shopPool('${c}')`).every(id => run(`canLearnSkill({classGroup:'${c}'}, '${id}').ok`))));
 check('Learn: full skill detail says who can learn it', run(`skillFull(SKILL_DB.riposte_thrust).some(r => r[0] === 'ใครเรียนได้' && r[1].includes('ดาบ'))`));
+
+// ---------- C4 equipment / Q15–Q17 / Q16 drops ----------
+{
+check('C4 6 equipment slots; Sock and Sandals both shoes (Q17)', run('EQUIP_SLOTS.length') === 6 && run('EQUIP_DB.sock.slot') === 'shoes' && run('EQUIP_DB.sandals.slot') === 'shoes');
+newGame('Warrior');
+const eqAtk0 = run('getPlayerStats().atk');
+run(`gameState.inventory = [makeEquip('sword', 'C', 'Warrior'), makeEquip('sword', 'A', 'Warrior'), makeEquip('wand', 'C', 'Mage')]`);
+check('C4 item in the bag does nothing until equipped', run('getPlayerStats().atk') === eqAtk0);
+check('C4 equip Sword [C] -> ATK +8', run('equipItem(0)') === true && run('getPlayerStats().atk') === eqAtk0 + 8 && run('gameState.inventory.length') === 2);
+check('C4 swap to Sword [A] (x2.5 = +20) -> old sword goes back to the bag (Q15)', run('equipItem(0)') === true && run('getPlayerStats().atk') === eqAtk0 + 20 && run(`gameState.inventory.some(i => i.name === 'Sword [C]')`));
+check('C4 Warrior cannot wear a Wand (class-bound, Q15)', run(`equipItem(gameState.inventory.findIndex(i => i.equipId === 'wand'))`) === false);
+check('C4 rank C generic item fits any class; rank B+ generic item is bound to the owner class', run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'C', 'Warrior')).ok`) && !run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'B', 'Warrior')).ok`) && run(`canEquip({classGroup:'Warrior'}, makeEquip('ring', 'B', 'Warrior')).ok`));
+check('C4 unequip -> back to the bag', run(`unequipItem('weapon')`) === true && run('gameState.player.equipment.weapon') === null && run('getPlayerStats().atk') === eqAtk0);
+run(`gameState.inventory.push(makeEquip('chainmail', 'C', 'Warrior')); equipItem(gameState.inventory.length - 1)`);
+check('C4 equipment DEF is flat equip DEF (Q8), SPD can go down', run('getPlayerStats().equipDef') === 6 && run('getPlayerStats().items.spd') === -1);
+run('gameState.inBattle = true');
+check('C4 no equipment changes during battle', run(`unequipItem('body')`) === false); run('gameState.inBattle = false');
+const rng2 = `(() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; })()`;
+const drops = run(`(() => { const r = ${rng2}; const out = []; for (let i = 0; i < 4000; i++) out.push(rollDrop('Warrior', r)); return out; })()`);
+const eq = drops.filter(d => d.type === 'equip'), rk = { C: 0, B: 0, A: 0, S: 0 }; eq.forEach(d => rk[d.rank]++);
+check('Q16 drop: ~35% skill / ~65% equipment', Math.abs(eq.length / drops.length - 0.65) < 0.03, `${Math.round(100 * eq.length / drops.length)}% equipment`);
+check('Q16 equipment rank C 50 / B 30 / A 15 / S 5', Math.abs(rk.C / eq.length - 0.5) < 0.04 && Math.abs(rk.S / eq.length - 0.05) < 0.02, JSON.stringify(rk));
+newGame('Mage');
+check('C4 shop sells equipment the class can wear', run(`gameState.shop.filter(i => i.type === 'equip').every(i => canEquip({classGroup:'Mage'}, i).ok)`) && run(`gameState.shop.some(i => i.type === 'equip')`));
+run('gameState.gold = 999'); const ei = run(`gameState.shop.findIndex(i => i.type === 'equip')`);
+check('C4 buy equipment -> bag keeps its rank, can be equipped', run(`buyItem(${ei})`) === true && run(`(() => { const i = gameState.inventory.findIndex(x => x.type === 'equip'); return gameState.inventory[i].rank && equipItem(i); })()`) === true);
+}
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
