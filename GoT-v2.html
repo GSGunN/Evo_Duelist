@@ -230,9 +230,10 @@
     <script id="battle-core">
         // กติกาการต่อสู้ บนนาฬิกาจำลอง
         // มีแล้ว: สูตรดาเมจ Q8, สกิลหลายช่อง + คูลดาวน์ + ลำดับที่ผู้เล่นเลือก (Q5)
-        // ยังไม่มี: SPD (D2), MP (D6), เกจ Ultimate (D4), ตำแหน่ง (D5)
+        // มี SPD แล้ว (D2: K ÷ SPD), เกจ Ultimate (D4) · ยังไม่มี: MP (D6), ตำแหน่ง (D5)
         const BATTLE_RULES = {
-            TURN_INTERVAL: 1,      // วินาทีจำลองต่อ action ของแต่ละฝ่าย (งาน D2 จะเปลี่ยนเป็น K ÷ SPD)
+            SPD_K: 10,             // D2 (01_Rules ตกลงแล้ว): ระยะห่างต่อ action = K ÷ SPD วินาทีจำลอง · ค่า K = 10 ⚠️ ASSUMPTION
+            TURN_INTERVAL: 1,      // ใช้เมื่อไม่มีค่า SPD (เช่น หุ่นทดสอบ) = 1 วินาทีต่อ action แบบเดิม
             MAX_TIME: 300,         // เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ
             MIN_DMG: 1,            // ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง
             MAX_BASE_DEF_PCT: 90,  // ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ
@@ -365,21 +366,21 @@
 
         // ---- งาน B1 / D1: ตารางศัตรู 9 ด่าน + รางวัลต่อด่าน ----
         // ⚠️ ASSUMPTION (Planner ร่าง รอเจ้านายอนุมัติ): แทนสูตรเดิม (08_Current_Data) และตัวคูณ ATK 0.2 ชั่วคราว
-        // def = base DEF% ของศัตรู (สูตร Q8) · equipDef = DEF จากไอเทมของศัตรู (ยังไม่มี = 0) · ยังไม่มี SPD/สกิล (รอ D2, Q12)
+        // def = base DEF% ของศัตรู (สูตร Q8) · equipDef = DEF จากไอเทมของศัตรู (ยังไม่มี = 0) · spd = ความเร็วศัตรู (D2, ⚠️ ข้อเสนอ Q12: Mob ช้ากว่าผู้เล่นเล็กน้อย บอสเร็วกว่า Mob) · ยังไม่มีสกิล (Q12)
         // เป้า (Q12 v2 ผู้เล่นต้องชนะได้): ใส่แต้มทางเดียว (ATK/HP/MP) ไม่ซื้อของ ชนะครบ 9 ด่านทั้ง 9 แบบ
-        //   ผลที่วัดได้ตอนร่าง: Mob เหลือ HP ~40–90% · บอส 3-3 เหลือ ~10–72% · ไฟต์ละ 3–9 วินาทีจำลอง
-        //   Rogue อ่อนสุด เพราะ SPD ยังไม่มีผล (D2) ควรปรับตารางใหม่หลังทำ D2/D6 และหลังได้ข้อมูลจาก runner
+        //   ผลจาก runner หลัง D2 (20 รอบ × 3 Class × 8 บอท): ชนะ 100% ทุกแบบ · บอส 3-3 เหลือ HP ~29–72%
+        //   (ก่อน D2: ~10–72%, Rogue อ่อนสุด) · ควรปรับอีกครั้งหลัง D6 (MP)
         // exp / gold = รางวัลเมื่อชนะ (บอสให้มากกว่า)
         const ENEMY_TABLE = {
-            '1-1': { hp:  90, atk:  5, def:  4, exp: 40, gold: 25 },
-            '1-2': { hp: 120, atk:  7, def:  6, exp: 40, gold: 25 },
-            '1-3': { hp: 170, atk:  9, def:  8, exp: 60, gold: 40 }, // บอส
-            '2-1': { hp: 200, atk: 10, def: 10, exp: 50, gold: 35 },
-            '2-2': { hp: 250, atk: 12, def: 12, exp: 50, gold: 35 },
-            '2-3': { hp: 330, atk: 14, def: 14, exp: 70, gold: 55 }, // บอส
-            '3-1': { hp: 320, atk: 14, def: 14, exp: 60, gold: 45 },
-            '3-2': { hp: 380, atk: 16, def: 16, exp: 60, gold: 45 },
-            '3-3': { hp: 480, atk: 18, def: 18, exp: 80, gold: 70 }  // บอส
+            '1-1': { hp:  90, atk:  5, def:  4, spd:  5, exp: 40, gold: 25 },
+            '1-2': { hp: 120, atk:  7, def:  6, spd:  5, exp: 40, gold: 25 },
+            '1-3': { hp: 170, atk:  9, def:  8, spd:  6, exp: 60, gold: 40 }, // บอส
+            '2-1': { hp: 200, atk: 10, def: 10, spd:  7, exp: 50, gold: 35 },
+            '2-2': { hp: 250, atk: 12, def: 12, spd:  7, exp: 50, gold: 35 },
+            '2-3': { hp: 330, atk: 14, def: 14, spd:  9, exp: 70, gold: 55 }, // บอส
+            '3-1': { hp: 320, atk: 14, def: 14, spd:  8, exp: 60, gold: 45 },
+            '3-2': { hp: 380, atk: 16, def: 16, spd:  8, exp: 60, gold: 45 },
+            '3-3': { hp: 480, atk: 18, def: 18, spd: 10, exp: 80, gold: 70 }  // บอส
         };
 
         // ⚠️ ASSUMPTION (waiting on task B1): ใช้เกณฑ์ 100 EXP ต่อเลเวลตามที่หน้าจอเดิมแสดง
@@ -515,7 +516,7 @@
                 atk: row.atk,
                 def: row.def,       // base DEF% ตามสูตร Q8
                 equipDef: row.equipDef || 0,
-                spd: 0,             // ยังไม่มีผล (รอ D2)
+                spd: row.spd || 0,  // D2: ความเร็วศัตรู (0 = 1 action/วินาที)
                 exp: row.exp,
                 gold: row.gold
             };
@@ -525,6 +526,11 @@
         // รับค่าสเตตัส (ไม่แก้ object ที่ส่งเข้ามา) คืนผลทันทีโดยไม่ต้องรอเวลาจริง
         // คืน: { winner: 'player'|'enemy'|'draw', win, time (วินาทีจำลอง), playerHp, enemyHp,
         //        playerMaxHp, enemyMaxHp, turns, events: [...] }
+        // D2: SPD สูง = ลงมือถี่ขึ้น (K ÷ SPD) ไม่มี SPD = ใช้ TURN_INTERVAL
+        function actionInterval(spd, rules = BATTLE_RULES) {
+            return spd > 0 ? rules.SPD_K / spd : rules.TURN_INTERVAL;
+        }
+
         function simulateBattle(playerStats, enemyStats, opts = {}) {
             const rules = { ...BATTLE_RULES, ...(opts.rules || {}) };
             const keepEvents = opts.events !== false;
@@ -542,7 +548,7 @@
                 // D4: Ultimate แบบ active ในช่อง Ultimate เท่านั้นที่มีเกจ (เกจเริ่มที่ 0 ทุกไฟต์)
                 ult: (playerStats.skills[ULT_SLOT] && playerStats.skills[ULT_SLOT].mode === 'active') ? playerStats.skills[ULT_SLOT] : null,
                 gauge: 0,
-                interval: rules.TURN_INTERVAL, next: rules.TURN_INTERVAL
+                interval: actionInterval(playerStats.spd, rules), next: actionInterval(playerStats.spd, rules)
             };
             const ultRules = { ...ULT_RULES, ...(opts.ultRules || {}) };
             const addGauge = n => { if (p.ult) p.gauge = Math.min(p.ult.gauge, p.gauge + n); };
@@ -550,7 +556,7 @@
                 side: 'enemy', name: enemyStats.name, atk: enemyStats.atk,
                 baseDefPct: enemyStats.def, equipDef: enemyStats.equipDef || 0,
                 maxHp: enemyStats.hp, hp: enemyStats.hp,
-                interval: rules.TURN_INTERVAL, next: rules.TURN_INTERVAL
+                interval: actionInterval(enemyStats.spd, rules), next: actionInterval(enemyStats.spd, rules)
             };
 
             const events = [];
@@ -561,7 +567,7 @@
                 const actor = p.next <= e.next ? p : e;
                 const target = actor === p ? e : p;
                 if (actor.next > rules.MAX_TIME) break;
-                t = actor.next;
+                t = Math.round(actor.next * 100) / 100; // ปัดกันเลขทศนิยมเพี้ยน (K ÷ SPD ไม่ลงตัว)
 
                 let dmg, action, isUlt = false;
                 if (actor === p) {
@@ -601,7 +607,7 @@
 
             const winner = e.hp <= 0 ? 'player' : (p.hp <= 0 ? 'enemy' : 'draw');
             return {
-                winner, win: winner === 'player', time: t, turns,
+                winner, win: winner === 'player', time: Math.round(t * 10) / 10, turns,
                 playerHp: Math.max(0, p.hp), enemyHp: Math.max(0, e.hp),
                 playerMaxHp: p.maxHp, enemyMaxHp: e.maxHp, events
             };
