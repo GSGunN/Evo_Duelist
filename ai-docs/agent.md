@@ -1,0 +1,157 @@
+# agent.md — Rules for AI helpers working on Evo Duelist
+
+> First draft 2026-12-06 · Based on `GoT.html` and `เอกสาร/evo_duelist_v2_plan.xlsx`
+> Values tagged **⚠️ ASSUMPTION** have not been approved by the boss yet. Do not treat them as final.
+
+## 1. What the project is
+
+- **Evo Duelist** is a web Auto-Battler where the character evolves into a new form based on the stats the player builds.
+- Tech: a single HTML file, plain JavaScript, Tailwind via CDN. No build step, no server.
+- Game file: `GoT.html` (prototype: 3 classes, 3 phases × 3 stages, the last stage of each phase is a boss)
+- Master plan: `เอกสาร/evo_duelist_v2_plan.xlsx` (the PDF is an export of the same file)
+
+## 2. Source priority
+
+1. The boss's answers in chat (latest wins)
+2. `evo_duelist_v2_plan.xlsx` is the team's master plan. If another document conflicts with it, **ask the boss before acting**.
+3. `GoT.html` shows what the game does today, not what it should do.
+4. The files in `ai-docs/` (this file) are summaries. If they conflict with the xlsx, trust the xlsx and report that this file needs fixing.
+
+## 3. Roles
+
+| Role | Does |
+|---|---|
+| Boss (the user) | Approves numbers, answers tab 05_Questions, sets direction |
+| Planner | Drafts tables B1–B5, raises questions, proposes values |
+| Coder | Changes `GoT.html` for tasks A, C, D, E |
+| Tester | Confirms bugs, writes simulation scripts (tasks F) |
+
+The AI must always say which role it is working in and which task ID (e.g. "Coder · A2").
+
+## 4. Hard rules
+
+1. **Do not change `GoT.html` without a task ID in 04_Tasks behind it**, and back up the file before changing it (e.g. `GoT.backup-YYYYMMDD.html`).
+2. Each task must fit in 1 hour. If it is bigger, split it in half.
+3. If a task's "waiting on" column still has an open question, do not guess the answer and code it as final. Only build the structure and use the Planner's proposed value, tagged ⚠️ ASSUMPTION in both the code and the report.
+4. Do not change any value marked "agreed" in 01_Rules without asking the boss.
+5. Do not touch anything outside v2 scope: real PvP Tournament, online/server features, new graphics.
+6. In the xlsx: blue text = editable values, black text = formulas (do not type over them), yellow fill = assumption awaiting approval.
+7. Talk to the boss in Thai. Use the English names for stats, skills and classes as in the tables.
+
+## 5. Battle rules (v2)
+
+| Topic | Rule | Status |
+|---|---|---|
+| Time | Use a "simulated clock" counted in seconds in code, not tied to the browser's `setInterval`, so the Tester can simulate 100 runs in a few seconds | Agreed |
+| SPD | Interval per action = K ÷ SPD, K = 10 | Agreed (K = 10 ⚠️ ASSUMPTION, adjustable) |
+| Action choice | Use skill 1 or 2 if its cooldown is over and MP is enough, otherwise a basic attack. If both are ready, skill 2 first | ⚠️ Waiting on Q5 |
+| Cooldown | Every skill has a CD in simulated seconds | Agreed |
+| Ultimate | Gauge fills on hitting and being hit; fires automatically when full; gauge size differs per Ultimate | Agreed (gauge values wait on B3) |
+| MP | Skills cost MP per the MP use column; regen per second = MP × 0.27 | Agreed (0.27 is a trial value) |
+| Armor | Damage = ATK − enemy DEF, minimum 1 | ⚠️ Waiting on Q8 |
+| Grid position | Front row is attacked first and more often | ⚠️ Waiting on Q5 |
+| Prep screen | Before every fight: learn skills with a Skill Book, buy/sell, swap items. Nothing can change during a fight | Agreed (prices wait on Q6) |
+
+**What the current code does (differs from v2):** turns alternate every 800 ms, the player always attacks first, only skill 1 is used, player damage = `max(3, ATK + skill.dmg − enemy DEF)`, enemy damage = `max(2, enemy ATK − player DEF)`, SPD and position have no effect.
+
+## 6. Stat conventions
+
+- Stats: **ATK, DEF, SPD, HP, MP**
+- The player can assign points only to **ATK, HP, MP**. DEF and SPD use the class base (may be extended later).
+- Points per level and the point-to-stat conversion rate: waiting on table B1.
+- Points assigned at Lv1 carry over after evolution and stack on the new base: ⚠️ proposal, waiting on Q9.
+- Total stat = class base + assigned points + equipped items, stored in one place (task A4). The screen and the battle must both read from that one place.
+- **DPS formula (for balance checks):** `DPS = ATK ÷ (K ÷ SPD) + (Skill dmg − ATK) ÷ CD`. No armor, no skill 2/Ultimate, assumes MP is always enough.
+- **Balance rule:** DPS of the 9 Lv2 classes (base values), max − min ≤ 10 (now 41 − 33 = 8, leaving 2 of headroom for skill 2/Ultimate).
+- Line strengths: Warrior = attack + endurance · Mage = heavy hits (+ status effects later) · Rogue = attack frequency (+ dodge later)
+
+### Lv1 (from 02_Classes_v2)
+
+| Class | ATK | DEF | SPD | HP | MP | Skill | MP use | dmg | CD | DPS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Warrior | 15 | 9 | 6 | 120 | 20 | Slash | 7 | 20 | 5 | 10.0 |
+| Mage | 22 | 3 | 5 | 80 | 50 | Fireball | 18 | 35 | 5 | 13.6 |
+| Rogue | 18 | 4 | 10 | 90 | 25 | Quick Strike | 12 | 22 | 4 | 19.0 |
+
+> ⚠️ **Does not match the code:** in `GoT.html` Warrior has DEF 8, SPD 5; Mage has SPD 6; and there is no MP at all. Treat the xlsx values as the target, but ask the boss before changing Lv1 values in code.
+
+### Lv2 (9 classes, base values)
+
+| Class | Line | ATK | DEF | SPD | HP | MP | Skill | MP use | dmg | CD | DPS |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Berserker | Warrior | 33 | 15 | 11 | 194 | 30 | Power Slash | 14 | 50 | 6 | 39.1 |
+| Paladin | Warrior | 30 | 20 | 9 | 230 | 30 | Holy Strike | 15 | 62 | 5 | 33.4 |
+| Wuxia Hero | Warrior | 34 | 12 | 9 | 190 | 40 | Sword Qi | 18 | 62 | 5 | 36.2 |
+| Archmage | Mage | 40 | 5 | 8 | 130 | 70 | Fire Tornado | 28 | 70 | 6 | 37.0 |
+| Warden | Mage | 30 | 14 | 9 | 190 | 60 | Guardian Bolt | 20 | 60 | 5 | 33.0 |
+| Warlock | Mage | 34 | 6 | 8 | 140 | 90 | Curse Bolt | 22 | 66 | 5 | 33.6 |
+| Shadow | Rogue | 24 | 8 | 15 | 130 | 45 | Shadow Strike | 14 | 50 | 6 | 40.3 |
+| Assassin | Rogue | 30 | 5 | 12 | 110 | 35 | Execute | 20 | 70 | 8 | 41.0 |
+| Duelist | Rogue | 26 | 12 | 13 | 170 | 40 | Riposte Thrust | 16 | 50 | 6 | 37.8 |
+
+All CD values = ⚠️ ASSUMPTION (the old sheet had no CD), and the whole Lv2 table still awaits approval (B4, Q9).
+
+### Evolution Lv1 → Lv2 (03_Evolution)
+
+Decided by the stat with the most assigned points: ATK → Berserker / Archmage / Assassin · HP → Paladin / Warden / Duelist · MP → Wuxia Hero / Warlock / Shadow
+- Special case (checked first): a Warrior whose ATK and MP points are each ≥ 25% of total points → Wuxia Hero (threshold 0.25 = ⚠️ ASSUMPTION)
+- Ties: ATK > HP > MP
+- Whether evolution continues after Phase 2 and 3: ⚠️ waiting on Q10 (for now, only stop the repeat evolution)
+
+### Current enemies (08_Current_Data)
+
+Formula: `Stat = (Base + PerSubStage × subStage) × Phase` · HP 40/+25 · ATK 8/+4 · DEF 2/+2 · no SPD, no skills
+Phase 3 boss: HP 345, ATK 60, DEF 24 → ATK is 3–12 times the DEF of every Lv2 class. Table B1 must be redesigned.
+Win rewards: 25 G, 40 EXP, drops Skill Book: Power Smash (sells for 30 G, cannot be used)
+
+## 7. Known bugs (07_BugMap, all 7 confirmed by playing)
+
+| ID | Bug | Severity | Fixed by |
+|---|---|---|---|
+| B1 | Items have no effect; battle uses base stats only, and there are no equippable items in the game | High | C4, B2, E1 |
+| B2 | Ultimate is never used; AI only uses the first skill; Skill Books can't be used; skill slot 2 is always empty | High | D3, D4, E3 |
+| B3 | Evolution only ever gives Berserker (every class has ATK > DEF/SPD and stats don't grow) | High | C3, C5 |
+| B4 | After losing and retrying, enemy HP is not reset (player HP is), so the game gets easier | High | A2 |
+| B5 | Stage label/name/avatar don't update on "Next stage" | Medium | A5 |
+| B6 | EXP shows over 100 (e.g. 120/100) and level stays at 1 | Medium | C2 |
+| B7 | Evolution repeats every phase (+20 ATK again, name repeats) and is called again before the Tournament | Medium | A6, C5 |
+
+Outside the report: Phase 2–3 bosses can't be beaten (D1, B1) · SPD/position/skill 2 have no effect (D2, D3, D5) · gold has no use (E1–E3)
+Note: bug IDs B1–B7 clash with task IDs B1–B5. Always write "bug B1" or "task B1".
+
+## 8. v2 tasks (04_Tasks) — status as of 2026-12-06
+
+Done: **A1**, plus **A2–A5** in the new file `GoT-v2.html` (built 2026-12-06; `GoT.html` is untouched; not yet marked in the xlsx). Build later tasks on `GoT-v2.html`. Everything else is not started or awaiting a draft.
+
+| Group | Tasks | Waiting on |
+|---|---|---|
+| A Bug fixes | A2 reset enemy HP · A3 separate battle logic + simulated clock · A4 single stat store · A5 update stage label · A6 stop repeat evolution | A6 ← Q10 |
+| B Numbers | B1 level/EXP/gold/enemies · B2 items · B3 skill 2 + Ultimate · B4 9 classes + evolution · B5 shop | B1 ← Q3, Q8, Q12 · B3 ← Q5, Q7, Q8 · B4 ← Q3, Q9 · B5 ← Q6 |
+| C Stat growth | C1 prep screen · C2 EXP/level up · C3 point assignment · C4 equippable items · C5 9-class evolution | C2 ← B1 · C3 ← Q3 · C4 ← B2 · C5 ← Q3, Q9 |
+| D Stats matter | D1 enemies per table · D2 SPD · D3 skills 1–2 + CD · D4 Ultimate · D5 position · D6 MP | D1 ← B1 · D3 ← Q5 · D4 ← Q5, B3 · D5 ← Q5 |
+| E Shop/skills | E1 gold + buying · E2 selling · E3 learning new skills | Q6 for the whole group |
+| F Tester | F1 stat/balance check suite · F2 100 runs per class · F3 point-assignment bots · F4 shop bot · F5 tune numbers · F6 final playtest | F3 ← Q3 · F4 ← Q6 |
+
+Tasks that can start now without waiting on answers: **C1, D2, D6, F1**
+
+Success criteria (⚠️ draft, awaiting boss approval): single-focus build clears all 9 stages 70–90% · mixed build ≥ 50% · random points ≤ 30% · win-rate gap between classes ≤ 15 percentage points
+
+## 9. Unanswered questions (do not treat as decided)
+
+| ID | Question | Planner's proposal (⚠️ not approved) |
+|---|---|---|
+| Q3 | Evolution and point rules (partly answered: assignable stats are ATK/HP/MP) | Point count/conversion rate drafted in B1 |
+| Q5 | Which skill first when 1 and 2 are both ready, what fills the Ultimate gauge, how position matters | Skill 2 first · gauge fills on hitting/being hit · front row is hit first and more often |
+| Q6 | Shop and Skill Book rules | Can replace skills 1–2 only · old skill returns as a book · sell for 50% · unlimited bag |
+| Q7 | Skill 2 and Ultimate for each class | Planner drafts in B3 keeping the DPS gap ≤ 10 |
+| Q8 | How armor reduces damage | ATK − enemy DEF, minimum 1 |
+| Q9 | Do Lv1 points carry over after evolution | Yes, stacked on the new base |
+| Q10 | Does evolution continue after Phase 2/3 | Plan only Lv1 → Lv2 |
+| Q11 | Reserve skill data for passive skills | Add a "skill type" field but don't build passives yet |
+| Q12 | Do enemies have SPD/skills | Yes SPD (mobs slightly slower than the player, bosses faster), no skills in v2 |
+
+If a task needs one of these answers: use the proposal, tag it ⚠️ ASSUMPTION, make it changeable from one place (constants at the top of the script), and tell the boss which question it is waiting on.
+
+## 10. When handing in work
+
+Every report must include: task ID · what changed · how it was checked against the "done when" column and the actual result · assumptions used · new questions (propose them as Q13, Q14 …)

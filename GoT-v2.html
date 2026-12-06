@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evo Duelist - Prototype (v2: A2-A5)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .grid-cell { aspect-ratio: 1; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+    <div class="max-w-4xl mx-auto p-4 flex flex-col gap-4">
+        <!-- Header -->
+        <header class="flex justify-between items-center bg-slate-800 p-4 rounded-xl shadow-lg border border-slate-700">
+            <div>
+                <h1 class="text-xl font-bold text-amber-400">Evo Duelist (Prototype)</h1>
+                <p class="text-xs text-slate-400">แนว Auto-Battler + วิวัฒนาการร่าง</p>
+            </div>
+            <div class="text-right">
+                <div class="text-sm font-semibold text-emerald-400">ทอง: <span id="gold-val">50</span> G</div>
+                <div class="text-xs text-slate-400">ด่านปัจจุบัน: <span id="stage-val" class="text-slate-200 font-bold">1-1</span> (Phase <span id="phase-val">1</span>)</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <!-- Left Panel: Character Stats & Evolution -->
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col gap-3">
+                <h2 class="text-md font-bold text-slate-200 border-b border-slate-700 pb-2 flex justify-between">
+                    <span>ตัวละครของคุณ</span>
+                    <span id="char-class" class="text-amber-400 text-sm">ยังไม่เลือก Class</span>
+                </h2>
+                
+                <div class="flex items-center gap-4 py-2">
+                    <div id="char-avatar" class="w-16 h-16 bg-slate-700 rounded-lg flex items-center justify-center text-3xl border border-slate-600">
+                        ❓
+                    </div>
+                    <div>
+                        <div id="char-name" class="font-bold text-lg">กรุณาเลือก Class</div>
+                        <div class="text-xs text-slate-400">LV: <span id="char-lvl">1</span> | EXP: <span id="char-exp">0</span>/100</div>
+                        <div class="text-xs text-slate-400">วิวัฒนาการถัดไป: <span id="next-evo-stage" class="text-amber-300">Phase 1 End</span></div>
+                    </div>
+                </div>
+
+                <!-- Status Summary (Base + Item) -->
+                <div class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
+                    <div class="font-semibold text-slate-400 mb-1">ค่าพลังรวม (Base + Item):</div>
+                    <div class="flex justify-between"><span>ATK (พลังโจมตี):</span><span id="stat-atk" class="font-bold text-red-400">0</span></div>
+                    <div class="flex justify-between"><span>DEF (พลังป้องกัน):</span><span id="stat-def" class="font-bold text-blue-400">0</span></div>
+                    <div class="flex justify-between"><span>SPD (ความเร็ว):</span><span id="stat-spd" class="font-bold text-green-400">0</span></div>
+                    <div class="flex justify-between"><span>HP Max (พลังชีวิต):</span><span id="stat-hp" class="font-bold text-amber-400">0</span></div>
+                </div>
+
+                <!-- Equipped Skills -->
+                <div>
+                    <div class="text-xs font-semibold text-slate-400 mb-1">สกิลที่ติดตั้ง (สูงสุด 2 ทั่วไป + 1 สเปเชียล/Ult):</div>
+                    <div class="space-y-1">
+                        <div id="skill-1" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                            <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 1</span>
+                        </div>
+                        <div id="skill-2" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                            <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 2</span>
+                        </div>
+                        <div id="skill-ult" class="text-xs p-2 bg-purple-950/40 rounded border border-purple-800/60 flex justify-between">
+                            <span>- ว่าง -</span><span class="text-purple-400 font-semibold">Ultimate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel: Battle Grid & Log -->
+            <div class="md:col-span-2 bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col gap-3 justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-2 border-b border-slate-700 pb-2">
+                        <h2 class="text-md font-bold text-slate-200">กระดานต่อสู้ (TFT Style Grid 3x3)</h2>
+                        <span id="battle-status" class="text-xs px-2 py-1 rounded bg-slate-700 text-slate-300">รอเริ่มเกม</span>
+                    </div>
+
+                    <!-- 3x3 Grid Board -->
+                    <div class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-lg border border-slate-800 max-w-sm mx-auto my-2">
+                        <!-- Enemy side (Row 1) -->
+                        <div class="grid-cell bg-red-950/30 border border-red-900/50 rounded flex items-center justify-center text-xl relative" id="cell-0"></div>
+                        <div class="grid-cell bg-red-950/30 border border-red-900/50 rounded flex items-center justify-center text-xl relative" id="cell-1"></div>
+                        <div class="grid-cell bg-red-950/30 border border-red-900/50 rounded flex items-center justify-center text-xl relative" id="cell-2"></div>
+                        
+                        <!-- Neutral zone (Row 2) -->
+                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
+                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
+                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
+
+                        <!-- Player side (Row 3) -->
+                        <div class="grid-cell bg-blue-950/30 border border-blue-900/50 rounded flex items-center justify-center text-xl cursor-pointer hover:border-blue-500" onclick="placePlayer(6)" id="cell-6"></div>
+                        <div class="grid-cell bg-blue-950/30 border border-blue-900/50 rounded flex items-center justify-center text-xl cursor-pointer hover:border-blue-500" onclick="placePlayer(7)" id="cell-7"></div>
+                        <div class="grid-cell bg-blue-950/30 border border-blue-900/50 rounded flex items-center justify-center text-xl cursor-pointer hover:border-blue-500" onclick="placePlayer(8)" id="cell-8"></div>
+                    </div>
+                    <p class="text-[11px] text-center text-slate-400">คลิกที่ช่องแถวล่างสุดเพื่อย้ายตำแหน่งยืนตัวละคร</p>
+                </div>
+
+                <!-- Combat Log -->
+                <div class="bg-slate-950 p-3 rounded-lg h-36 overflow-y-auto text-xs font-mono space-y-1 border border-slate-800" id="combat-log">
+                    <div class="text-slate-500">> เลือก Class เพื่อเริ่มต้นการเดินทาง...</div>
+                </div>
+
+                <!-- Actions / Controls -->
+                <div class="flex gap-2">
+                    <button id="btn-start-battle" onclick="startBattle()" disabled class="flex-1 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
+                        เริ่มการต่อสู้ (Auto Battle)
+                    </button>
+                    <button id="btn-next-stage" onclick="nextStage()" disabled class="py-2 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
+                        ไปด่านถัดไป ➔
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory / Shop & Class Selection Modal -->
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+            <h3 class="text-sm font-bold text-slate-200 mb-2">ช่องเก็บของ & ร้านค้า (กระเป๋า / Skill Book)</h3>
+            <div id="inventory-list" class="flex flex-wrap gap-2 min-h-[50px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
+                <span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Selection Modal Overlay -->
+    <div id="class-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl max-w-md w-full text-center space-y-4">
+            <h2 class="text-xl font-bold text-amber-400">เลือก Class เริ่มต้นของคุณ</h2>
+            <p class="text-xs text-slate-300">การเติบโตและร่างวิวัฒนาการจะขึ้นอยู่กับสเตตัสที่คุณสร้างในแต่ละ Phase</p>
+            
+            <div class="grid grid-cols-3 gap-3 pt-2">
+                <button onclick="selectClass('Warrior')" class="p-3 bg-slate-700 hover:bg-red-900/60 border border-slate-600 hover:border-red-500 rounded-xl flex flex-col items-center gap-1 transition group">
+                    <span class="text-3xl">⚔️</span>
+                    <span class="font-bold text-sm text-red-400">Warrior</span>
+                    <span class="text-[10px] text-slate-400">เน้น ATK & HP</span>
+                </button>
+
+                <button onclick="selectClass('Mage')" class="p-3 bg-slate-700 hover:bg-purple-900/60 border border-slate-600 hover:border-purple-500 rounded-xl flex flex-col items-center gap-1 transition group">
+                    <span class="text-3xl">🔮</span>
+                    <span class="font-bold text-sm text-purple-400">Mage</span>
+                    <span class="text-[10px] text-slate-400">เน้น สกิลแรง</span>
+                </button>
+
+                <button onclick="selectClass('Rogue')" class="p-3 bg-slate-700 hover:bg-green-900/60 border border-slate-600 hover:border-green-500 rounded-xl flex flex-col items-center gap-1 transition group">
+                    <span class="text-3xl">🗡️</span>
+                    <span class="font-bold text-sm text-green-400">Rogue</span>
+                    <span class="text-[10px] text-slate-400">เน้น SPD & Crit</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!--
+        ============================================================
+        BATTLE CORE (งาน A3, A4) — ไม่มีโค้ดวาดหน้าจอในส่วนนี้
+        ฟังก์ชันในบล็อกนี้ไม่แตะ document และไม่แตะ gameState
+        เรียกจาก Console ได้ทันที เช่น:
+            EvoCore.simulateStage('1-3')
+            EvoCore.simulateBattle(EvoCore.getPlayerStats(), EvoCore.makeEnemy(3, 3))
+        ============================================================
+    -->
+    <script id="battle-core">
+        // กติกาการต่อสู้ปัจจุบัน (เหมือนเกมเดิมทุกอย่าง แค่ย้ายมาอยู่บนนาฬิกาจำลอง)
+        // ยังไม่ใช่กติกา v2: SPD/MP/สกิล 2/Ultimate/ตำแหน่ง จะเข้ามาในงาน D2–D6
+        const BATTLE_RULES = {
+            TURN_INTERVAL: 1,      // วินาทีจำลองต่อ action ของแต่ละฝ่าย (งาน D2 จะเปลี่ยนเป็น K ÷ SPD)
+            MAX_TIME: 300,         // เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ
+            PLAYER_MIN_DMG: 3,     // ค่าเดิมในเกม: max(3, ATK + skill dmg − DEF ศัตรู)
+            ENEMY_MIN_DMG: 2,      // ค่าเดิมในเกม: max(2, ATK ศัตรู − DEF ผู้เล่น)
+            REPLAY_MS_PER_SEC: 800 // ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)
+        };
+
+        const CLASS_DATA = {
+            Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, skill: { name: 'Slash', dmg: 20, type: 'norm' } },
+            Mage: { name: 'Mage Apprentice', avatar: '🧙‍♂️', atk: 22, def: 3, spd: 6, hp: 80, skill: { name: 'Fireball', dmg: 35, type: 'norm' } },
+            Rogue: { name: 'Novice Thief', avatar: '🥷', atk: 18, def: 4, spd: 10, hp: 90, skill: { name: 'Quick Strike', dmg: 22, type: 'norm' } }
+        };
+
+        // ---- งาน A4: ที่คำนวณสเตตัสผู้เล่นที่เดียว ----
+        // player.base = ค่าที่แก้ได้ (จาก Class + วิวัฒนาการ, ภายหลังรวมแต้มที่ใส่ในงาน C3)
+        // สเตตัสรวม = base + ไอเทมสวมใส่ (งาน C4 จะเปลี่ยนแหล่งไอเทมเป็นช่องสวมใส่)
+        const STAT_KEYS = ['atk', 'def', 'spd', 'hp'];
+
+        function computeStats(player, inventory) {
+            const items = { atk: 0, def: 0, spd: 0, hp: 0 };
+            (inventory || []).forEach(i => {
+                if (i.type === 'equip') STAT_KEYS.forEach(k => { items[k] += i[k] || 0; });
+            });
+            const total = {};
+            STAT_KEYS.forEach(k => { total[k] = player.base[k] + items[k]; });
+            return {
+                name: player.name,
+                avatar: player.avatar,
+                ...total,
+                base: { ...player.base },
+                items,
+                skills: player.skills.slice()
+            };
+        }
+
+        // ศัตรูตามสูตรเดิม (08_Current_Data): Stat = (Base + PerSubStage × subStage) × Phase
+        function makeEnemy(phase, subStage, maxSubStage = 3) {
+            const isBoss = subStage === maxSubStage;
+            return {
+                name: isBoss ? `Boss Phase ${phase}` : `Mob ${phase}-${subStage}`,
+                avatar: isBoss ? '👹' : '👾',
+                hp: (40 + subStage * 25) * phase,
+                atk: (8 + subStage * 4) * phase,
+                def: (2 + subStage * 2) * phase,
+                spd: 0 // ยังไม่มีผล (รอ D2 และ Q12)
+            };
+        }
+
+        // ---- งาน A3: การต่อสู้ทั้งไฟต์บนนาฬิกาจำลอง ----
+        // รับค่าสเตตัส (ไม่แก้ object ที่ส่งเข้ามา) คืนผลทันทีโดยไม่ต้องรอเวลาจริง
+        // คืน: { winner: 'player'|'enemy'|'draw', win, time (วินาทีจำลอง), playerHp, enemyHp,
+        //        playerMaxHp, enemyMaxHp, turns, events: [...] }
+        function simulateBattle(playerStats, enemyStats, opts = {}) {
+            const rules = { ...BATTLE_RULES, ...(opts.rules || {}) };
+            const keepEvents = opts.events !== false;
+
+            const p = {
+                side: 'player', name: playerStats.name, atk: playerStats.atk, def: playerStats.def,
+                maxHp: playerStats.hp, hp: playerStats.hp, skill: playerStats.skills[0],
+                interval: rules.TURN_INTERVAL, next: rules.TURN_INTERVAL
+            };
+            const e = {
+                side: 'enemy', name: enemyStats.name, atk: enemyStats.atk, def: enemyStats.def,
+                maxHp: enemyStats.hp, hp: enemyStats.hp,
+                interval: rules.TURN_INTERVAL, next: rules.TURN_INTERVAL
+            };
+
+            const events = [];
+            let t = 0, turns = 0;
+
+            while (p.hp > 0 && e.hp > 0) {
+                // ใครถึงเวลาก่อนได้ลงมือก่อน ถ้าพร้อมกันผู้เล่นได้ก่อน (เหมือนเกมเดิม)
+                const actor = p.next <= e.next ? p : e;
+                const target = actor === p ? e : p;
+                if (actor.next > rules.MAX_TIME) break;
+                t = actor.next;
+
+                let dmg, action;
+                if (actor === p) {
+                    // AI เดิม: ใช้สกิล 1 ทุกครั้ง (งาน D3 จะเปลี่ยน)
+                    action = p.skill.name;
+                    dmg = Math.max(rules.PLAYER_MIN_DMG, (p.atk + p.skill.dmg) - e.def);
+                    turns++;
+                } else {
+                    action = 'attack';
+                    dmg = Math.max(rules.ENEMY_MIN_DMG, e.atk - p.def);
+                }
+                target.hp -= dmg;
+                if (keepEvents) {
+                    events.push({ t, turn: turns, actor: actor.side, actorName: actor.name, targetName: target.name,
+                                  action, dmg, targetHp: Math.max(0, target.hp) });
+                }
+                actor.next += actor.interval;
+            }
+
+            const winner = e.hp <= 0 ? 'player' : (p.hp <= 0 ? 'enemy' : 'draw');
+            return {
+                winner, win: winner === 'player', time: t, turns,
+                playerHp: Math.max(0, p.hp), enemyHp: Math.max(0, e.hp),
+                playerMaxHp: p.maxHp, enemyMaxHp: e.maxHp, events
+            };
+        }
+    </script>
+
+    <script>
+        // ============================================================
+        // GAME STATE + UI
+        // ============================================================
+        const gameState = {
+            gold: 50,
+            phase: 1,
+            maxPhase: 3,
+            subStage: 1,
+            maxSubStage: 3, // 3 stages per phase in this demo
+            playerPos: 7, // Default bottom center
+            player: null,
+            enemy: null,  // แม่แบบศัตรูของด่าน (ไม่ถูกแก้ระหว่างสู้ จึงรีเซ็ตทุกครั้งที่สู้ใหม่ — งาน A2)
+            inventory: [],
+            inBattle: false
+        };
+
+        // ที่อ่านสเตตัสผู้เล่นที่เดียว ทั้งหน้าจอและการต่อสู้ใช้ฟังก์ชันนี้ (งาน A4)
+        function getPlayerStats() {
+            return computeStats(gameState.player, gameState.inventory);
+        }
+
+        // ตัวช่วยสำหรับ Console: setStat('atk', 50) แล้วจอเปลี่ยนทันที
+        function setStat(key, value) {
+            if (!gameState.player || !STAT_KEYS.includes(key)) return;
+            gameState.player.base[key] = value;
+            updateUI();
+            return getPlayerStats();
+        }
+
+        // ตัวช่วยสำหรับ Console: จำลองด่านใดก็ได้ด้วยสเตตัสปัจจุบัน ไม่วาดจอ ไม่เปลี่ยนสถานะเกม
+        function simulateStage(stage) {
+            const [phase, sub] = (stage || `${gameState.phase}-${gameState.subStage}`).split('-').map(Number);
+            const r = simulateBattle(getPlayerStats(), makeEnemy(phase, sub, gameState.maxSubStage), { events: false });
+            return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
+        }
+
+        window.EvoCore = { BATTLE_RULES, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+
+        function selectClass(className) {
+            const c = CLASS_DATA[className];
+            gameState.player = {
+                classGroup: className,
+                name: c.name,
+                avatar: c.avatar,
+                lvl: 1,
+                exp: 0,
+                base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp },
+                skills: [c.skill, null, null] // [Skill1, Skill2, Ult]
+            };
+
+            document.getElementById('class-modal').classList.add('hidden');
+            log(`เลือก Class ${className} สำเร็จ! ได้รับสกิลเริ่มต้น: [${c.skill.name}]`);
+            setupStage();
+        }
+
+        function placePlayer(pos) {
+            if(gameState.inBattle) return;
+            gameState.playerPos = pos;
+            updateBoard();
+        }
+
+        function updateUI() {
+            if(!gameState.player) return;
+            const p = gameState.player;
+            const s = getPlayerStats();
+
+            document.getElementById('gold-val').innerText = gameState.gold;
+            document.getElementById('stage-val').innerText = `${gameState.phase}-${gameState.subStage}`;
+            document.getElementById('phase-val').innerText = gameState.phase;
+
+            document.getElementById('char-class').innerText = p.classGroup;
+            document.getElementById('char-avatar').innerText = s.avatar;
+            document.getElementById('char-name').innerText = s.name;
+            document.getElementById('char-lvl').innerText = p.lvl;
+            document.getElementById('char-exp').innerText = p.exp;
+
+            // แสดงสเตตัสรวม และวงเล็บคือส่วนที่มาจากไอเทม
+            document.getElementById('stat-atk').innerText = `${s.atk} (+${s.items.atk})`;
+            document.getElementById('stat-def').innerText = `${s.def} (+${s.items.def})`;
+            document.getElementById('stat-spd').innerText = s.spd;
+            document.getElementById('stat-hp').innerText = `${s.hp} (+${s.items.hp})`;
+
+            // Skills UI
+            document.getElementById('skill-1').children[0].innerText = s.skills[0] ? s.skills[0].name : '- ว่าง -';
+            document.getElementById('skill-2').children[0].innerText = s.skills[1] ? s.skills[1].name : '- ว่าง -';
+            document.getElementById('skill-ult').children[0].innerText = s.skills[2] ? s.skills[2].name : '- ว่าง -';
+
+            updateInventoryUI();
+            updateBoard();
+        }
+
+        function updateBoard() {
+            for(let i=0; i<9; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                if(cell) cell.innerText = '';
+            }
+
+            if(gameState.player && gameState.playerPos !== null) {
+                document.getElementById(`cell-${gameState.playerPos}`).innerText = gameState.player.avatar;
+            }
+
+            const enemyCell = document.getElementById('cell-1');
+            if(enemyCell && gameState.enemy) {
+                enemyCell.innerText = gameState.enemy.avatar;
+            }
+        }
+
+        function setupStage() {
+            gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage);
+
+            log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
+            document.getElementById('btn-start-battle').disabled = false;
+            document.getElementById('btn-next-stage').disabled = true;
+            document.getElementById('battle-status').innerText = 'พร้อมต่อสู้';
+            updateUI(); // งาน A5: อัปเดตทั้งหน้าจอ (ป้ายด่าน ชื่อ อวตาร) ไม่ใช่แค่กระดาน
+        }
+
+        function startBattle() {
+            if (gameState.inBattle) return;
+            gameState.inBattle = true;
+            document.getElementById('btn-start-battle').disabled = true;
+            document.getElementById('battle-status').innerText = 'กำลังต่อสู้...';
+
+            // คำนวณผลทั้งไฟต์ทันที แล้วค่อยเล่นภาพตามเวลาจำลอง
+            const result = simulateBattle(getPlayerStats(), gameState.enemy);
+            log(`⚡ เริ่มการสู้แบบอัตโนมัติกับ ${gameState.enemy.name}!`);
+            replayBattle(result, () => endBattle(result));
+        }
+
+        // เล่นเหตุการณ์ตามเวลาจำลอง: 1 วินาทีจำลอง = REPLAY_MS_PER_SEC ms
+        function replayBattle(result, done) {
+            const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
+            result.events.forEach(ev => {
+                setTimeout(() => {
+                    if (ev.actor === 'player') {
+                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})`);
+                    } else {
+                        log(`Turn ${ev.turn}: ${ev.actorName} โจมตีกลับใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})`);
+                    }
+                }, ev.t * ms);
+            });
+            setTimeout(done, (result.time + 1) * ms);
+        }
+
+        function endBattle(result) {
+            gameState.inBattle = false;
+            if(result.win) {
+                log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ 25 Gold และ EXP +40`);
+                gameState.gold += 25;
+                gameState.player.exp += 40;
+
+                // Check Level Up & Ult skill unlock (ยังเป็นกติกาเดิม แก้ในงาน C2/D4)
+                if(gameState.player.exp >= 80 && !gameState.player.skills[2]) {
+                    gameState.player.skills[2] = { name: 'Omega Buster', dmg: 70, type: 'ult' };
+                    log(`✨ สกิล Ultimate ปลดล็อคแล้ว! ได้รับ [Omega Buster]`);
+                }
+
+                const dropBook = { id: Date.now(), name: `Skill Book: Power Smash`, price: 30, type: 'book' };
+                gameState.inventory.push(dropBook);
+                log(`📦 มอนสเตอร์ดรอปไอเทม: [${dropBook.name}]`);
+
+                document.getElementById('btn-next-stage').disabled = false;
+                document.getElementById('battle-status').innerText = 'ชนะการต่อสู้';
+            } else {
+                const why = result.winner === 'draw' ? 'หมดเวลา' : 'พ่ายแพ้';
+                log(`💀 ${why}! กรุณาลองใหม่อีกครั้ง (ศัตรูจะกลับมา HP เต็ม ${gameState.enemy.hp})`);
+                document.getElementById('btn-start-battle').disabled = false;
+                document.getElementById('battle-status').innerText = 'พ่ายแพ้';
+            }
+            updateUI();
+        }
+
+        function nextStage() {
+            if (gameState.inBattle) return;
+            if(gameState.subStage < gameState.maxSubStage) {
+                gameState.subStage++;
+            } else {
+                // Phase Ended -> Check Evolution (บั๊ก B7 วิวัฒนาการซ้ำ ยังไม่แก้ — งาน A6 รอ Q10)
+                triggerEvolution();
+                gameState.phase++;
+                gameState.subStage = 1;
+            }
+
+            if(gameState.phase > gameState.maxPhase) {
+                triggerTournament();
+            } else {
+                setupStage();
+            }
+        }
+
+        function triggerEvolution() {
+            const p = gameState.player;
+            log(`🌟 จบ Phase ${gameState.phase}! ระบบเริ่มคำนวณวิวัฒนาการร่าง...`);
+
+            // กติกาเดิม (งาน C5 จะแทนด้วย 9 อาชีพ) — อ่าน/แก้ผ่าน p.base ที่เดียว
+            const b = p.base;
+            if(b.atk > b.def && b.atk > b.spd) {
+                p.name = `${p.classGroup} Berserker (ร่าง 2)`;
+                p.avatar = '👹';
+                b.atk += 20;
+            } else if(b.def >= b.atk) {
+                p.name = `${p.classGroup} Paladin (ร่าง 2)`;
+                p.avatar = '🛡️';
+                b.def += 15;
+            } else {
+                p.name = `${p.classGroup} Shadow (ร่าง 2)`;
+                p.avatar = '⚡';
+                b.spd += 10;
+            }
+
+            log(`✨ ร่างใหม่ของคุณคือ: [${p.name}] !! โบนัสสเตตัสเพิ่มขึ้นมหาศาล`);
+        }
+
+        function triggerTournament() {
+            updateUI();
+            log(`🏆 ยินดีด้วย! คุณผ่าน Phase สุดท้ายเข้าสู่รอบ "แพ้คัดออก (Tournament)"`);
+            document.getElementById('btn-start-battle').disabled = true;
+            document.getElementById('btn-next-stage').disabled = true;
+            document.getElementById('battle-status').innerText = 'การแข่งขันรอบสุดท้าย';
+            alert('คุณผ่านเข้าสู่รอบ PvP Tournament แพ้คัดออกสำเร็จ!');
+        }
+
+        function updateInventoryUI() {
+            const container = document.getElementById('inventory-list');
+            if(gameState.inventory.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            gameState.inventory.forEach((item, index) => {
+                const el = document.createElement('div');
+                el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
+                el.innerHTML = `
+                    <span>📖 ${item.name}</span>
+                    <button onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px]">ขาย (${item.price}G)</button>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        function sellItem(index) {
+            if (gameState.inBattle) return;
+            const item = gameState.inventory[index];
+            gameState.gold += item.price;
+            log(`💰 ขาย [${item.name}] ได้รับ ${item.price} Gold`);
+            gameState.inventory.splice(index, 1);
+            updateUI();
+        }
+
+        function log(msg) {
+            const box = document.getElementById('combat-log');
+            const entry = document.createElement('div');
+            entry.innerText = `> ${msg}`;
+            box.appendChild(entry);
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
