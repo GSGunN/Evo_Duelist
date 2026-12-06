@@ -109,9 +109,14 @@ check('Q10 evolves at end of Phase 1 and Phase 2 (2 times)', evoLogs.length === 
 check('A6 no evolution before the Tournament; name not duplicated', run('gameState.player.name') === 'Berserker (ร่าง 3)' && run('gameState.player.base.atk') === Math.round(33 * run('EVOLUTION.FORM3_MULT')), `${run('gameState.player.name')} ATK ${run('gameState.player.base.atk')}`);
 check('Q6 bag grows 6 -> 9 -> 12', seen[0].bag === 6 && seen[3].bag === 9 && seen[6].bag === 12, seen.map(x => x.bag).join(','));
 check('Next-evolution label follows phases', seen[0].evo.startsWith('Phase 1 End') && seen[3].evo.startsWith('Phase 2 End') && seen[6].evo.startsWith('-'), [seen[0].evo, seen[3].evo, seen[6].evo].join(' | '));
-check('Tournament reached; header shows Tournament', alerts.length > 0 && els['stage-val'].innerText === 'Tournament');
+check('Tournament reached; header shows Tournament; end screen instead of alert', alerts.length === 0 && els['stage-val'].innerText === 'Tournament' && !els['end-modal'].classList.contains('hidden'));
+check('End screen summary: final form, level, fights', els['end-summary'].kids.some(k => k.innerText.includes('Berserker (ร่าง 3)')) && els['end-summary'].kids.some(k => k.innerText.includes('ไฟต์ทั้งหมด: 9 ครั้ง (แพ้ 0)')), els['end-summary'].kids.map(k => k.innerText).join(' | '));
 check('B6 EXP never shown at 100 or above', seen.every(x => x.exp < 100), seen.map(x => x.exp + '@LV' + x.lvl).join(' '));
 check('Ult unlocks once (after 2nd win)', logText().filter(x => x.includes('Ultimate ปลดล็อค')).length === 1);
+run('restartGame()');
+check('Restart -> back to class select, fresh state', run('gameState.player') === null && run('gameState.phase') === 1 && run('gameState.gold') === 50 && els['end-modal'].classList.contains('hidden') && !els['class-modal'].classList.contains('hidden'));
+run("selectClass('Mage')");
+check('Restart -> new run starts at 1-1 with prep screen', els['stage-val'].innerText === '1-1' && run('gameState.screen') === 'prep' && run('gameState.runStats.fights') === 0);
 const spendAll = st => run(`while (gameState.player.freePoints > 0) assignPoint('${st}')`);
 for (const cls of ['Warrior', 'Mage', 'Rogue']) for (const st of ['atk', 'hp', 'mp']) {
   newGame(cls); let n = 0;

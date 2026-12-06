@@ -179,6 +179,17 @@
         </div>
     </div>
 
+    <!-- ฉากจบ v2: ผ่าน 9 ด่านแล้วเข้ารอบ Tournament (PvP จริงอยู่นอกขอบเขต v2) -->
+    <div id="end-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-800 border border-amber-600/60 p-6 rounded-2xl max-w-md w-full text-center space-y-3">
+            <div class="text-5xl">🏆</div>
+            <h2 class="text-xl font-bold text-amber-400">ผ่านเข้ารอบ Tournament!</h2>
+            <p class="text-xs text-slate-300">คุณชนะครบทั้ง 3 Phase (9 ด่าน) แล้ว รอบ PvP แพ้คัดออกจริงจะมาในเวอร์ชันถัดไป</p>
+            <div id="end-summary" class="text-left text-xs bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-1"></div>
+            <button id="btn-restart" onclick="restartGame()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">🔄 เล่นใหม่</button>
+        </div>
+    </div>
+
     <!-- Class Selection Modal Overlay -->
     <div id="class-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
         <div class="bg-slate-800 border border-slate-700 p-6 rounded-2xl max-w-md w-full text-center space-y-4">
@@ -662,6 +673,7 @@
                 skillOrder: [0, 1, 2]                // Q5: ลำดับการใช้ (เลขช่อง) ผู้เล่นจัดเองได้
             };
 
+            gameState.runStats = { fights: 0, losses: 0, simTime: 0 }; // สรุปตอนจบเกม
             document.getElementById('class-modal').classList.add('hidden');
             log(`เลือก Class ${className} สำเร็จ! ได้รับสกิลเริ่มต้น: [${SKILL_DB[c.skill].name}]`);
             setupStage();
@@ -922,6 +934,8 @@
 
         function endBattle(result) {
             gameState.inBattle = false;
+            const rs = gameState.runStats;
+            if (rs) { rs.fights++; rs.simTime += result.time; if (!result.win) rs.losses++; }
             if(result.win) {
                 log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ ${gameState.enemy.gold} Gold และ EXP +${gameState.enemy.exp}`);
                 gameState.gold += gameState.enemy.gold;   // B1: รางวัลตามตารางศัตรู
@@ -1016,7 +1030,44 @@
             document.getElementById('btn-start-battle').disabled = true;
             document.getElementById('btn-next-stage').disabled = true;
             document.getElementById('battle-status').innerText = 'การแข่งขันรอบสุดท้าย';
-            alert('คุณผ่านเข้าสู่รอบ PvP Tournament แพ้คัดออกสำเร็จ!');
+            showEndScreen();
+        }
+
+        // ฉากจบ: สรุปการเล่นรอบนี้ (แทน alert เดิม) แล้วเล่นใหม่ได้
+        function showEndScreen() {
+            const p = gameState.player, s = getPlayerStats(), r = gameState.runStats || {};
+            const skills = s.skills.filter(Boolean).map(sk => sk.name).join(', ') || '-';
+            const rows = [
+                ['ร่างสุดท้าย', `${s.avatar} ${p.name}`],
+                ['เลเวล', `LV ${p.lvl}`],
+                ['สเตตัส', `ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · HP ${s.hp} · MP ${s.mp}`],
+                ['แต้มที่ใส่', LEVEL_UP.POINT_STATS.map(k => `${k.toUpperCase()} ${p.points[k]}`).join(' · ')],
+                ['สกิล', skills],
+                ['ไฟต์ทั้งหมด', `${r.fights || 0} ครั้ง (แพ้ ${r.losses || 0})`],
+                ['เวลาสู้รวม', `${r.simTime || 0} วินาทีจำลอง`],
+                ['ทองคงเหลือ', `${gameState.gold} G`]
+            ];
+            const box = document.getElementById('end-summary');
+            box.innerHTML = '';
+            rows.forEach(([k, v]) => {
+                const row = document.createElement('div');
+                row.innerText = `${k}: ${v}`;
+                box.appendChild(row);
+            });
+            document.getElementById('end-modal').classList.remove('hidden');
+        }
+
+        function restartGame() {
+            Object.assign(gameState, { gold: 50, phase: 1, subStage: 1, playerPos: 7, player: null, enemy: null,
+                inventory: [], shop: [], inBattle: false, screen: 'class', runStats: null });
+            document.getElementById('end-modal').classList.add('hidden');
+            closePrep();
+            document.getElementById('combat-log').innerHTML = '';
+            document.getElementById('btn-start-battle').disabled = true;
+            document.getElementById('btn-next-stage').disabled = true;
+            document.getElementById('battle-status').innerText = 'รอเริ่มเกม';
+            document.getElementById('class-modal').classList.remove('hidden');
+            log('เลือก Class เพื่อเริ่มต้นการเดินทาง...');
         }
 
         function updateInventoryUI() {
