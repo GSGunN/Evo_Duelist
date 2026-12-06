@@ -112,10 +112,11 @@ check('Next-evolution label follows phases', seen[0].evo.startsWith('Phase 1 End
 check('Tournament reached; header shows Tournament', alerts.length > 0 && els['stage-val'].innerText === 'Tournament');
 check('B6 EXP never shown at 100 or above', seen.every(x => x.exp < 100), seen.map(x => x.exp + '@LV' + x.lvl).join(' '));
 check('Ult unlocks once (after 2nd win)', logText().filter(x => x.includes('Ultimate ปลดล็อค')).length === 1);
-for (const cls of ['Mage', 'Rogue']) {
+const spendAll = st => run(`while (gameState.player.freePoints > 0) assignPoint('${st}')`);
+for (const cls of ['Warrior', 'Mage', 'Rogue']) for (const st of ['atk', 'hp', 'mp']) {
   newGame(cls); let n = 0;
-  for (let i = 0; i < 9; i++) { if (!win()) break; n++; run('nextStage()'); }
-  check(`Q12 ${cls} clears all 9 stages with starting skills`, n === 9, `${n}/9`);
+  for (let i = 0; i < 9; i++) { spendAll(st); if (!win()) break; n++; spendAll(st); run('nextStage()'); }
+  check(`Q12/B1 ${cls} with all points in ${st.toUpperCase()} clears all 9 stages (starting skills, no shop)`, n === 9, `${n}/9`);
 }
 
 
@@ -142,9 +143,9 @@ check('D4 no Ultimate equipped -> no gauge in log', run(`simulateBattle(getPlaye
 newGame('Warrior');
 const hp0 = run('getPlayerStats().hp');
 win();
-check('C2 win stage 1 -> EXP +40, still LV1, no points yet', +els['char-exp'].innerText === 40 && run('gameState.player.lvl') === 1 && run('gameState.player.freePoints') === 0);
+check('C2 win stage 1 -> EXP +40 (B1 table), still LV1, no points yet', +els['char-exp'].innerText === run("ENEMY_TABLE['1-1'].exp") && run('gameState.player.lvl') === 1 && run('gameState.player.freePoints') === 0);
 run('nextStage()'); win(); run('nextStage()'); win();
-check('C2 3 wins (120 EXP) -> LV2, EXP 20/100', run('gameState.player.lvl') === 2 && run('gameState.player.exp') === 20);
+check('C2 3 wins (40+40+60 = 140 EXP) -> LV2, EXP 40/100', run('gameState.player.lvl') === 2 && run('gameState.player.exp') === 40);
 check('C2 level up gives 3 free points', run('gameState.player.freePoints') === 3 && els['free-points'].innerText === 3);
 check('C2 key stat +3 points (Warrior = HP, 3 x 5 = +15 HP)', run('getPlayerStats().hp') === hp0 + 15, `${hp0} -> ${run('getPlayerStats().hp')}`);
 check('C2 level-up shown in the log', logText().some(x => x.includes('เลเวลอัพ') && x.includes('แต้มอิสระ +3')));
@@ -194,9 +195,9 @@ let cnt = { C: 0, B: 0, A: 0 }; const seed = 1; const rng = `(() => { let x = ${
 const ranks = run(`(() => { const r = ${rng}; const out = []; for (let i = 0; i < 2000; i++) out.push(rollShop('Warrior', r)[0].rank); return out; })()`);
 ranks.forEach(r => cnt[r]++);
 check('E1 rank sets the chance to appear (C most, A least)', cnt.C > cnt.B && cnt.B > cnt.A && cnt.A > 0, JSON.stringify(cnt));
-run('gameState.gold = 100'); const item0 = run('gameState.shop[0]');
+run('gameState.gold = 200'); const item0 = run('gameState.shop[0]');
 const bagBefore = run('gameState.inventory.length');
-check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 100 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 2 && els['gold-val'].innerText === 100 - item0.buyPrice);
+check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 200 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 2 && els['gold-val'].innerText === 200 - item0.buyPrice);
 run('gameState.gold = 0');
 check('E1 not enough gold -> cannot buy', run('buyItem(0)') === false && run('gameState.shop.length') === 2);
 run('gameState.gold = 999; gameState.inventory = Array.from({length: bagCapacity(gameState.player)}, () => makeSkillBook("slash"))');
@@ -220,5 +221,10 @@ check('C1 loss -> back to prep screen with a note', els['battle-status'].innerTe
 run(`setStat('hp', 9999)`);
 check('C1 press start fight -> battle runs and is won', win());
 check('C1 nextStage blocked unless the stage was won', (newGame('Warrior'), run('nextStage()'), els['stage-val'].innerText === '1-1'));
+
+// ---------- B1 / D1 enemy table ----------
+check('B1 9 stages in the table; enemy matches the table', Object.keys(run('ENEMY_TABLE')).length === 9 && ['1-1','2-3','3-3'].every(k => { const [ph, sb] = k.split('-').map(Number); const e = run(`makeEnemy(${ph}, ${sb})`), t = run(`ENEMY_TABLE['${k}']`); return e.hp === t.hp && e.atk === t.atk && e.def === t.def; }));
+newGame('Warrior'); const g0 = run('gameState.gold'); win();
+check('B1 win reward = table gold and EXP', run('gameState.gold') === g0 + run("ENEMY_TABLE['1-1'].gold") && run('gameState.player.totalExp') === run("ENEMY_TABLE['1-1'].exp"));
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
