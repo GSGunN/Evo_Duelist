@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .grid-cell { aspect-ratio: 1; }
+        [data-skill]:not([data-skill='']) { cursor: help; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -94,7 +95,7 @@
                     <button id="btn-start-battle" onclick="openPrep()" disabled class="flex-1 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
                         🛠️ หน้าเตรียมตัว / เริ่มสู้
                     </button>
-                    <button id="btn-next-stage" onclick="nextStage()" disabled class="py-2 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
+                    <button id="btn-next-stage" onclick="goNextStage()" disabled class="hidden flex-1 py-2 px-4 bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
                         ไปด่านถัดไป ➔
                     </button>
                 </div>
@@ -108,7 +109,10 @@
         <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl max-w-4xl mx-auto space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-2">
                 <h2 class="text-lg font-bold text-amber-400">🛠️ เตรียมตัวก่อนด่าน <span id="prep-stage">1-1</span></h2>
+                <div class="flex items-center gap-3">
                 <div class="text-xs text-slate-300">ศัตรู: <span id="prep-enemy" class="font-bold text-red-300">-</span> · ทอง <span id="prep-gold" class="font-bold text-emerald-400">0</span> G</div>
+                <button id="btn-prep-close" onclick="closePrep()" title="ปิดหน้าเตรียมตัว" class="w-8 h-8 flex items-center justify-center bg-slate-700 hover:bg-red-700 rounded-full text-slate-200">✕</button>
+                </div>
             </div>
             <div id="prep-note" class="text-xs text-slate-400"></div>
             <div class="text-xs text-slate-300 bg-slate-900/60 p-2 rounded border border-slate-800">สเตตัสตอนนี้: <span id="prep-stats">-</span></div>
@@ -117,7 +121,6 @@
                 <button onclick="prepGo('prep-skills')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">📘 สกิล</button>
                 <button onclick="prepGo('prep-points')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">⭐ ใส่แต้ม</button>
                 <button id="btn-prep-equip" disabled title="ยังไม่มีไอเทมสวมใส่ (งาน C4)" class="px-3 py-1.5 bg-slate-700 rounded disabled:opacity-40">🛡️ สวมใส่ (เร็ว ๆ นี้)</button>
-                <button onclick="closePrep()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">👁️ ดูสนามรบ</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div id="prep-points" class="space-y-2">
@@ -187,6 +190,18 @@
             <p class="text-xs text-slate-300">คุณชนะครบทั้ง 3 Phase (9 ด่าน) แล้ว รอบ PvP แพ้คัดออกจริงจะมาในเวอร์ชันถัดไป</p>
             <div id="end-summary" class="text-left text-xs bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-1"></div>
             <button id="btn-restart" onclick="restartGame()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">🔄 เล่นใหม่</button>
+        </div>
+    </div>
+
+    <!-- รายละเอียดสกิล: ชี้ที่ชื่อสกิล = ดูย่อ · คลิก = ดูเต็ม -->
+    <div id="skill-tip" class="hidden fixed z-[60] max-w-xs text-xs bg-slate-950 border border-slate-600 rounded-lg px-3 py-2 shadow-xl pointer-events-none"></div>
+    <div id="skill-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-[60]" onclick="if (event.target === this) closeSkillInfo()">
+        <div class="bg-slate-800 border border-slate-600 p-5 rounded-2xl max-w-sm w-full space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 id="skill-modal-title" class="text-lg font-bold text-amber-300">-</h3>
+                <button onclick="closeSkillInfo()" class="w-8 h-8 flex items-center justify-center bg-slate-700 hover:bg-red-700 rounded-full">✕</button>
+            </div>
+            <div id="skill-modal-body" class="text-xs text-slate-200 space-y-1"></div>
         </div>
     </div>
 
@@ -277,6 +292,54 @@
             riposte_thrust: { id: 'riposte_thrust', name: 'Riposte Thrust', kind: 'normal', mode: 'active', dmg: 50, cd: 6, mpUse: 16, price: 30 }
         };
 
+        // ---- ใครเรียนสกิลไหนได้ (เจ้านาย 2026-12-07: บางสกิลทุกอาชีพ บางสกิลต้องใช้อาวุธเฉพาะ บางสกิลต้องเป็นอาชีพเฉพาะ) ----
+        // ⚠️ ASSUMPTION: ค่าในตารางนี้ผมใส่ไว้ชั่วคราว เจ้านายจะกำหนดเอง (แก้ที่นี่ที่เดียว)
+        //   ไม่มีในตาราง หรือ {} = ทุกอาชีพเรียนได้
+        //   weapons: [...] = ต้องใช้อาวุธชนิดใดชนิดหนึ่งในรายการ
+        //   classes: [...] = ต้องเป็นอาชีพในรายการ (ใส่ได้ทั้งสาย Lv1 เช่น 'Mage' และอาชีพ Lv2 เช่น 'Paladin')
+        //   ใส่ทั้ง weapons และ classes = ต้องผ่านทั้งสองข้อ
+        const CLASS_WEAPON = { Warrior: 'sword', Mage: 'staff', Rogue: 'dagger' }; // ⚠️ อาวุธของแต่ละสาย (ยังไม่มีระบบเปลี่ยนอาวุธ)
+        const WEAPON_NAMES = { sword: 'ดาบ', staff: 'คทา', dagger: 'มีดสั้น' };
+        const SKILL_LEARN = {
+            slash:          { weapons: ['sword'] },
+            fireball:       { classes: ['Mage'] },
+            quick_strike:   { weapons: ['dagger'] },
+            power_smash:    { weapons: ['sword'] },
+            sharp_edge:     {},
+            iron_skin:      {},
+            omega_buster:   {},
+            meteor_fall:    {},
+            last_stand:     {},
+            power_slash:    { weapons: ['sword'] },
+            holy_strike:    { weapons: ['sword'] },
+            sword_qi:       { weapons: ['sword'] },
+            fire_tornado:   { classes: ['Mage'] },
+            guardian_bolt:  { classes: ['Mage'] },
+            curse_bolt:     { classes: ['Mage'] },
+            shadow_strike:  { weapons: ['dagger'] },
+            execute:        { weapons: ['dagger'] },
+            riposte_thrust: { weapons: ['sword', 'dagger'] } // ท่าแทง = อาวุธระยะประชิด
+        };
+        // คืน { ok, reason } · who = { classGroup, line } (line = อาชีพ Lv2 ถ้าวิวัฒนาการแล้ว)
+        function canLearnSkill(who, skillId) {
+            const rule = SKILL_LEARN[skillId] || {};
+            const weapon = CLASS_WEAPON[who.classGroup];
+            if (rule.weapons && !rule.weapons.includes(weapon)) {
+                return { ok: false, reason: `ต้องใช้${rule.weapons.map(w => WEAPON_NAMES[w] || w).join('/')}` };
+            }
+            if (rule.classes && !rule.classes.some(c => c === who.classGroup || c === who.line)) {
+                return { ok: false, reason: `เฉพาะ ${rule.classes.map(c => (CLASS_LV2[c] && CLASS_LV2[c].name) || c).join('/')}` };
+            }
+            return { ok: true, reason: '' };
+        }
+        function learnRuleText(sk) {
+            const rule = SKILL_LEARN[sk.id] || {};
+            const parts = [];
+            if (rule.weapons) parts.push(`ผู้ใช้${rule.weapons.map(w => WEAPON_NAMES[w] || w).join(' หรือ ')}`);
+            if (rule.classes) parts.push(`อาชีพ ${rule.classes.map(c => (CLASS_LV2[c] && CLASS_LV2[c].name) || c).join(', ')}`);
+            return parts.length ? parts.join(' และ ') : 'ทุกอาชีพ';
+        }
+
         // ช่องสกิล: 0–1 = สกิลปกติ active, 2 = สกิลปกติ active หรือ passive (passive ลงได้ช่องนี้ช่องเดียว), 3 = Ultimate
         const SLOT_NAMES = ['ทั่วไป 1', 'ทั่วไป 2', 'ช่อง 3', 'Ultimate'];
         const ULT_SLOT = 3;
@@ -342,7 +405,8 @@
         function shopPool(classGroup) {
             return Object.keys(SHOP.ITEMS).filter(id => {
                 const it = SHOP.ITEMS[id];
-                return !it.classes || it.classes.includes(classGroup);
+                // ร้านไม่ขายสกิลที่สายนี้เรียนไม่ได้ (ตาม SKILL_LEARN)
+                return (!it.classes || it.classes.includes(classGroup)) && canLearnSkill({ classGroup }, id).ok;
             });
         }
 
@@ -729,7 +793,9 @@
                 : sk.mode === 'passive' ? `${sk.name} (passive)`
                 : sk.kind === 'ultimate' ? `${sk.name} · เกจ ${sk.gauge}` : `${sk.name}${sk.cd ? ` · CD ${sk.cd}s` : ''}`;
             ['skill-1', 'skill-2', 'skill-3', 'skill-ult'].forEach((id, i) => {
-                document.getElementById(id).children[0].innerText = skillLabel(s.skills[i]);
+                const span = document.getElementById(id).children[0];
+                span.innerText = skillLabel(s.skills[i]);
+                if (span.dataset) span.dataset.skill = s.skills[i] ? s.skills[i].id : ''; // ชี้/คลิกดูรายละเอียด
             });
             updateSkillOrderUI(s);
 
@@ -737,12 +803,49 @@
             document.getElementById('prep-stage').innerText = inTournament ? 'Tournament' : `${gameState.phase}-${gameState.subStage}`;
             document.getElementById('prep-enemy').innerText = gameState.enemy ? `${gameState.enemy.avatar} ${gameState.enemy.name} (HP ${gameState.enemy.hp} · ATK ${gameState.enemy.atk})` : '-';
             document.getElementById('prep-gold').innerText = gameState.gold;
-            document.getElementById('btn-prep-fight').innerText = gameState.screen === 'result' ? 'ไปด่านถัดไป ➔' : '⚔️ เริ่มสู้';
+            updateActionButtons();
             document.getElementById('prep-stats').innerText = `ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp} · แต้มอิสระ ${p.freePoints}`;
 
             updateInventoryUI();
             updateShopUI();
             updateBoard();
+        }
+
+        // UX (เจ้านาย 2026-12-07): ป้ายผลการต่อสู้ ชนะ = เขียว แพ้ = แดง
+        const STATUS_TONE = {
+            win: 'bg-emerald-600 text-white', lose: 'bg-red-600 text-white',
+            fight: 'bg-amber-600 text-white', idle: 'bg-slate-700 text-slate-300'
+        };
+        function setStatus(text, tone = 'idle') {
+            const el = document.getElementById('battle-status');
+            el.innerText = text;
+            el.tone = tone;
+            el.className = `text-xs px-2 py-1 rounded font-semibold ${STATUS_TONE[tone] || STATUS_TONE.idle}`;
+        }
+
+        // UX: ก่อนสู้แสดงปุ่มเขียว (เตรียมตัว/เริ่มสู้) · ชนะแล้วแสดงปุ่มม่วง (ไปด่านถัดไป) แทน
+        function updateActionButtons() {
+            const won = gameState.screen === 'result';
+            const start = document.getElementById('btn-start-battle'), next = document.getElementById('btn-next-stage');
+            start.classList[won ? 'add' : 'remove']('hidden');
+            next.classList[won ? 'remove' : 'add']('hidden');
+            const fight = document.getElementById('btn-prep-fight');
+            fight.innerText = won ? 'ไปด่านถัดไป ➔' : '⚔️ เริ่มสู้';
+            fight.className = `w-full py-3 font-bold rounded-lg transition ${won ? 'bg-purple-600 hover:bg-purple-500' : 'bg-emerald-600 hover:bg-emerald-500'}`;
+        }
+
+        // ปุ่มม่วง: ไปด่านถัดไปเลย ยกเว้นจบ Phase แล้วยังมีแต้มเหลือ (แต้มกำหนดร่างวิวัฒนาการ) ให้เปิดหน้าเตรียมตัวก่อน
+        function goNextStage() {
+            if (gameState.screen !== 'result') return;
+            const p = gameState.player;
+            const evolving = gameState.subStage === gameState.maxSubStage && gameState.phase < gameState.maxPhase && p.evolutions < PROGRESSION.MAX_EVOLUTIONS;
+            const prepOpen = !document.getElementById('prep-modal').classList.contains('hidden');
+            if (evolving && p.freePoints > 0 && !prepOpen) {
+                openPrep(`💡 ใส่แต้มอิสระ ${p.freePoints} แต้มก่อนวิวัฒนาการ (แต้มกำหนดร่างใหม่) แล้วกด "ไปด่านถัดไป"`);
+                return;
+            }
+            closePrep();
+            nextStage();
         }
 
         // C1: หน้าเตรียมตัว (ร้านค้า / สกิล / ใส่แต้ม / สวมใส่ / เริ่มสู้) ขึ้นก่อนทุกด่านและหลังแพ้
@@ -759,7 +862,7 @@
 
         // ปุ่มใหญ่ในหน้าเตรียมตัว: ก่อนสู้ = เริ่มสู้ · หลังชนะ = ไปด่านถัดไป
         function prepMainAction() {
-            if (gameState.screen === 'result') { closePrep(); nextStage(); }
+            if (gameState.screen === 'result') { closePrep(); nextStage(); } // ปิดก่อน แล้ว setupStage จะเปิดหน้าด่านใหม่
             else startBattle();
         }
 
@@ -795,7 +898,7 @@
             log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
             document.getElementById('btn-start-battle').disabled = false;
             document.getElementById('btn-next-stage').disabled = true;
-            document.getElementById('battle-status').innerText = 'พร้อมต่อสู้';
+            setStatus('พร้อมต่อสู้');
             gameState.screen = 'stage';
             openPrep('เตรียมตัวให้พร้อม แล้วกด "เริ่มสู้" (ระหว่างสู้เปลี่ยนอะไรไม่ได้)'); // C1 (เรียก updateUI ให้ด้วย — งาน A5)
         }
@@ -807,7 +910,7 @@
             gameState.screen = 'battle';
             gameState.inBattle = true;
             document.getElementById('btn-start-battle').disabled = true;
-            document.getElementById('battle-status').innerText = 'กำลังต่อสู้...';
+            setStatus('กำลังต่อสู้...', 'fight');
 
             // คำนวณผลทั้งไฟต์ทันที แล้วค่อยเล่นภาพตามเวลาจำลอง
             const result = simulateBattle(getPlayerStats(), gameState.enemy);
@@ -859,7 +962,7 @@
                 const el = document.createElement('div');
                 el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
                 const dis = (gameState.inBattle || gameState.gold < item.buyPrice) ? 'disabled' : '';
-                el.innerHTML = `<span><b class="${rankColor[item.rank] || ''}">[${item.rank}]</b> ${item.name}</span>
+                el.innerHTML = `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted"><b class="${rankColor[item.rank] || ''}">[${item.rank}]</b> ${item.name}</span>
                     <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`;
                 box.appendChild(el);
             });
@@ -898,7 +1001,7 @@
                 const el = document.createElement('div');
                 el.className = 'flex items-center justify-between gap-2 p-1 bg-slate-900/60 rounded border border-slate-800 text-slate-200';
                 const dis = gameState.inBattle ? 'disabled' : '';
-                el.innerHTML = `<span>${n + 1}. ${r.sk.name} <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
+                el.innerHTML = `<span data-skill="${r.sk.id}">${n + 1}. ${r.sk.name} <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
                     <span class="flex gap-1">
                         <button ${dis} onclick="moveSkillOrder(${r.pos}, -1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▲</button>
                         <button ${dis} onclick="moveSkillOrder(${r.pos}, 1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▼</button>
@@ -924,6 +1027,8 @@
             if (!p || gameState.inBattle || !item || item.type !== 'book') return false;
             const sk = SKILL_DB[item.skillId];
             if (!canLearnInSlot(sk, slot)) { log(`❌ [${sk.name}] ลงช่อง ${SLOT_NAMES[slot]} ไม่ได้`); return false; }
+            const rule = canLearnSkill(p, sk.id);
+            if (!rule.ok) { log(`❌ เรียน [${sk.name}] ไม่ได้: ${rule.reason} (ขายได้)`); return false; }
             const old = p.skills[slot] ? SKILL_DB[p.skills[slot]].name : null;
             p.skills[slot] = sk.id;
             gameState.inventory.splice(index, 1);
@@ -957,7 +1062,7 @@
                 if (addToBag(dropBook)) log(`📦 มอนสเตอร์ดรอปไอเทม: [${dropBook.name}]`);
 
                 document.getElementById('btn-next-stage').disabled = false;
-                document.getElementById('battle-status').innerText = 'ชนะการต่อสู้';
+                setStatus('ชนะการต่อสู้', 'win');
                 gameState.screen = 'result';
                 document.getElementById('btn-start-battle').disabled = false; // C1: เปิดหน้าเตรียมตัวได้ เพื่อใส่แต้มก่อนไปด่านถัดไป
                 if (gameState.player.freePoints > 0) log(`💡 มีแต้มอิสระ ${gameState.player.freePoints} แต้ม กด "หน้าเตรียมตัว" เพื่อใส่ก่อนไปด่านถัดไป${gameState.subStage === gameState.maxSubStage ? ' (แต้มมีผลกับร่างวิวัฒนาการ)' : ''}`);
@@ -965,7 +1070,7 @@
                 const why = result.winner === 'draw' ? 'หมดเวลา' : 'พ่ายแพ้';
                 log(`💀 ${why}! กรุณาลองใหม่อีกครั้ง (ศัตรูจะกลับมา HP เต็ม ${gameState.enemy.hp})`);
                 document.getElementById('btn-start-battle').disabled = false;
-                document.getElementById('battle-status').innerText = 'พ่ายแพ้';
+                setStatus(why === 'หมดเวลา' ? 'หมดเวลา (แพ้)' : 'พ่ายแพ้', 'lose');
                 gameState.screen = 'stage';
                 // C1: แพ้แล้วกลับหน้าเตรียมตัวทันที
                 openPrep(`💀 ${why}ในด่านนี้ (ศัตรูเหลือ HP ${result.enemyHp}) ลองซื้อสกิล ใส่แต้ม หรือจัดลำดับสกิลใหม่ แล้วสู้อีกครั้ง`);
@@ -1029,7 +1134,7 @@
             log(`🏆 ยินดีด้วย! คุณผ่าน Phase สุดท้ายเข้าสู่รอบ "แพ้คัดออก (Tournament)"`);
             document.getElementById('btn-start-battle').disabled = true;
             document.getElementById('btn-next-stage').disabled = true;
-            document.getElementById('battle-status').innerText = 'การแข่งขันรอบสุดท้าย';
+            setStatus('ผ่านเข้ารอบ Tournament', 'win');
             showEndScreen();
         }
 
@@ -1065,7 +1170,7 @@
             document.getElementById('combat-log').innerHTML = '';
             document.getElementById('btn-start-battle').disabled = true;
             document.getElementById('btn-next-stage').disabled = true;
-            document.getElementById('battle-status').innerText = 'รอเริ่มเกม';
+            setStatus('รอเริ่มเกม');
             document.getElementById('class-modal').classList.remove('hidden');
             log('เลือก Class เพื่อเริ่มต้นการเดินทาง...');
         }
@@ -1084,11 +1189,13 @@
                 el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
                 const sk = item.type === 'book' ? SKILL_DB[item.skillId] : null;
                 const dis = gameState.inBattle ? 'disabled' : '';
-                const learnBtns = sk ? validSlots(sk).map(slot =>
+                const rule = sk ? canLearnSkill(gameState.player, sk.id) : { ok: false };
+                const learnBtns = sk && !rule.ok ? `<span class="text-[10px] text-red-300">เรียนไม่ได้: ${rule.reason}</span>`
+                    : !sk ? '' : validSlots(sk).map(slot =>
                     `<button ${dis} onclick="learnSkill(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`
-                ).join('') : '';
+                ).join('');
                 el.innerHTML = `
-                    <span>${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>
+                    <span ${sk ? `data-skill="${sk.id}"` : ''} class="cursor-help underline decoration-dotted">${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>
                     ${learnBtns}
                     <button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>
                 `;
@@ -1103,6 +1210,67 @@
             log(`💰 ขาย [${item.name}] ได้รับ ${item.price} Gold`);
             gameState.inventory.splice(index, 1);
             updateUI();
+        }
+
+        // ---- UX: รายละเอียดสกิล (ชี้ = ย่อ, คลิก = เต็ม) ----
+        function skillShort(sk) {
+            if (!sk) return '';
+            const type = `${sk.kind === 'ultimate' ? 'Ultimate' : 'สกิลทั่วไป'} · ${sk.mode}`;
+            if (sk.mode === 'passive') return `${sk.name} (${type}) · ${Object.entries(sk.bonus || {}).map(([k, v]) => `${k.toUpperCase()} +${v}`).join(', ')} ตลอดเวลา`;
+            const when = sk.kind === 'ultimate' ? `เกจ ${sk.gauge}` : `CD ${sk.cd}s`;
+            return `${sk.name} (${type}) · ดาเมจ ATK + ${sk.dmg} · ${when}${sk.mpUse ? ` · MP ${sk.mpUse}` : ''}`;
+        }
+        function skillFull(sk) {
+            const rows = [['ประเภท', `${sk.kind === 'ultimate' ? 'Ultimate' : 'สกิลทั่วไป'} (${sk.mode})`]];
+            if (sk.mode === 'active') {
+                rows.push(['พลังโจมตี', `ATK + ${sk.dmg} (หักเกราะตามสูตร Q8)`]);
+                if (sk.kind === 'ultimate') rows.push(['ใช้เมื่อ', `เกจเต็ม ${sk.gauge} (ได้ +${ULT_RULES.GAUGE_PER_HIT_DEALT} ต่อการตี, +${ULT_RULES.GAUGE_PER_HIT_TAKEN} ต่อการโดนตี) ใช้เองอัตโนมัติ`]);
+                else rows.push(['คูลดาวน์', `${sk.cd} วินาที (ใช้ตามลำดับที่จัดไว้)`]);
+                if (sk.mpUse) rows.push(['ใช้ MP', `${sk.mpUse} (ยังไม่มีผลจนกว่าจะทำ D6)`]);
+            } else {
+                rows.push(['ผล', Object.entries(sk.bonus || {}).map(([k, v]) => `${k.toUpperCase()} +${v}`).join(', ') + ' ตลอดเวลาที่ติดตั้ง']);
+            }
+            rows.push(['ลงช่องได้', validSlots(sk).map(i => SLOT_NAMES[i]).join(', ')]);
+            if (typeof learnRuleText === 'function') rows.push(['ใครเรียนได้', learnRuleText(sk)]);
+            rows.push(['ราคาขาย', `${sk.price} G`]);
+            if (sk.desc) rows.push(['รายละเอียด', sk.desc]);
+            return rows;
+        }
+        function showSkillTip(id, x, y) {
+            const sk = SKILL_DB[id], tip = document.getElementById('skill-tip');
+            if (!sk) return hideSkillTip();
+            tip.innerText = skillShort(sk) + '\n(คลิกเพื่อดูรายละเอียดเต็ม)';
+            tip.style.left = `${Math.min(x + 12, (window.innerWidth || 800) - 300)}px`;
+            tip.style.top = `${y + 14}px`;
+            tip.classList.remove('hidden');
+        }
+        function hideSkillTip() { document.getElementById('skill-tip').classList.add('hidden'); }
+        function showSkillInfo(id) {
+            const sk = SKILL_DB[id];
+            if (!sk) return false;
+            hideSkillTip();
+            document.getElementById('skill-modal-title').innerText = sk.name;
+            const body = document.getElementById('skill-modal-body');
+            body.innerHTML = '';
+            skillFull(sk).forEach(([k, v]) => {
+                const row = document.createElement('div');
+                row.innerText = `${k}: ${v}`;
+                body.appendChild(row);
+            });
+            document.getElementById('skill-modal').classList.remove('hidden');
+            return true;
+        }
+        function closeSkillInfo() { document.getElementById('skill-modal').classList.add('hidden'); }
+        // ใช้ event delegation: ทุกอย่างที่มี data-skill ชี้/คลิกได้ ไม่ต้องผูกทีละปุ่ม
+        if (document.addEventListener) {
+            document.addEventListener('mouseover', ev => {
+                const el = ev.target.closest && ev.target.closest('[data-skill]');
+                if (el && el.dataset.skill) showSkillTip(el.dataset.skill, ev.clientX, ev.clientY); else hideSkillTip();
+            });
+            document.addEventListener('click', ev => {
+                const el = ev.target.closest && ev.target.closest('[data-skill]');
+                if (el && el.dataset.skill) showSkillInfo(el.dataset.skill);
+            });
         }
 
         function log(msg) {

@@ -1,0 +1,19 @@
+skill_id,name,kind,mode,shop_rank,learn_type,weapons,classes,note
+slash,Slash,normal,active,C,weapon,sword,,ASSUMPTION - boss to assign
+fireball,Fireball,normal,active,C,class,,Mage,ASSUMPTION - boss to assign
+quick_strike,Quick Strike,normal,active,C,weapon,dagger,,ASSUMPTION - boss to assign
+power_smash,Power Smash,normal,active,C,weapon,sword,,ASSUMPTION - boss to assign
+sharp_edge,Sharp Edge,normal,passive,B,all,,,ASSUMPTION - boss to assign
+iron_skin,Iron Skin,normal,passive,B,all,,,ASSUMPTION - boss to assign
+omega_buster,Omega Buster,ultimate,active,A,all,,,ASSUMPTION - boss to assign
+meteor_fall,Meteor Fall,ultimate,active,A,all,,,ASSUMPTION - boss to assign
+last_stand,Last Stand,ultimate,passive,A,all,,,ASSUMPTION - boss to assign
+power_slash,Power Slash,normal,active,B,weapon,sword,,ASSUMPTION - boss to assign
+holy_strike,Holy Strike,normal,active,B,weapon,sword,,ASSUMPTION - boss to assign
+sword_qi,Sword Qi,normal,active,B,weapon,sword,,ASSUMPTION - boss to assign
+fire_tornado,Fire Tornado,normal,active,B,class,,Mage,ASSUMPTION - boss to assign
+guardian_bolt,Guardian Bolt,normal,active,B,class,,Mage,ASSUMPTION - boss to assign
+curse_bolt,Curse Bolt,normal,active,B,class,,Mage,ASSUMPTION - boss to assign
+shadow_strike,Shadow Strike,normal,active,B,weapon,dagger,,ASSUMPTION - boss to assign
+execute,Execute,normal,active,B,weapon,dagger,,ASSUMPTION - boss to assign
+riposte_thrust,Riposte Thrust,normal,active,B,weapon,sword dagger,,ASSUMPTION - boss to assign

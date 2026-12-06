@@ -74,15 +74,15 @@ check('Q5 order locked during battle', run('JSON.stringify(gameState.player.skil
 
 // ---------- Q6 / Q7 / Q11 skill books and slots ----------
 newGame('Mage');
-run(`gameState.inventory.push(makeSkillBook('iron_skin'), makeSkillBook('omega_buster'), makeSkillBook('quick_strike'))`);
+run(`gameState.inventory.push(makeSkillBook('iron_skin'), makeSkillBook('omega_buster'), makeSkillBook('fire_tornado'))`);
 check('Q11 passive cannot go in slot 1', run('learnSkill(0, 0)') === false && run('gameState.player.skills[0]') === 'fireball');
 check('Q11 passive valid only in slot 3', JSON.stringify(run(`validSlots(SKILL_DB.iron_skin)`)) === '[2]');
 check('Q6 ultimate book valid only in Ultimate slot', JSON.stringify(run(`validSlots(SKILL_DB.omega_buster)`)) === '[3]');
 const defBefore = run('getPlayerStats().baseDefPct');
 run('learnSkill(0, 2)');
 check('Q11 passive in slot 3 adds its bonus', run('getPlayerStats().baseDefPct') === defBefore + 5 && run('gameState.inventory.length') === 2, `DEF ${defBefore}% -> ${run('getPlayerStats().baseDefPct')}%`);
-run('learnSkill(1, 0)'); // quick_strike replaces fireball
-check('Q6 learning replaces old skill; old one is gone (not back in bag)', run('gameState.player.skills[0]') === 'quick_strike' && !run(`gameState.inventory.some(i => i.skillId === 'fireball')`));
+run('learnSkill(1, 0)'); // fire_tornado replaces fireball
+check('Q6 learning replaces old skill; old one is gone (not back in bag)', run('gameState.player.skills[0]') === 'fire_tornado' && !run(`gameState.inventory.some(i => i.skillId === 'fireball')`));
 check('Q6 two book types', run(`makeSkillBook('slash').name`).startsWith('Skill Book') && run(`makeSkillBook('last_stand').name`).startsWith('Ultimate Book'));
 let seq = 0; const ids = run('Object.keys(SKILL_DB)');
 const drops = ids.map((_, i) => run(`randomSkillBook(() => ${i / ids.length}).skillId`));
@@ -239,5 +239,40 @@ const acts = spd => { run(`setStat('spd', ${spd})`); return run(`simulateBattle(
 const slow = acts(5), fast = acts(20);
 check('D2 higher SPD -> more actions in the same time (SPD 5 vs 20 over 20 s)', slow === 10 && fast === 40, `${slow} vs ${fast}`);
 check('D2 enemy SPD from the B1 table', Object.values(run('ENEMY_TABLE')).every(r => r.spd > 0) && run('makeEnemy(1,1).spd') === run("ENEMY_TABLE['1-1'].spd"));
+
+// ---------- UX (boss 2026-12-07): buttons, result colours, close button, skill info ----------
+const hidden = id => els[id].classList.contains('hidden');
+newGame('Warrior');
+check('UX before battle: green start button shown, purple next hidden', !hidden('btn-start-battle') && hidden('btn-next-stage') && els['btn-prep-fight'].className.includes('emerald'));
+win();
+check('UX after win: purple next button instead of green; status green', hidden('btn-start-battle') && !hidden('btn-next-stage') && els['battle-status'].tone === 'win' && els['battle-status'].className.includes('emerald'));
+run('openPrep()');
+check('UX prep after win: big button purple "next stage"', els['btn-prep-fight'].className.includes('purple') && els['btn-prep-fight'].innerText.includes('ถัดไป'));
+run('closePrep()');
+check('UX close button closes the prep screen', hidden('prep-modal') && /id="btn-prep-close" onclick="closePrep\(\)"/.test(html));
+run('goNextStage()');
+check('UX purple button goes to the next stage (green button back)', els['stage-val'].innerText === '1-2' && !hidden('btn-start-battle') && hidden('btn-next-stage'));
+run(`setStat('hp', 1)`); run('startBattle()'); flush();
+check('UX after loss: status red', els['battle-status'].tone === 'lose' && els['battle-status'].className.includes('red'));
+newGame('Warrior'); win(); run('nextStage()'); win(); run('nextStage()'); win();
+run('goNextStage()');
+check('UX purple button at phase end with free points opens prep first (points decide evolution)', run('gameState.player.freePoints') > 0 && !hidden('prep-modal') && run('gameState.phase') === 1);
+run(`while (gameState.player.freePoints > 0) assignPoint('mp')`); run('goNextStage()');
+check('UX ... then next stage evolves with those points', run('gameState.phase') === 2 && run('gameState.player.line') === 'WuxiaHero', run('gameState.player.line'));
+check('UX short skill text (hover)', run(`skillShort(SKILL_DB.fire_tornado)`).includes('ATK + 70') && run(`skillShort(SKILL_DB.fire_tornado)`).includes('CD 6s'));
+check('UX click skill -> full detail modal', run(`showSkillInfo('omega_buster')`) === true && !hidden('skill-modal') && els['skill-modal-title'].innerText === 'Omega Buster' && els['skill-modal-body'].kids.some(k => k.innerText.includes('เกจเต็ม 100')));
+run('closeSkillInfo()'); check('UX skill modal closes', hidden('skill-modal'));
+
+// ---------- Skill learn rules (boss 2026-12-07: all / weapon / class) ----------
+newGame('Mage');
+run(`gameState.inventory = [makeSkillBook('riposte_thrust'), makeSkillBook('sharp_edge'), makeSkillBook('fire_tornado')]`);
+check('Learn: Mage cannot learn a melee-weapon skill (Riposte Thrust), book stays to sell', run('learnSkill(0, 1)') === false && run('gameState.player.skills[1]') === null && run('gameState.inventory.length') === 3);
+run('updateUI()');
+check('Learn: bag shows why it cannot be learned', els['inventory-list'].kids[0].innerHTML.includes('เรียนไม่ได้'));
+check('Learn: all-class skill (Sharp Edge) is learnable by Mage', run('learnSkill(1, 2)') === true);
+check('Learn: class skill (Fire Tornado, Mage only) learnable by Mage, not by Warrior', run('canLearnSkill({classGroup:"Mage"}, "fire_tornado").ok') && !run('canLearnSkill({classGroup:"Warrior"}, "fire_tornado").ok'));
+check('Learn: class rule also accepts the Lv2 class name', run('(SKILL_LEARN.__t = { classes: ["Paladin"] }, canLearnSkill({classGroup:"Warrior", line:"Paladin"}, "__t").ok && !canLearnSkill({classGroup:"Warrior", line:"Berserker"}, "__t").ok)'));
+check('Learn: shop never offers a skill the class cannot learn', ['Warrior','Mage','Rogue'].every(c => run(`shopPool('${c}')`).every(id => run(`canLearnSkill({classGroup:'${c}'}, '${id}').ok`))));
+check('Learn: full skill detail says who can learn it', run(`skillFull(SKILL_DB.riposte_thrust).some(r => r[0] === 'ใครเรียนได้' && r[1].includes('ดาบ'))`));
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
