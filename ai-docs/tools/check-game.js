@@ -437,4 +437,36 @@ run('moveSkillOrder(0, 1)');
 check('Order: arrows skip the hidden passive slot (Slash moves below Power Smash)', run('JSON.stringify(gameState.player.skillOrder)') === '[1,2,0]', run('JSON.stringify(gameState.player.skillOrder)'));
 }
 
+
+// ---------- UX (boss 2026-12-07): pick points -> preview -> confirm; next class prediction; shorter buttons ----------
+{
+newGame('Warrior');
+run(`gameState.player.freePoints = 3; updateUI()`);
+const hp0 = run('getPlayerStats().hp');
+check('Evo preview (char tab): shows the next class from the points already confirmed (none -> Berserker)', els['prep-evo-text'].innerText.includes('Berserker') && els['prep-evo-text'].innerText.includes('Phase 1'), els['prep-evo-text'].innerText);
+run(`stagePoint('hp'); stagePoint('hp'); stagePoint('hp')`);
+check('Staged points do NOT change the real stats or spend free points until confirmed', run('getPlayerStats().hp') === hp0 && run('gameState.player.freePoints') === 3 && run('gameState.player.points.hp') === 0);
+check('Staged points: remaining count drops, +buttons lock when none left, confirm/reset unlock', els['free-points'].innerText === 0 && run(`stagePoint('atk')`) === false && els['btn-pt-confirm'].disabled === false && els['btn-pt-reset'].disabled === false);
+check('Preview: stat shows the value after confirming (HP → +15) and the next class changes (Paladin) with a warning', els['prep-stat-hp-new'].innerText === `→ ${hp0 + 15}` && els['prep-evo-text'].innerText.includes('Paladin') && els['prep-evo-note'].innerText.includes('Berserker') && els['prep-evo-note'].innerText.includes('ยังไม่ได้ยืนยัน'), els['prep-evo-note'].innerText);
+run('prepMainAction()');
+check('Alert mentions points chosen but not confirmed', els['confirm-text'].innerText.includes('ยังไม่ได้กด') && els['confirm-text'].innerText.includes('3 แต้ม'));
+run('confirmAnswer(false)');
+run('resetPending()');
+check('Reset clears the staged points and the prediction goes back', run('pendingTotal()') === 0 && els['prep-stat-hp-new'].innerText === '' && els['prep-evo-text'].innerText.includes('Berserker') && els['btn-pt-confirm'].disabled === true);
+run(`stagePoint('mp'); stagePoint('mp'); stagePoint('hp')`); run('confirmPoints()');
+check('Confirm applies the staged points for real and clears them', run('gameState.player.points.mp') === 2 && run('gameState.player.points.hp') === 1 && run('gameState.player.freePoints') === 0 && run('pendingTotal()') === 0 && run('getPlayerStats().mp') === run('getPlayerStats().base.mp') + 6 + run('getPlayerStats().items.mp'));
+check('Confirm with nothing staged does nothing', run('confirmPoints()') === false);
+check('Confirmed points decide the prediction (2 MP + 1 HP -> Wuxia Hero)', els['prep-evo-text'].innerText.includes('WuxiaHero') || els['prep-evo-text'].innerText.includes('Wuxia'), els['prep-evo-text'].innerText);
+newGame('Warrior'); run(`gameState.player.freePoints = 2; stagePoint('atk'); nextStage`);
+run(`gameState.player.freePoints = 2; clearPending(); stagePoint('atk')`); run('setupStage()');
+check('Staged points that were never confirmed do not carry into the next stage', run('pendingTotal()') === 0);
+newGame('Warrior'); run(`gameState.player.freePoints = 1; gameState.pending = { atk: 1, hp: 0, mp: 0 }; assignPoint('hp'); updateUI()`);
+check('Direct assignPoint trims staged points that no longer fit', run('pendingTotal()') === 0 && run('gameState.player.points.hp') === 1);
+// shorter / consistent buttons
+run(`gameState.inventory = [makeSkillBook('power_smash')]; prepTab('char'); updateUI()`);
+const row = els['char-bag-list'].kids[0].innerHTML;
+check('Learn button is short ("เรียน 1" / "เรียน 2", full slot name only in the tooltip)', row.includes('>เรียน 1<') && !row.includes('เรียน →') && row.includes('title="เรียนลงช่อง'));
+check('"Go to Skills tab" is a button styled like the others', /<button onclick="prepTab\('skills'\)" class="px-2 py-0\.5 bg-slate-600[^"]*"/.test(row) && !row.includes('text-sky-300 underline'));
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

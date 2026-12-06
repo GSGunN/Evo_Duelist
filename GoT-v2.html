@@ -138,23 +138,34 @@
             <div id="prep-char" class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="space-y-2">
                     <div class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
-                        <div class="font-semibold text-slate-400 mb-1">สเตตัส <span class="font-normal text-slate-500">(ในวงเล็บ = จากอุปกรณ์)</span></div>
-                        <div class="flex justify-between"><span>ATK (พลังโจมตี)</span><span id="prep-stat-atk" class="font-bold text-red-400">0</span></div>
+                        <div class="font-semibold text-slate-400 mb-1">สเตตัส <span class="font-normal text-slate-500">(ในวงเล็บ = จากอุปกรณ์ · <span class="text-emerald-300">สีเขียว</span> = ถ้ายืนยันแต้มที่เลือกไว้)</span></div>
+                        <div class="flex justify-between"><span>ATK (พลังโจมตี)</span><span><span id="prep-stat-atk" class="font-bold text-red-400">0</span><span id="prep-stat-atk-new" class="ml-1 font-bold text-emerald-300"></span></span></div>
                         <div class="flex justify-between"><span>DEF (พลังป้องกัน)</span><span id="prep-stat-def" class="font-bold text-blue-400">0</span></div>
                         <div class="flex justify-between"><span>SPD (ความเร็ว)</span><span id="prep-stat-spd" class="font-bold text-green-400">0</span></div>
-                        <div class="flex justify-between"><span>HP Max (พลังชีวิต)</span><span id="prep-stat-hp" class="font-bold text-amber-400">0</span></div>
-                        <div class="flex justify-between"><span>MP Max (มานา)</span><span id="prep-stat-mp" class="font-bold text-sky-400">0</span></div>
+                        <div class="flex justify-between"><span>HP Max (พลังชีวิต)</span><span><span id="prep-stat-hp" class="font-bold text-amber-400">0</span><span id="prep-stat-hp-new" class="ml-1 font-bold text-emerald-300"></span></span></div>
+                        <div class="flex justify-between"><span>MP Max (มานา)</span><span><span id="prep-stat-mp" class="font-bold text-sky-400">0</span><span id="prep-stat-mp-new" class="ml-1 font-bold text-emerald-300"></span></span></div>
+                    </div>
+                    <!-- UX (เจ้านาย 2026-12-07): ทำนายคลาสถัดไปจากแต้มที่เลือกไว้ (ยังไม่ยืนยัน) ให้ตัดสินใจง่ายขึ้น -->
+                    <div id="prep-evo" class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
+                        <div class="font-semibold text-slate-400">🧬 คลาสถัดไป (วิวัฒนาการ)</div>
+                        <div id="prep-evo-text" class="font-bold text-amber-300">-</div>
+                        <div id="prep-evo-note" class="text-[10px] text-slate-400"></div>
                     </div>
                     <div id="prep-points" class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
-                        <!-- C3: ใส่แต้มอิสระ (ATK / HP / MP เท่านั้น) -->
-                        <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระคงเหลือ:</span><span id="free-points" class="text-amber-300">0</span></div>
+                        <!-- C3: ใส่แต้มอิสระ (ATK / HP / MP เท่านั้น) · เลือกแต้มก่อน แล้วกด "ยืนยันการอัปเกรด" จึงมีผลจริง -->
+                        <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระที่ยังเลือกได้:</span><span id="free-points" class="text-amber-300">0</span></div>
                         <div class="text-[10px] text-slate-500">key stat ของ Class: <span id="key-stat">-</span> (+3 แต้มอัตโนมัติทุกเลเวล)</div>
                         <div class="flex gap-1 pt-1">
-                            <button id="btn-pt-atk" onclick="assignPoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
-                            <button id="btn-pt-hp" onclick="assignPoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
-                            <button id="btn-pt-mp" onclick="assignPoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
+                            <button id="btn-pt-atk" onclick="stagePoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
+                            <button id="btn-pt-hp" onclick="stagePoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
+                            <button id="btn-pt-mp" onclick="stagePoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
                         </div>
-                        <div class="text-[10px] text-slate-500">ใส่แล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
+                        <div id="prep-pending" class="text-[10px] text-emerald-300"></div>
+                        <div class="flex gap-1">
+                            <button id="btn-pt-confirm" onclick="confirmPoints()" class="flex-1 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded disabled:opacity-40">✔ ยืนยันการอัปเกรด</button>
+                            <button id="btn-pt-reset" onclick="resetPending()" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 text-white rounded disabled:opacity-40">รีเซ็ต</button>
+                        </div>
+                        <div class="text-[10px] text-slate-500">ยืนยันแล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
                     </div>
                 </div>
                 <div class="space-y-2">
@@ -467,6 +478,7 @@
 
         // ช่องสกิล: 0–1 = สกิลปกติ active, 2 = สกิลปกติ active หรือ passive (passive ลงได้ช่องนี้ช่องเดียว), 3 = Ultimate
         const SLOT_NAMES = ['ทั่วไป 1', 'ทั่วไป 2', 'ช่อง 3', 'Ultimate'];
+        const SLOT_SHORT = ['1', '2', '3', 'Ult']; // ชื่อสั้นบนปุ่มเรียน (เจ้านาย 2026-12-07)
         const ULT_SLOT = 3;
         function canLearnInSlot(skill, slot) {
             if (!skill) return false;
@@ -923,13 +935,32 @@
             document.getElementById('stat-hp').innerText = `${s.hp} (+${s.items.hp})`;
             document.getElementById('stat-mp').innerText = s.mp;
 
-            // C3: แต้มอิสระ
-            document.getElementById('free-points').innerText = p.freePoints;
+            // C3: แต้มอิสระ (แต้มที่เลือกไว้แต่ยังไม่ยืนยัน หักออกจากที่เลือกได้ แต่ยังไม่มีผลกับสเตตัส)
+            normalizePending();
+            const pend = getPending(), pendTotal = pendingTotal(), left = p.freePoints - pendTotal;
+            document.getElementById('free-points').innerText = left;
             document.getElementById('key-stat').innerText = (LEVEL_UP.KEY_STAT[p.classGroup] || '-').toUpperCase();
             document.getElementById('points-spent').innerText = LEVEL_UP.POINT_STATS.map(k => `${k.toUpperCase()} ${p.points[k]}`).join(' · ');
             LEVEL_UP.POINT_STATS.forEach(k => {
-                document.getElementById(`btn-pt-${k}`).disabled = p.freePoints <= 0 || gameState.inBattle;
+                document.getElementById(`btn-pt-${k}`).disabled = left <= 0 || gameState.inBattle;
             });
+            document.getElementById('btn-pt-confirm').disabled = pendTotal === 0 || gameState.inBattle;
+            document.getElementById('btn-pt-reset').disabled = pendTotal === 0 || gameState.inBattle;
+            document.getElementById('prep-pending').innerText = pendTotal
+                ? `รอยืนยัน: ${LEVEL_UP.POINT_STATS.map(k => `${k.toUpperCase()} +${pend[k]}`).join(' · ')} (ยังไม่มีผลจนกว่าจะกด "ยืนยันการอัปเกรด")`
+                : (p.freePoints > 0 ? 'กด +ATK / +HP / +MP เพื่อเลือกแต้ม ดูผลก่อน แล้วกด "ยืนยันการอัปเกรด"' : '');
+            // ทำนายสเตตัสและคลาสถัดไปถ้ายืนยันแต้มที่เลือกไว้
+            const ps = pendTotal ? computeStats({ ...p, points: pointsWithPending() }) : s;
+            ['atk', 'hp', 'mp'].forEach(k => {
+                document.getElementById(`prep-stat-${k}-new`).innerText = pendTotal && ps[k] !== s[k] ? `→ ${ps[k]}` : '';
+            });
+            const evo = evolutionPreview(pointsWithPending()), evoNow = evolutionPreview(p.points);
+            document.getElementById('prep-evo-text').innerText = evo.text;
+            document.getElementById('prep-evo-note').innerText = !evo.can ? ''
+                : p.evolutions > 0 ? 'ร่างนี้ไม่ขึ้นกับแต้ม (ใช้ร่างเดิมของคุณ เพิ่มพลังตามที่ตั้งไว้)'
+                : pendTotal && evo.cls !== evoNow.cls ? `⚠️ เปลี่ยนจาก ${evoNow.cls} ถ้ายืนยันแต้มที่เลือกไว้ (ยังไม่ได้ยืนยัน)`
+                : pendTotal ? 'แต้มที่เลือกไว้ไม่ทำให้ร่างเปลี่ยน'
+                : 'คิดจากแต้มที่คุณใส่เอง (ไม่นับแต้ม key stat อัตโนมัติ) · เลือกแต้มเพื่อดูว่าร่างเปลี่ยนไหม';
 
             // Skills UI
             const skillLabel = sk => !sk ? '- ว่าง -'
@@ -1040,9 +1071,11 @@
             const won = gameState.screen === 'result';
             const go = () => { if (won) { closePrep(); nextStage(); } else startBattle(); }; // ปิดก่อน แล้ว setupStage จะเปิดหน้าด่านใหม่
             if (p && p.freePoints > 0 && (!won || evolvingNext())) {
+                const pend = pendingTotal();
+                const note = pend ? `\n(มี ${pend} แต้มที่เลือกไว้ แต่ยังไม่ได้กด "ยืนยันการอัปเกรด" จึงยังไม่มีผล)` : '';
                 const msg = won
-                    ? `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้\nแต้มที่ใส่จะเป็นตัวกำหนดร่างวิวัฒนาการใหม่ของคุณ\nต้องการวิวัฒนาการโดยไม่ใช้แต้มที่เหลือหรือไม่?`
-                    : `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้\nแต้มช่วยเพิ่ม ATK / HP / MP ให้แข็งแกร่งขึ้น\nต้องการเริ่มสู้โดยไม่ใช้แต้มที่เหลือหรือไม่?`;
+                    ? `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้${note}\nแต้มที่ใส่จะเป็นตัวกำหนดร่างวิวัฒนาการใหม่ของคุณ\nต้องการวิวัฒนาการโดยไม่ใช้แต้มที่เหลือหรือไม่?`
+                    : `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้${note}\nแต้มช่วยเพิ่ม ATK / HP / MP ให้แข็งแกร่งขึ้น\nต้องการเริ่มสู้โดยไม่ใช้แต้มที่เหลือหรือไม่?`;
                 confirmDialog(msg, go);
                 return;
             }
@@ -1136,6 +1169,7 @@
         function setupStage() {
             gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage);
             gameState.hpView = null; // ด่านใหม่ เลือดเต็ม
+            clearPending();          // แต้มที่เลือกไว้แต่ไม่ได้ยืนยัน ไม่ข้ามด่าน
             gameState.shop = rollShop(gameState.player.classGroup); // E1: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
 
             log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
@@ -1224,6 +1258,64 @@
         }
 
         // ---- C3: ใส่แต้มอิสระทีละ 1 แต้ม (ATK/HP/MP เท่านั้น, ห้ามเกินแต้มที่มี, ห้ามระหว่างสู้) ----
+        // UX (เจ้านาย 2026-12-07): เลือกแต้มก่อน (ยังไม่มีผล) → เห็นสเตตัส/คลาสถัดไปที่จะได้ → กด "ยืนยันการอัปเกรด" จึงใช้แต้มจริง
+        // assignPoint ด้านล่างยังใช้ใส่แต้มทันทีได้ (บอททดสอบ/runner ใช้)
+        function getPending() {
+            if (!gameState.pending) gameState.pending = { atk: 0, hp: 0, mp: 0 };
+            return gameState.pending;
+        }
+        function pendingTotal() { const pd = getPending(); return LEVEL_UP.POINT_STATS.reduce((a, k) => a + (pd[k] || 0), 0); }
+        function clearPending() { gameState.pending = { atk: 0, hp: 0, mp: 0 }; }
+        // แต้มที่เลือกไว้เกินแต้มที่มี (เช่น แต้มอิสระลดลงจากการใส่ทันที) ให้ตัดส่วนเกินออก
+        function normalizePending() {
+            const p = gameState.player, pd = getPending();
+            if (!p) return;
+            LEVEL_UP.POINT_STATS.forEach(k => {
+                const others = pendingTotal() - (pd[k] || 0);
+                pd[k] = Math.max(0, Math.min(pd[k] || 0, p.freePoints - others));
+            });
+        }
+        function pointsWithPending() {
+            const p = gameState.player, pd = getPending(), o = {};
+            LEVEL_UP.POINT_STATS.forEach(k => { o[k] = (p.points[k] || 0) + (pd[k] || 0); });
+            return o;
+        }
+        function stagePoint(stat) {
+            const p = gameState.player;
+            if (!p || gameState.inBattle || !LEVEL_UP.POINT_STATS.includes(stat)) return false;
+            normalizePending();
+            if (p.freePoints - pendingTotal() <= 0) return false;
+            getPending()[stat]++;
+            updateUI();
+            return true;
+        }
+        function resetPending() {
+            if (!gameState.player || gameState.inBattle) return false;
+            clearPending();
+            updateUI();
+            return true;
+        }
+        function confirmPoints() {
+            const p = gameState.player;
+            if (!p || gameState.inBattle) return false;
+            normalizePending();
+            const pd = getPending(), n = pendingTotal();
+            if (n <= 0) return false;
+            LEVEL_UP.POINT_STATS.forEach(k => { p.points[k] += pd[k]; });
+            p.freePoints -= n;
+            log(`⭐ ยืนยันการอัปเกรด ${LEVEL_UP.POINT_STATS.filter(k => pd[k]).map(k => `${k.toUpperCase()} +${pd[k]}`).join(' · ')}`);
+            clearPending();
+            updateUI();
+            return true;
+        }
+        // ร่างวิวัฒนาการถัดไปจากแต้มที่ส่งเข้ามา (ใช้ทำนายตอนยังไม่ยืนยันแต้ม)
+        function evolutionPreview(points) {
+            const p = gameState.player;
+            if (!(p.evolutions < PROGRESSION.MAX_EVOLUTIONS && gameState.phase < gameState.maxPhase)) return { can: false, cls: null, text: '- (ไม่มีวิวัฒนาการอีกแล้ว)' };
+            const cls = p.evolutions === 0 ? className2(pickEvolution(p.classGroup, points)) : `${p.name.replace(/ \(ร่าง \d\)/, '')} ร่าง ${p.evolutions + 2}`;
+            return { can: true, cls, text: `จบ Phase ${gameState.phase} → ${cls}` };
+        }
+
         function assignPoint(stat) {
             const p = gameState.player;
             if (!p || gameState.inBattle) return false;
@@ -1501,9 +1593,9 @@
                 const rule = canLearnSkill(gameState.player, sk.id);
                 use = !rule.ok ? warnText(`เรียนไม่ได้: ${rule.reason}`)
                     : validSlots(sk).map(slot =>
-                        `<button ${dis} onclick="askLearn(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`).join(' ');
+                        `<button ${dis} onclick="askLearn(${index}, ${slot})" title="เรียนลงช่อง ${SLOT_NAMES[slot]}" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน ${SLOT_SHORT[slot]}</button>`).join(' ');
             }
-            const toSkills = mode === 'char' && item.type === 'book' ? `<button onclick="prepTab('skills')" class="text-[10px] text-sky-300 underline">ไปแท็บสกิล</button>` : '';
+            const toSkills = mode === 'char' && item.type === 'book' ? `<button onclick="prepTab('skills')" class="px-2 py-0.5 bg-slate-600 hover:bg-slate-500 text-white rounded text-[10px]">ไปแท็บสกิล</button>` : '';
             const sell = `<button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>`;
             el.innerHTML = `${label}<span class="flex flex-wrap items-center justify-end gap-1">${use}${toSkills}${sell}</span>`;
             return el;
