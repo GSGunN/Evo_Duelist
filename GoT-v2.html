@@ -175,7 +175,7 @@
                     </div>
                 </div>
             </div>
-            <button id="btn-prep-fight" onclick="startBattle()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">⚔️ เริ่มสู้</button>
+            <button id="btn-prep-fight" onclick="prepMainAction()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">⚔️ เริ่มสู้</button>
         </div>
     </div>
 
@@ -700,6 +700,7 @@
             document.getElementById('prep-stage').innerText = inTournament ? 'Tournament' : `${gameState.phase}-${gameState.subStage}`;
             document.getElementById('prep-enemy').innerText = gameState.enemy ? `${gameState.enemy.avatar} ${gameState.enemy.name} (HP ${gameState.enemy.hp} · ATK ${gameState.enemy.atk})` : '-';
             document.getElementById('prep-gold').innerText = gameState.gold;
+            document.getElementById('btn-prep-fight').innerText = gameState.screen === 'result' ? 'ไปด่านถัดไป ➔' : '⚔️ เริ่มสู้';
             document.getElementById('prep-stats').innerText = `ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp} · แต้มอิสระ ${p.freePoints}`;
 
             updateInventoryUI();
@@ -710,12 +711,19 @@
         // C1: หน้าเตรียมตัว (ร้านค้า / สกิล / ใส่แต้ม / สวมใส่ / เริ่มสู้) ขึ้นก่อนทุกด่านและหลังแพ้
         function openPrep(note) {
             if (!gameState.player || gameState.inBattle || !gameState.enemy) return false;
-            if (gameState.screen === 'result' || gameState.screen === 'tournament') return false; // ชนะแล้วต้องกดไปด่านถัดไปก่อน
-            gameState.screen = 'prep';
+            if (gameState.screen === 'tournament') return false;
+            // หลังชนะ (screen = 'result') เปิดได้เพื่อใส่แต้ม/ซื้อของก่อนไปด่านถัดไป (สำคัญตอนจบ Phase เพราะแต้มกำหนดร่างวิวัฒนาการ)
+            if (gameState.screen !== 'result') gameState.screen = 'prep';
             if (note !== undefined) document.getElementById('prep-note').innerText = note;
             document.getElementById('prep-modal').classList.remove('hidden');
             updateUI();
             return true;
+        }
+
+        // ปุ่มใหญ่ในหน้าเตรียมตัว: ก่อนสู้ = เริ่มสู้ · หลังชนะ = ไปด่านถัดไป
+        function prepMainAction() {
+            if (gameState.screen === 'result') { closePrep(); nextStage(); }
+            else startBattle();
         }
 
         function closePrep() {
@@ -912,6 +920,8 @@
                 document.getElementById('btn-next-stage').disabled = false;
                 document.getElementById('battle-status').innerText = 'ชนะการต่อสู้';
                 gameState.screen = 'result';
+                document.getElementById('btn-start-battle').disabled = false; // C1: เปิดหน้าเตรียมตัวได้ เพื่อใส่แต้มก่อนไปด่านถัดไป
+                if (gameState.player.freePoints > 0) log(`💡 มีแต้มอิสระ ${gameState.player.freePoints} แต้ม กด "หน้าเตรียมตัว" เพื่อใส่ก่อนไปด่านถัดไป${gameState.subStage === gameState.maxSubStage ? ' (แต้มมีผลกับร่างวิวัฒนาการ)' : ''}`);
             } else {
                 const why = result.winner === 'draw' ? 'หมดเวลา' : 'พ่ายแพ้';
                 log(`💀 ${why}! กรุณาลองใหม่อีกครั้ง (ศัตรูจะกลับมา HP เต็ม ${gameState.enemy.hp})`);

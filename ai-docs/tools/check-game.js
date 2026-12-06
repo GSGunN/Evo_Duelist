@@ -212,7 +212,9 @@ const prepOpen = () => !els['prep-modal'].classList.contains('hidden') && run('g
 newGame('Warrior');
 check('C1 prep screen opens before the first stage', prepOpen() && els['prep-stage'].innerText === '1-1', els['prep-enemy'].innerText);
 check('C1 prep has shop / skills / points / equip (disabled) / start buttons', ['prep-shop','prep-skills','prep-points','btn-prep-fight'].every(id => html.includes(`id="${id}"`)) && /id="btn-prep-equip" disabled/.test(html));
-check('C1 win -> no prep until next stage, then prep opens', win() && !prepOpen() && (run('openPrep()') === false) && (run('nextStage()'), prepOpen()) && els['prep-stage'].innerText === '1-2');
+check('C1 win -> prep closed; reopen shows next-stage button; next stage opens prep for 1-2', win() && !prepOpen() && run('openPrep()') === true && els['btn-prep-fight'].innerText.includes('ถัดไป') && (run('prepMainAction()'), prepOpen()) && els['prep-stage'].innerText === '1-2');
+newGame('Warrior'); win(); run('nextStage()'); win(); run('nextStage()'); win(); run('openPrep()'); run(`while (gameState.player.freePoints > 0) assignPoint('hp')`); run('prepMainAction()');
+check('C1 after boss win, points spent on the prep screen decide evolution (all HP -> Paladin)', run('gameState.player.line') === 'Paladin' && prepOpen() && els['prep-stage'].innerText === '2-1', run('gameState.player.line'));
 newGame('Warrior'); run(`setStat('hp', 1)`); run('startBattle()'); flush();
 check('C1 loss -> back to prep screen with a note', els['battle-status'].innerText === 'พ่ายแพ้' && prepOpen() && els['prep-note'].innerText.includes('💀'));
 run(`setStat('hp', 9999)`);
