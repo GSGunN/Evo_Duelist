@@ -219,7 +219,17 @@
             // Ultimate active: gauge = ขนาดเกจ ต่างกันตามแต่ละ Ultimate (D4) ⚠️ ASSUMPTION รอ B3
             omega_buster: { id: 'omega_buster', name: 'Omega Buster', kind: 'ultimate', mode: 'active',  dmg: 70,  gauge: 100, price: 60 },
             meteor_fall:  { id: 'meteor_fall',  name: 'Meteor Fall',  kind: 'ultimate', mode: 'active',  dmg: 120, gauge: 160, price: 60 },
-            last_stand:   { id: 'last_stand',   name: 'Last Stand',   kind: 'ultimate', mode: 'passive', bonus: { hp: 30 }, price: 60 }
+            last_stand:   { id: 'last_stand',   name: 'Last Stand',   kind: 'ultimate', mode: 'passive', bonus: { hp: 30 }, price: 60 },
+            // C5: สกิลเริ่มต้นของ 9 อาชีพ Lv2 (dmg, MP use, CD จาก 02_Classes_v2; CD เป็นสมมติฐานในชีท) ⚠️ ราคา 30
+            power_slash:    { id: 'power_slash',    name: 'Power Slash',    kind: 'normal', mode: 'active', dmg: 50, cd: 6, mpUse: 14, price: 30 },
+            holy_strike:    { id: 'holy_strike',    name: 'Holy Strike',    kind: 'normal', mode: 'active', dmg: 62, cd: 5, mpUse: 15, price: 30 },
+            sword_qi:       { id: 'sword_qi',       name: 'Sword Qi',       kind: 'normal', mode: 'active', dmg: 62, cd: 5, mpUse: 18, price: 30 },
+            fire_tornado:   { id: 'fire_tornado',   name: 'Fire Tornado',   kind: 'normal', mode: 'active', dmg: 70, cd: 6, mpUse: 28, price: 30 },
+            guardian_bolt:  { id: 'guardian_bolt',  name: 'Guardian Bolt',  kind: 'normal', mode: 'active', dmg: 60, cd: 5, mpUse: 20, price: 30 },
+            curse_bolt:     { id: 'curse_bolt',     name: 'Curse Bolt',     kind: 'normal', mode: 'active', dmg: 66, cd: 5, mpUse: 22, price: 30 },
+            shadow_strike:  { id: 'shadow_strike',  name: 'Shadow Strike',  kind: 'normal', mode: 'active', dmg: 50, cd: 6, mpUse: 14, price: 30 },
+            execute:        { id: 'execute',        name: 'Execute',        kind: 'normal', mode: 'active', dmg: 70, cd: 8, mpUse: 20, price: 30 },
+            riposte_thrust: { id: 'riposte_thrust', name: 'Riposte Thrust', kind: 'normal', mode: 'active', dmg: 50, cd: 6, mpUse: 16, price: 30 }
         };
 
         // ช่องสกิล: 0–1 = สกิลปกติ active, 2 = สกิลปกติ active หรือ passive (passive ลงได้ช่องนี้ช่องเดียว), 3 = Ultimate
@@ -302,6 +312,43 @@
             Mage: { name: 'Mage Apprentice', avatar: '🧙‍♂️', atk: 22, def: 3, spd: 6, hp: 80, mp: 50, skill: 'fireball' },
             Rogue: { name: 'Novice Thief', avatar: '🥷', atk: 18, def: 4, spd: 10, hp: 90, mp: 25, skill: 'quick_strike' }
         };
+
+        // ---- C5: 9 อาชีพ Lv2 (02_Classes_v2, ค่า base ยังรออนุมัติ B4) และกติกาวิวัฒนาการ (03_Evolution) ----
+        const CLASS_LV2 = {
+            Berserker: { line: 'Warrior', avatar: '🪓', atk: 33, def: 15, spd: 11, hp: 194, mp: 30, skill: 'power_slash' },
+            Paladin:   { line: 'Warrior', avatar: '🛡️', atk: 30, def: 20, spd: 9,  hp: 230, mp: 30, skill: 'holy_strike' },
+            WuxiaHero: { line: 'Warrior', avatar: '🗡️', atk: 34, def: 12, spd: 9,  hp: 190, mp: 40, skill: 'sword_qi', name: 'Wuxia Hero' },
+            Archmage:  { line: 'Mage',    avatar: '🔥', atk: 40, def: 5,  spd: 8,  hp: 130, mp: 70, skill: 'fire_tornado' },
+            Warden:    { line: 'Mage',    avatar: '🔰', atk: 30, def: 14, spd: 9,  hp: 190, mp: 60, skill: 'guardian_bolt' },
+            Warlock:   { line: 'Mage',    avatar: '🕯️', atk: 34, def: 6,  spd: 8,  hp: 140, mp: 90, skill: 'curse_bolt' },
+            Shadow:    { line: 'Rogue',   avatar: '🌑', atk: 24, def: 8,  spd: 15, hp: 130, mp: 45, skill: 'shadow_strike' },
+            Assassin:  { line: 'Rogue',   avatar: '🥷', atk: 30, def: 5,  spd: 12, hp: 110, mp: 35, skill: 'execute' },
+            Duelist:   { line: 'Rogue',   avatar: '🤺', atk: 26, def: 12, spd: 13, hp: 170, mp: 40, skill: 'riposte_thrust' }
+        };
+        const EVOLUTION = {
+            // สาย → อาชีพตามแต้มที่ใส่มากสุด (เฉพาะแต้มที่ผู้เล่นใส่เอง ไม่นับแต้ม key stat อัตโนมัติ)
+            TABLE: {
+                Warrior: { atk: 'Berserker', hp: 'Paladin', mp: 'WuxiaHero' },
+                Mage:    { atk: 'Archmage',  hp: 'Warden',  mp: 'Warlock' },
+                Rogue:   { atk: 'Assassin',  hp: 'Duelist', mp: 'Shadow' }
+            },
+            TIE_ORDER: ['atk', 'hp', 'mp'],  // แต้มเสมอ: ATK > HP > MP (ไม่ใส่แต้มเลย = ATK)
+            HYBRID_MIN: 0.25,                // ⚠️ ASSUMPTION (ในชีท): Warrior ที่ ATK และ MP ต่างก็ ≥ 25% → Wuxia Hero
+            FORM3_MULT: 1.2                  // ⚠️ ASSUMPTION: ร่าง 3 = base ของอาชีพ Lv2 × 1.2 จนกว่าจะมีตาราง Lv3 (Q10)
+        };
+
+        // คืน key ของอาชีพ Lv2 (เช่น 'WuxiaHero') จากสาย Lv1 และแต้มที่ใส่ — ฟังก์ชันล้วน ทดสอบได้
+        function pickEvolution(classGroup, points) {
+            const pts = { atk: points.atk || 0, hp: points.hp || 0, mp: points.mp || 0 };
+            const total = pts.atk + pts.hp + pts.mp;
+            if (classGroup === 'Warrior' && total > 0
+                && pts.atk / total >= EVOLUTION.HYBRID_MIN && pts.mp / total >= EVOLUTION.HYBRID_MIN) {
+                return 'WuxiaHero';
+            }
+            let best = EVOLUTION.TIE_ORDER[0];
+            EVOLUTION.TIE_ORDER.forEach(k => { if (pts[k] > pts[best]) best = k; });
+            return EVOLUTION.TABLE[classGroup][best];
+        }
 
         // ---- งาน A4: ที่คำนวณสเตตัสผู้เล่นที่เดียว ----
         // player.base = ค่าที่แก้ได้ (จาก Class + วิวัฒนาการ, ภายหลังรวมแต้มที่ใส่ในงาน C3)
@@ -478,7 +525,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { BATTLE_RULES, ULT_RULES, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { BATTLE_RULES, ULT_RULES, CLASS_LV2, EVOLUTION, pickEvolution, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -529,7 +576,9 @@
             document.getElementById('char-exp-max').innerText = PROGRESSION.EXP_PER_LEVEL;
             // ป้ายวิวัฒนาการถัดไป: เดิมค้างที่ "Phase 1 End" ตลอดเกม
             const canEvolve = p.evolutions < PROGRESSION.MAX_EVOLUTIONS && gameState.phase < gameState.maxPhase;
-            document.getElementById('next-evo-stage').innerText = canEvolve ? `Phase ${gameState.phase} End` : '- (วิวัฒนาการแล้ว)';
+            // C5: บอกล่วงหน้าว่าถ้าแต้มเป็นแบบนี้จะได้ร่างอะไร
+            const preview = p.evolutions === 0 ? ` → ${className2(pickEvolution(p.classGroup, p.points))}` : ` → ${p.name.replace(/ \(ร่าง \d\)/, '')} ร่าง ${p.evolutions + 2}`;
+            document.getElementById('next-evo-stage').innerText = canEvolve ? `Phase ${gameState.phase} End${preview}` : '- (วิวัฒนาการแล้ว)';
 
             // แสดงสเตตัสรวม และวงเล็บคือส่วนที่มาจากไอเทม
             document.getElementById('stat-atk').innerText = `${s.atk} (+${s.items.atk})`;
@@ -734,6 +783,8 @@
             }
         }
 
+        function className2(key) { return (CLASS_LV2[key] && CLASS_LV2[key].name) || key; }
+
         function triggerEvolution() {
             const p = gameState.player;
             if (p.evolutions >= PROGRESSION.MAX_EVOLUTIONS) {
@@ -742,25 +793,24 @@
             }
             log(`🌟 จบ Phase ${gameState.phase}! ระบบเริ่มคำนวณวิวัฒนาการร่าง...`);
 
-            // กติกาเดิม (งาน C5 จะแทนด้วย 9 อาชีพ) — อ่าน/แก้ผ่าน p.base ที่เดียว
-            // ร่าง 2: เลือกสายตามสเตตัส · ร่าง 3: ⚠️ ASSUMPTION ชั่วคราว อยู่สายเดิมและได้โบนัสเดิมอีกครั้ง
-            //         จนกว่า Planner จะทำตารางอาชีพร่าง 3 (Q10: เจ้านายเลือกวิวัฒนาการทุก Phase)
+            // C5: ร่าง 2 = เลือก 1 ใน 9 อาชีพตามแต้มที่ใส่ (03_Evolution) แล้วใช้ base ของอาชีพนั้น
+            //     แต้มที่ใส่ติดตัวและบวกทับ base ใหม่ (⚠️ ข้อเสนอ Q9) · ได้สกิลเริ่มต้นของอาชีพในช่องทั่วไป 1 (⚠️ ASSUMPTION)
+            // ร่าง 3: ⚠️ ASSUMPTION อยู่อาชีพเดิม base × FORM3_MULT จนกว่าจะมีตาราง Lv3 (Q10)
             const b = p.base;
             if (!p.line) {
-                if(b.atk > b.def && b.atk > b.spd) p.line = 'Berserker';
-                else if(b.def >= b.atk) p.line = 'Paladin';
-                else p.line = 'Shadow';
+                p.line = pickEvolution(p.classGroup, p.points);
+                const c = CLASS_LV2[p.line];
+                ['atk', 'def', 'spd', 'hp', 'mp'].forEach(k => { b[k] = c[k]; });
+                const old = p.skills[0] ? SKILL_DB[p.skills[0]].name : null;
+                p.skills[0] = c.skill;
+                p.avatar = c.avatar;
+                log(`📘 ได้สกิลประจำอาชีพ [${SKILL_DB[c.skill].name}] ในช่องทั่วไป 1${old ? ` แทน [${old}]` : ''}`);
+            } else {
+                ['atk', 'def', 'spd', 'hp', 'mp'].forEach(k => { b[k] = Math.round(b[k] * EVOLUTION.FORM3_MULT); });
             }
-            const LINES = {
-                Berserker: { avatar: '👹', apply: () => { b.atk += 20; } },
-                Paladin:   { avatar: '🛡️', apply: () => { b.def += 15; } },
-                Shadow:    { avatar: '⚡', apply: () => { b.spd += 10; } }
-            };
-            LINES[p.line].apply();
             p.evolutions++;
             const form = p.evolutions + 1;
-            p.name = `${p.classGroup} ${p.line} (ร่าง ${form})`;
-            p.avatar = LINES[p.line].avatar;
+            p.name = `${className2(p.line)} (ร่าง ${form})`;
             log(`✨ ร่างใหม่ของคุณคือ: [${p.name}] !! โบนัสสเตตัสเพิ่มขึ้นมหาศาล · กระเป๋าขยายเป็น ${bagCapacity(p)} ช่อง`);
         }
 

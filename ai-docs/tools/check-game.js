@@ -106,9 +106,9 @@ for (let i = 0; i < 9; i++) {
 const evoLogs = logText().filter(x => x.includes('ร่างใหม่ของคุณคือ'));
 check('Q12 Warrior clears all 9 stages with starting skills', allWon && seen.length === 9);
 check('Q10 evolves at end of Phase 1 and Phase 2 (2 times)', evoLogs.length === 2, evoLogs.map(x => x.split('[')[1].split(']')[0]).join(' -> '));
-check('A6 no evolution before the Tournament; name not duplicated', run('gameState.player.name') === 'Warrior Berserker (ร่าง 3)' && run('gameState.player.base.atk') === 55, `${run('gameState.player.name')} ATK ${run('gameState.player.base.atk')}`);
+check('A6 no evolution before the Tournament; name not duplicated', run('gameState.player.name') === 'Berserker (ร่าง 3)' && run('gameState.player.base.atk') === Math.round(33 * run('EVOLUTION.FORM3_MULT')), `${run('gameState.player.name')} ATK ${run('gameState.player.base.atk')}`);
 check('Q6 bag grows 6 -> 9 -> 12', seen[0].bag === 6 && seen[3].bag === 9 && seen[6].bag === 12, seen.map(x => x.bag).join(','));
-check('Next-evolution label follows phases', seen[0].evo === 'Phase 1 End' && seen[3].evo === 'Phase 2 End' && seen[6].evo.startsWith('-'), [seen[0].evo, seen[3].evo, seen[6].evo].join(' | '));
+check('Next-evolution label follows phases', seen[0].evo.startsWith('Phase 1 End') && seen[3].evo.startsWith('Phase 2 End') && seen[6].evo.startsWith('-'), [seen[0].evo, seen[3].evo, seen[6].evo].join(' | '));
 check('Tournament reached; header shows Tournament', alerts.length > 0 && els['stage-val'].innerText === 'Tournament');
 check('B6 EXP never shown at 100 or above', seen.every(x => x.exp < 100), seen.map(x => x.exp + '@LV' + x.lvl).join(' '));
 check('Ult unlocks once (after 2nd win)', logText().filter(x => x.includes('Ultimate ปลดล็อค')).length === 1);
@@ -163,5 +163,26 @@ check('C3 locked during battle', run(`assignPoint('hp')`) === false); run('gameS
 const pts = run('JSON.stringify(gameState.player.points)');
 run('nextStage()'); win(); run('nextStage()');
 check('C3 points stay after the stage (and after evolution)', run('JSON.stringify(gameState.player.points)') === pts && run('gameState.player.evolutions') === 1, pts);
+
+// ---------- C5 evolution into 9 classes (03_Evolution) ----------
+const rows = [ // 03_Evolution test rows: class, ATK, HP, MP points -> expected
+  ['Warrior',7,2,1,'Berserker'], ['Warrior',2,7,1,'Paladin'], ['Warrior',4,2,4,'WuxiaHero'],
+  ['Mage',6,1,3,'Archmage'], ['Mage',1,6,3,'Warden'], ['Mage',2,1,7,'Warlock'],
+  ['Rogue',6,2,2,'Assassin'], ['Rogue',2,6,2,'Duelist'], ['Rogue',2,2,6,'Shadow'] ];
+const got = rows.map(([c,a,h,m]) => run(`pickEvolution('${c}', {atk:${a}, hp:${h}, mp:${m}})`));
+check('C5 all 9 example rows from 03_Evolution give the expected class', got.every((g, i) => g === rows[i][4]), got.join(', '));
+check('C5 ties go ATK > HP > MP (no points = ATK line)', run(`pickEvolution('Mage', {atk:0,hp:0,mp:0})`) === 'Archmage' && run(`pickEvolution('Rogue', {atk:0,hp:3,mp:3})`) === 'Duelist');
+const playTo21 = (cls, stat, n) => { newGame(cls); win(); run('nextStage()'); win(); run('nextStage()'); win();
+  run(`gameState.player.freePoints = ${n}`); for (let i = 0; i < n; i++) run(`assignPoint('${stat}')`); run('nextStage()'); };
+playTo21('Warrior', 'hp', 3);
+check('C5 Warrior with HP points becomes Paladin (bug B3: not always Berserker)', run('gameState.player.line') === 'Paladin' && els['char-name'].innerText === 'Paladin (ร่าง 2)', els['char-name'].innerText);
+check('C5 new base = Paladin Lv2 values, assigned points stack on top', run('gameState.player.base.def') === 20 && run('getPlayerStats().hp') === 230 + (3 + 3) * 5, `HP ${run('getPlayerStats().hp')}`);
+check('C5 gets the class skill (Holy Strike) in slot 1', run('gameState.player.skills[0]') === 'holy_strike' && logText().some(x => x.includes('Holy Strike')));
+playTo21('Warrior', 'mp', 3);
+check('C5 same class, different points -> different class (Warrior MP -> Wuxia Hero)', run('gameState.player.line') === 'WuxiaHero', run('gameState.player.name'));
+playTo21('Rogue', 'mp', 3);
+check('C5 Rogue with MP points becomes Shadow', run('gameState.player.line') === 'Shadow');
+newGame('Mage'); run(`gameState.player.freePoints = 2; assignPoint('hp'); assignPoint('hp')`);
+check('C5 screen previews the evolution result', els['next-evo-stage'].innerText === 'Phase 1 End → Warden', els['next-evo-stage'].innerText);
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
