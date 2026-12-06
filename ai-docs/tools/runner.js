@@ -11,7 +11,8 @@
 //   mixed          – rotate ATK → HP → MP
 //   random         – each point into a random stat
 //   *+shop         – same, and before each fight buys the best book it can afford and learns it
-//                    into an empty slot (normal 2, slot 3, Ultimate), dropped books too
+//                    into an empty slot (normal 2, slot 3, Ultimate), dropped books too;
+//                    also buys equipment for empty slots and wears the best item per slot (C4)
 // One attempt per stage: a loss ends the run (so "clear %" = win rate of the whole run).
 // Battles are deterministic; runs differ through random points, shop stock and drops.
 const fs = require('fs'), vm = require('vm'), path = require('path');
@@ -52,9 +53,19 @@ function shopAndLearn() {
     const p = gameState.player;
     const fits = id => validSlots(SKILL_DB[id]).some(i => !p.skills[i]);
     const shop = (gameState.shop || []).map((it, i) => ({ it, i }))
-      .filter(x => x.it.buyPrice <= gameState.gold && fits(x.it.skillId))
+      .filter(x => x.it.type === 'book' && x.it.buyPrice <= gameState.gold && fits(x.it.skillId))
       .sort((a, b) => b.it.buyPrice - a.it.buyPrice);
     if (shop.length) buyItem(shop[0].i);
+    // C4: buy equipment for empty slots it can wear (cheapest first), then wear the best item per slot from the bag
+    const eqShop = (gameState.shop || []).map((it, i) => ({ it, i }))
+      .filter(x => x.it.type === 'equip' && x.it.buyPrice <= gameState.gold && !p.equipment[x.it.slot] && canEquip(p, x.it).ok)
+      .sort((a, b) => a.it.buyPrice - b.it.buyPrice);
+    if (eqShop.length) buyItem(eqShop[0].i);
+    const score = it => it ? (it.atk || 0) * 2 + (it.def || 0) * 2 + (it.hp || 0) / 5 + (it.spd || 0) * 3 + (it.mp || 0) / 10 : -1;
+    for (let i = gameState.inventory.length - 1; i >= 0; i--) {
+      const it = gameState.inventory[i];
+      if (it.type === 'equip' && canEquip(p, it).ok && score(it) > score(p.equipment[it.slot])) { equipItem(i); i = gameState.inventory.length; }
+    }
     for (let i = gameState.inventory.length - 1; i >= 0; i--) {
       const it = gameState.inventory[i];
       if (it.type !== 'book') continue;

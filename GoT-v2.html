@@ -115,66 +115,94 @@
                 </div>
             </div>
             <div id="prep-note" class="text-xs text-slate-400"></div>
-            <div class="text-xs text-slate-300 bg-slate-900/60 p-2 rounded border border-slate-800">สเตตัสตอนนี้: <span id="prep-stats">-</span></div>
-            <div class="flex flex-wrap gap-2 text-xs">
-                <button onclick="prepGo('prep-shop')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">🛒 ร้านค้า</button>
-                <button onclick="prepGo('prep-skills')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">📘 สกิล</button>
-                <button onclick="prepGo('prep-points')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded">⭐ ใส่แต้ม</button>
-                <button id="btn-prep-equip" disabled title="ยังไม่มีไอเทมสวมใส่ (งาน C4)" class="px-3 py-1.5 bg-slate-700 rounded disabled:opacity-40">🛡️ สวมใส่ (เร็ว ๆ นี้)</button>
+            <!-- UX (เจ้านาย 2026-12-07): แยกเป็น 3 แท็บ ตัวละคร / สกิล / ร้านค้า -->
+            <div id="prep-tabs" class="flex gap-1 text-sm border-b border-slate-700">
+                <button id="tab-btn-char" onclick="prepTab('char')" class="px-4 py-1.5 rounded-t-lg">👤 ตัวละคร</button>
+                <button id="tab-btn-skills" onclick="prepTab('skills')" class="px-4 py-1.5 rounded-t-lg">📘 สกิล</button>
+                <button id="tab-btn-shop" onclick="prepTab('shop')" class="px-4 py-1.5 rounded-t-lg">🛒 ร้านค้า</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div id="prep-points" class="space-y-2">
+
+            <!-- แท็บตัวละคร: สเตตัส + อัปแต้ม + ช่องอุปกรณ์ + กระเป๋า (สเตตัสเปลี่ยนทันทีเมื่อใส่/ถอด) -->
+            <div id="prep-char" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="space-y-2">
+                    <div class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
+                        <div class="font-semibold text-slate-400 mb-1">สเตตัส <span class="font-normal text-slate-500">(ในวงเล็บ = จากอุปกรณ์)</span></div>
+                        <div class="flex justify-between"><span>ATK (พลังโจมตี)</span><span id="prep-stat-atk" class="font-bold text-red-400">0</span></div>
+                        <div class="flex justify-between"><span>DEF (พลังป้องกัน)</span><span id="prep-stat-def" class="font-bold text-blue-400">0</span></div>
+                        <div class="flex justify-between"><span>SPD (ความเร็ว)</span><span id="prep-stat-spd" class="font-bold text-green-400">0</span></div>
+                        <div class="flex justify-between"><span>HP Max (พลังชีวิต)</span><span id="prep-stat-hp" class="font-bold text-amber-400">0</span></div>
+                        <div class="flex justify-between"><span>MP Max (มานา)</span><span id="prep-stat-mp" class="font-bold text-sky-400">0</span></div>
+                    </div>
+                    <div id="prep-points" class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
                         <!-- C3: ใส่แต้มอิสระ (ATK / HP / MP เท่านั้น) -->
-                        <div class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
-                            <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระคงเหลือ:</span><span id="free-points" class="text-amber-300">0</span></div>
-                            <div class="text-[10px] text-slate-500">key stat ของ Class: <span id="key-stat">-</span> (+3 แต้มอัตโนมัติทุกเลเวล)</div>
-                            <div class="flex gap-1 pt-1">
-                                <button id="btn-pt-atk" onclick="assignPoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
-                                <button id="btn-pt-hp" onclick="assignPoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
-                                <button id="btn-pt-mp" onclick="assignPoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
-                            </div>
-                            <div class="text-[10px] text-slate-500">ใส่แล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
+                        <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระคงเหลือ:</span><span id="free-points" class="text-amber-300">0</span></div>
+                        <div class="text-[10px] text-slate-500">key stat ของ Class: <span id="key-stat">-</span> (+3 แต้มอัตโนมัติทุกเลเวล)</div>
+                        <div class="flex gap-1 pt-1">
+                            <button id="btn-pt-atk" onclick="assignPoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
+                            <button id="btn-pt-hp" onclick="assignPoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
+                            <button id="btn-pt-mp" onclick="assignPoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
                         </div>
-
+                        <div class="text-[10px] text-slate-500">ใส่แล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
+                    </div>
                 </div>
-                <div id="prep-skills" class="space-y-3">
-                        <!-- Equipped Skills (Q6/Q7/Q11: ช่อง 1–2 สกิลปกติ active, ช่อง 3 active/passive, ช่อง Ultimate) -->
-                        <div>
-                            <div class="text-xs font-semibold text-slate-400 mb-1">สกิลที่ติดตั้ง (2 ทั่วไป + 1 active/passive + 1 Ultimate):</div>
-                            <div class="space-y-1">
-                                <div id="skill-1" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
-                                    <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 1</span>
-                                </div>
-                                <div id="skill-2" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
-                                    <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 2</span>
-                                </div>
-                                <div id="skill-3" class="text-xs p-2 bg-emerald-950/40 rounded border border-emerald-800/60 flex justify-between">
-                                    <span>- ว่าง -</span><span class="text-emerald-400">ช่อง 3 (active/passive)</span>
-                                </div>
-                                <div id="skill-ult" class="text-xs p-2 bg-purple-950/40 rounded border border-purple-800/60 flex justify-between">
-                                    <span>- ว่าง -</span><span class="text-purple-400 font-semibold">Ultimate</span>
-                                </div>
+                <div class="space-y-2">
+                    <div id="prep-equip" class="bg-slate-900/60 p-3 rounded-lg border border-slate-800 space-y-2">
+                        <div class="text-xs font-semibold text-slate-400">🛡️ อุปกรณ์ที่สวมใส่ (6 ช่อง · ถอดแล้วกลับเข้ากระเป๋า)</div>
+                        <div id="equip-slots" class="grid grid-cols-2 gap-2 text-xs"></div>
+                    </div>
+                    <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                        <div class="text-xs font-semibold text-slate-400 mb-1">🎒 กระเป๋า <span id="char-bag-count" class="font-normal">0/6</span></div>
+                        <div id="char-bag-list" class="flex flex-col gap-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- แท็บสกิล: สกิลที่ติดตั้ง + ลำดับการใช้ + Skill Book ในกระเป๋าที่เรียนได้ -->
+            <div id="prep-skills" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="space-y-3">
+                    <!-- Equipped Skills (Q6/Q7/Q11: ช่อง 1–2 สกิลปกติ active, ช่อง 3 active/passive, ช่อง Ultimate) -->
+                    <div>
+                        <div class="text-xs font-semibold text-slate-400 mb-1">สกิลที่ติดตั้ง (2 ทั่วไป + 1 active/passive + 1 Ultimate):</div>
+                        <div class="space-y-1">
+                            <div id="skill-1" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                                <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 1</span>
+                            </div>
+                            <div id="skill-2" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                                <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 2</span>
+                            </div>
+                            <div id="skill-3" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                                <span>- ว่าง -</span><span class="text-slate-500">ช่อง 3 (active/passive)</span>
+                            </div>
+                            <div id="skill-ult" class="text-xs p-2 bg-purple-950/40 rounded border border-purple-800/60 flex justify-between">
+                                <span>- ว่าง -</span><span class="text-purple-400 font-semibold">Ultimate</span>
                             </div>
                         </div>
-
-                        <!-- Q5: ผู้เล่นจัดลำดับการใช้สกิลเอง (เปลี่ยนได้เฉพาะนอกการต่อสู้) -->
-                        <div>
-                            <div class="text-xs font-semibold text-slate-400 mb-1">ลำดับการใช้สกิล (บนสุดใช้ก่อน ถ้าคูลดาวน์หมด):</div>
-                            <div id="skill-order" class="space-y-1 text-xs text-slate-500">- ยังไม่มีสกิล active -</div>
-                        </div>
+                    </div>
+                    <!-- Q5: ผู้เล่นจัดลำดับการใช้สกิลเอง (เปลี่ยนได้เฉพาะนอกการต่อสู้) -->
+                    <div>
+                        <div class="text-xs font-semibold text-slate-400 mb-1">ลำดับการใช้สกิล (บนสุดใช้ก่อน ถ้าคูลดาวน์หมด):</div>
+                        <div id="skill-order" class="space-y-1 text-xs text-slate-500">- ยังไม่มีสกิล active -</div>
+                    </div>
                 </div>
-                <div id="prep-shop" class="md:col-span-2">
-                    <!-- E1: กระเป๋า + ร้านค้า -->
-                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-                        <h3 class="text-sm font-bold text-slate-200 mb-2">ช่องเก็บของ & ร้านค้า (กระเป๋า / Skill Book) <span id="bag-count" class="text-xs text-slate-400 font-normal">0/6</span></h3>
-                        <div id="inventory-list" class="flex flex-wrap gap-2 min-h-[50px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
-                            <span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>
-                        </div>
-                        <!-- E1: ร้านค้า (สินค้าสุ่มใหม่ทุกด่าน แยกตาม Class สุ่มตาม rank) -->
-                        <h3 class="text-sm font-bold text-slate-200 mt-3 mb-2">🛒 ร้านค้า <span class="text-xs text-slate-400 font-normal">(สุ่มสินค้าใหม่ทุกด่าน)</span></h3>
-                        <div id="shop-list" class="flex flex-wrap gap-2 min-h-[40px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
-                            <span class="text-xs text-slate-500 self-center">เลือก Class ก่อน</span>
-                        </div>
+                <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                    <div class="text-xs font-semibold text-slate-400 mb-1">📖 Skill Book ในกระเป๋า (เรียนแล้วสกิลเดิมในช่องนั้นหายไป)</div>
+                    <div id="skill-bag-list" class="flex flex-col gap-1"></div>
+                </div>
+            </div>
+
+            <!-- แท็บร้านค้า: ซื้อของ + ขายของในกระเป๋า -->
+            <div id="prep-shop" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                    <!-- E1: ร้านค้า (สินค้าสุ่มใหม่ทุกด่าน แยกตาม Class สุ่มตาม rank) -->
+                    <h3 class="text-sm font-bold text-slate-200 mb-2">🛒 ซื้อ <span class="text-xs text-slate-400 font-normal">(สุ่มสินค้าใหม่ทุกด่าน)</span></h3>
+                    <div id="shop-list" class="flex flex-col gap-1 min-h-[40px]">
+                        <span class="text-xs text-slate-500 self-center">เลือก Class ก่อน</span>
+                    </div>
+                </div>
+                <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                    <h3 class="text-sm font-bold text-slate-200 mb-2">💰 ขายของในกระเป๋า <span id="bag-count" class="text-xs text-slate-400 font-normal">0/6</span></h3>
+                    <div id="inventory-list" class="flex flex-col gap-1 min-h-[40px]">
+                        <span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>
                     </div>
                 </div>
             </div>
@@ -324,7 +352,8 @@
         // คืน { ok, reason } · who = { classGroup, line } (line = อาชีพ Lv2 ถ้าวิวัฒนาการแล้ว)
         function canLearnSkill(who, skillId) {
             const rule = SKILL_LEARN[skillId] || {};
-            const weapon = CLASS_WEAPON[who.classGroup];
+            const w = who.equipment && who.equipment.weapon;
+            const weapon = (w && w.weapon) || CLASS_WEAPON[who.classGroup]; // C4: อาวุธที่ถืออยู่ ถ้าไม่ถือใช้อาวุธประจำสาย
             if (rule.weapons && !rule.weapons.includes(weapon)) {
                 return { ok: false, reason: `ต้องใช้${rule.weapons.map(w => WEAPON_NAMES[w] || w).join('/')}` };
             }
@@ -339,6 +368,77 @@
             if (rule.weapons) parts.push(`ผู้ใช้${rule.weapons.map(w => WEAPON_NAMES[w] || w).join(' หรือ ')}`);
             if (rule.classes) parts.push(`อาชีพ ${rule.classes.map(c => (CLASS_LV2[c] && CLASS_LV2[c].name) || c).join(', ')}`);
             return parts.length ? parts.join(' และ ') : 'ทุกอาชีพ';
+        }
+
+        // ---- C4 / B2: อุปกรณ์ 6 ช่อง (เจ้านาย Q15–Q17, 2026-12-07) ----
+        // Q15: อุปกรณ์ส่วนใหญ่ผูกกับอาชีพ บางชิ้น rank C ใส่ได้ทุกอาชีพ · เปลี่ยนได้เฉพาะหน้าเตรียมตัว ถอดแล้วกลับเข้ากระเป๋า
+        // Q17: Sock และ Sandals อยู่ช่องรองเท้า
+        // ⚠️ ASSUMPTION: ค่าสเตตัส ตัวคูณ rank ราคา และอาชีพที่ใส่ได้ (ร่าง Planner รอเจ้านายอนุมัติ)
+        const EQUIP_SLOTS = ['weapon', 'body', 'hands', 'shoes', 'ring', 'necklace'];
+        const EQUIP_SLOT_NAMES = { weapon: 'อาวุธ', body: 'ชุด', hands: 'มือ', shoes: 'รองเท้า', ring: 'แหวน', necklace: 'สร้อยคอ' };
+        const EQUIP_RANKS = {           // stats = ค่า rank C × mult · price = ราคาซื้อ (ขายได้ครึ่งหนึ่ง)
+            C: { mult: 1,   price: 30 },
+            B: { mult: 1.5, price: 60 },
+            A: { mult: 2.5, price: 120 },
+            S: { mult: 4,   price: 240 }
+        };
+        // classes: สายที่ใส่ได้ · null = ทุกอาชีพ แต่เฉพาะ rank C (rank B ขึ้นไปผูกกับอาชีพของคนที่ได้ไอเทม)
+        // weapon: ชนิดอาวุธ ใช้กับกติกาเรียนสกิลแบบ "ต้องใช้อาวุธ"
+        const EQUIP_DB = {
+            sword:     { name: 'Sword',     slot: 'weapon',   classes: ['Warrior'], weapon: 'sword',  stats: { atk: 8 } },
+            wand:      { name: 'Wand',      slot: 'weapon',   classes: ['Mage'],    weapon: 'staff',  stats: { atk: 6, mp: 15 } },
+            dagger:    { name: 'Dagger',    slot: 'weapon',   classes: ['Rogue'],   weapon: 'dagger', stats: { atk: 5, spd: 2 } },
+            chainmail: { name: 'Chainmail', slot: 'body',     classes: ['Warrior'], stats: { def: 6, hp: 20, spd: -1 } },
+            robe:      { name: 'Robe',      slot: 'body',     classes: ['Mage'],    stats: { def: 2, mp: 20 } },
+            cloth:     { name: 'Cloth',     slot: 'body',     classes: null,        stats: { def: 3, hp: 10 } },
+            glove:     { name: 'Glove',     slot: 'hands',    classes: null,        stats: { atk: 2, def: 1 } },
+            sandals:   { name: 'Sandals',   slot: 'shoes',    classes: null,        stats: { spd: 1 } },
+            sock:      { name: 'Sock',      slot: 'shoes',    classes: null,        stats: { hp: 10 } },
+            ring:      { name: 'Ring',      slot: 'ring',     classes: null,        stats: { atk: 3 } },
+            necklet:   { name: 'Necklet',   slot: 'necklace', classes: null,        stats: { hp: 20 } }
+        };
+        // สร้างไอเทม 1 ชิ้น · owner = สาย Lv1 ของผู้ได้รับ (ใช้ผูกไอเทม "ทุกอาชีพ" ที่ rank B ขึ้นไป)
+        function makeEquip(equipId, rank, owner) {
+            const b = EQUIP_DB[equipId], r = EQUIP_RANKS[rank];
+            const classes = b.classes || (rank === 'C' ? null : (owner ? [owner] : null));
+            const item = { type: 'equip', equipId, rank, slot: b.slot, weapon: b.weapon || null, classes,
+                           name: `${b.name} [${rank}]${!b.classes && classes ? ` (${classes.join('/')})` : ''}`,
+                           price: Math.round(r.price / 2) };
+            STAT_KEYS.forEach(k => { item[k] = Math.round((b.stats[k] || 0) * r.mult); });
+            return item;
+        }
+        function canEquip(who, item) {
+            if (!item || item.type !== 'equip') return { ok: false, reason: 'ไม่ใช่อุปกรณ์' };
+            if (item.classes && !item.classes.some(c => c === who.classGroup || c === who.line)) {
+                return { ok: false, reason: `เฉพาะ ${item.classes.join('/')}` };
+            }
+            return { ok: true, reason: '' };
+        }
+        function equipStatText(item) {
+            return STAT_KEYS.filter(k => item[k]).map(k => `${k.toUpperCase()} ${item[k] > 0 ? '+' : ''}${item[k]}`).join(' · ');
+        }
+
+        // ---- Q16: ดรอปจากมอนสเตอร์ 1 ชิ้นต่อมอนสเตอร์ ----
+        // ⚠️ อัตราจะเปลี่ยนในอนาคต (เจ้านาย): สุ่มก่อนว่าเป็นสกิลหรืออุปกรณ์ แล้วสุ่ม rank
+        const DROP = { SKILL: 35, EQUIP: 65, RANKS: { C: 50, B: 30, A: 15, S: 5 } };
+        function pickWeighted(weights, rng) {
+            const keys = Object.keys(weights);
+            let r = rng() * keys.reduce((a, k) => a + weights[k], 0);
+            for (const k of keys) { if (r < weights[k]) return k; r -= weights[k]; }
+            return keys[keys.length - 1];
+        }
+        function rollDrop(owner, rng = Math.random) {
+            if (rng() * (DROP.SKILL + DROP.EQUIP) < DROP.SKILL) {
+                // สกิล: สุ่ม rank จากที่มีจริงในเกม (สกิลยังไม่มี rank S) แล้วสุ่มสกิลใน rank นั้นจากทั้งหมด (Q7)
+                const byRank = {};
+                Object.keys(SKILL_DB).forEach(id => { const rk = (SHOP.ITEMS[id] || {}).rank || 'C'; (byRank[rk] = byRank[rk] || []).push(id); });
+                const w = {}; Object.keys(DROP.RANKS).forEach(rk => { if (byRank[rk]) w[rk] = DROP.RANKS[rk]; });
+                const ids = byRank[pickWeighted(w, rng)];
+                return makeSkillBook(ids[Math.floor(rng() * ids.length)]);
+            }
+            const rank = pickWeighted(DROP.RANKS, rng);
+            const ids = Object.keys(EQUIP_DB);
+            return makeEquip(ids[Math.floor(rng() * ids.length)], rank, owner);
         }
 
         // ช่องสกิล: 0–1 = สกิลปกติ active, 2 = สกิลปกติ active หรือ passive (passive ลงได้ช่องนี้ช่องเดียว), 3 = Ultimate
@@ -374,7 +474,8 @@
         // ---- E1 (Q7 คำตอบเจ้านาย): ร้านค้าแสดงสกิลตาม Class และมี rank ที่กำหนดโอกาสปรากฏ ----
         // ⚠️ ASSUMPTION ทั้งหมด รอตาราง B5: ชื่อ rank, โอกาส, ราคา, จำนวนสินค้า, ใครซื้อได้
         const SHOP = {
-            SLOTS: 3,                                   // จำนวนสินค้าต่อด่าน
+            SLOTS: 3,                                   // จำนวน Skill Book ต่อด่าน
+            EQUIP_SLOTS: 3,                             // C4: จำนวนอุปกรณ์ต่อด่าน ⚠️
             RANKS: {
                 C: { weight: 60, price: 30 },           // โอกาสสัมพัทธ์ 60 : 30 : 10
                 B: { weight: 30, price: 60 },
@@ -425,6 +526,13 @@
                 pool.splice(pool.indexOf(id), 1);
                 const rank = SHOP.ITEMS[id].rank;
                 stock.push({ ...makeSkillBook(id), rank, buyPrice: SHOP.RANKS[rank].price });
+            }
+            // C4: อุปกรณ์ที่สายนี้ใส่ได้ SHOP.EQUIP_SLOTS ชิ้น สุ่ม rank ด้วยน้ำหนักเดียวกับสกิล (ร้านไม่มี rank S) ⚠️
+            const eqPool = Object.keys(EQUIP_DB).filter(id => !EQUIP_DB[id].classes || EQUIP_DB[id].classes.includes(classGroup));
+            for (let n = 0; n < (SHOP.EQUIP_SLOTS || 0) && eqPool.length; n++) {
+                const rank = pickWeighted(Object.fromEntries(Object.entries(SHOP.RANKS).map(([k, v]) => [k, v.weight])), rng);
+                const id = eqPool.splice(Math.floor(rng() * eqPool.length), 1)[0];
+                stock.push({ ...makeEquip(id, rank, classGroup), buyPrice: EQUIP_RANKS[rank].price });
             }
             return stock;
         }
@@ -536,7 +644,7 @@
         // Q8: DEF แยกเป็น 2 ส่วน: base DEF (คิดเป็น %) และ DEF จากไอเทม (หักตรงๆ)
         const STAT_KEYS = ['atk', 'def', 'spd', 'hp', 'mp'];
 
-        function computeStats(player, inventory) {
+        function computeStats(player) {
             const zero = () => ({ atk: 0, def: 0, spd: 0, hp: 0, mp: 0 });
             const items = zero(), passive = zero(), points = zero();
             // C2/C3: แต้มจาก key stat + แต้มที่ผู้เล่นใส่ แปลงเป็นสเตตัส
@@ -544,8 +652,9 @@
                 const n = ((player.points && player.points[k]) || 0) + ((player.keyPoints && player.keyPoints[k]) || 0);
                 points[k] = n * LEVEL_UP.POINT_VALUE[k];
             });
-            (inventory || []).forEach(i => {
-                if (i.type === 'equip') STAT_KEYS.forEach(k => { items[k] += i[k] || 0; });
+            // C4: นับเฉพาะอุปกรณ์ที่สวมอยู่ (ของในกระเป๋าไม่มีผล)
+            Object.values(player.equipment || {}).forEach(i => {
+                if (i) STAT_KEYS.forEach(k => { items[k] += i[k] || 0; });
             });
             const skills = player.skills.map(id => (id ? SKILL_DB[id] : null));
             skills.forEach(sk => {
@@ -706,7 +815,7 @@
 
         // ที่อ่านสเตตัสผู้เล่นที่เดียว ทั้งหน้าจอและการต่อสู้ใช้ฟังก์ชันนี้ (งาน A4)
         function getPlayerStats() {
-            return computeStats(gameState.player, gameState.inventory);
+            return computeStats(gameState.player);
         }
 
         // ตัวช่วยสำหรับ Console: setStat('atk', 50) แล้วจอเปลี่ยนทันที
@@ -724,7 +833,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { SHOP, rollShop, shopPool, buyItem, BATTLE_RULES, ULT_RULES, CLASS_LV2, EVOLUTION, pickEvolution, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_TABLE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { EQUIP_DB, EQUIP_RANKS, DROP, makeEquip, rollDrop, SHOP, rollShop, shopPool, buyItem, BATTLE_RULES, ULT_RULES, CLASS_LV2, EVOLUTION, pickEvolution, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_TABLE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -742,7 +851,8 @@
                 keyPoints: { atk: 0, hp: 0, mp: 0 }, // C2: แต้ม key stat ที่ได้อัตโนมัติ
                 freePoints: 0,
                 skills: [c.skill, null, null, null], // เก็บเป็น id: [ทั่วไป 1, ทั่วไป 2, ช่อง 3, Ultimate]
-                skillOrder: [0, 1, 2]                // Q5: ลำดับการใช้ (เลขช่อง) ผู้เล่นจัดเองได้
+                skillOrder: [0, 1, 2],               // Q5: ลำดับการใช้ (เลขช่อง) ผู้เล่นจัดเองได้
+                equipment: { weapon: null, body: null, hands: null, shoes: null, ring: null, necklace: null } // C4
             };
 
             gameState.runStats = { fights: 0, losses: 0, simTime: 0 }; // สรุปตอนจบเกม
@@ -803,6 +913,7 @@
             ['skill-1', 'skill-2', 'skill-3', 'skill-ult'].forEach((id, i) => {
                 const span = document.getElementById(id).children[0];
                 span.innerText = skillLabel(s.skills[i]);
+                span.className = s.skills[i] ? `font-semibold ${rankClass(skillRank(s.skills[i].id))}` : 'text-slate-400';
                 if (span.dataset) span.dataset.skill = s.skills[i] ? s.skills[i].id : ''; // ชี้/คลิกดูรายละเอียด
             });
             updateSkillOrderUI(s);
@@ -812,9 +923,18 @@
             document.getElementById('prep-enemy').innerText = gameState.enemy ? `${gameState.enemy.avatar} ${gameState.enemy.name} (HP ${gameState.enemy.hp} · ATK ${gameState.enemy.atk})` : '-';
             document.getElementById('prep-gold').innerText = gameState.gold;
             updateActionButtons();
-            document.getElementById('prep-stats').innerText = `ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp} · แต้มอิสระ ${p.freePoints}`;
+            // แท็บตัวละคร: สเตตัสรวม (วงเล็บ = จากอุปกรณ์) อัปเดตทันทีเมื่อใส่/ถอด
+            const plus = v => v ? ` (${v > 0 ? '+' : ''}${v})` : '';
+            const it = s.items || {};
+            document.getElementById('prep-stat-atk').innerText = `${s.atk}${plus(it.atk)}`;
+            document.getElementById('prep-stat-def').innerText = `${s.baseDefPct}%${plus(s.equipDef)}`;
+            document.getElementById('prep-stat-spd').innerText = `${s.spd}${plus(it.spd)}`;
+            document.getElementById('prep-stat-hp').innerText = `${s.hp}${plus(it.hp)}`;
+            document.getElementById('prep-stat-mp').innerText = `${s.mp}${plus(it.mp)}`;
+            prepTab(gameState.prepTab || 'char');
 
             updateInventoryUI();
+            updateEquipUI();
             updateShopUI();
             updateBoard();
         }
@@ -861,8 +981,9 @@
             if (!gameState.player || gameState.inBattle || !gameState.enemy) return false;
             if (gameState.screen === 'tournament') return false;
             // หลังชนะ (screen = 'result') เปิดได้เพื่อใส่แต้ม/ซื้อของก่อนไปด่านถัดไป (สำคัญตอนจบ Phase เพราะแต้มกำหนดร่างวิวัฒนาการ)
-            if (gameState.screen !== 'result') gameState.screen = 'prep';
+            if (gameState.screen !== 'result') { gameState.screen = 'prep'; gameState.hpView = null; } // หลังแพ้ เลือดกลับมาเต็ม
             if (note !== undefined) document.getElementById('prep-note').innerText = note;
+            if (gameState.player.freePoints > 0 && note && note.includes('แต้ม')) gameState.prepTab = 'char';
             document.getElementById('prep-modal').classList.remove('hidden');
             updateUI();
             return true;
@@ -878,29 +999,49 @@
             document.getElementById('prep-modal').classList.add('hidden');
         }
 
-        function prepGo(id) {
-            const el = document.getElementById(id);
-            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // UX (เจ้านาย 2026-12-07): หน้าเตรียมตัวมี 3 แท็บ
+        const PREP_TABS = ['char', 'skills', 'shop'];
+        function prepTab(name) {
+            if (!PREP_TABS.includes(name)) return false;
+            gameState.prepTab = name;
+            PREP_TABS.forEach(t => {
+                document.getElementById(`prep-${t}`).classList[t === name ? 'remove' : 'add']('hidden');
+                document.getElementById(`tab-btn-${t}`).className = `px-4 py-1.5 rounded-t-lg ${t === name ? 'bg-slate-700 text-amber-300 font-bold' : 'bg-slate-900/60 text-slate-400 hover:text-slate-200'}`;
+            });
+            return true;
         }
 
+        // UX (เจ้านาย 2026-12-07): ตัวเลข HP + หลอด HP เหนือตัวละครและมอนสเตอร์
+        // gameState.hpView = HP ที่แสดงตอนเล่นภาพการต่อสู้ · null = เลือดเต็ม (นอกการต่อสู้)
+        function hpCellHtml(avatar, hp, max, side) {
+            const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(100 * hp / max))) : 0;
+            const bar = side === 'player' ? 'bg-emerald-500' : 'bg-red-500';
+            return `<div class="flex flex-col items-center justify-center w-full h-full px-1 gap-0.5">
+                <div class="hp-text text-[9px] leading-none text-slate-200 font-mono">${hp}/${max}</div>
+                <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="hp-bar h-full ${bar} transition-all duration-200" style="width:${pct}%"></div></div>
+                <div class="text-xl leading-none">${avatar}</div></div>`;
+        }
         function updateBoard() {
             for(let i=0; i<9; i++) {
                 const cell = document.getElementById(`cell-${i}`);
                 if(cell) cell.innerText = '';
             }
-
+            const view = gameState.hpView;
             if(gameState.player && gameState.playerPos !== null) {
-                document.getElementById(`cell-${gameState.playerPos}`).innerText = gameState.player.avatar;
+                const max = view ? view.playerMax : getPlayerStats().hp;
+                document.getElementById(`cell-${gameState.playerPos}`).innerHTML = hpCellHtml(gameState.player.avatar, view ? view.player : max, max, 'player');
             }
 
             const enemyCell = document.getElementById('cell-1');
             if(enemyCell && gameState.enemy) {
-                enemyCell.innerText = gameState.enemy.avatar;
+                const max = view ? view.enemyMax : gameState.enemy.hp;
+                enemyCell.innerHTML = hpCellHtml(gameState.enemy.avatar, view ? view.enemy : max, max, 'enemy');
             }
         }
 
         function setupStage() {
             gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage);
+            gameState.hpView = null; // ด่านใหม่ เลือดเต็ม
             gameState.shop = rollShop(gameState.player.classGroup); // E1: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
 
             log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
@@ -921,7 +1062,10 @@
             setStatus('กำลังต่อสู้...', 'fight');
 
             // คำนวณผลทั้งไฟต์ทันที แล้วค่อยเล่นภาพตามเวลาจำลอง
-            const result = simulateBattle(getPlayerStats(), gameState.enemy);
+            const ps = getPlayerStats();
+            const result = simulateBattle(ps, gameState.enemy);
+            gameState.hpView = { player: ps.hp, playerMax: ps.hp, enemy: gameState.enemy.hp, enemyMax: gameState.enemy.hp };
+            updateBoard();
             log(`⚡ เริ่มการสู้แบบอัตโนมัติกับ ${gameState.enemy.name}!`);
             replayBattle(result, () => endBattle(result));
         }
@@ -931,6 +1075,7 @@
             const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
             result.events.forEach(ev => {
                 setTimeout(() => {
+                    if (gameState.hpView) { gameState.hpView[ev.actor === 'player' ? 'enemy' : 'player'] = ev.targetHp; updateBoard(); }
                     const g = ev.gaugeMax ? ` [เกจ ${ev.gauge}/${ev.gaugeMax}]` : '';
                     if (ev.ult) {
                         log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
@@ -953,8 +1098,9 @@
             if (gameState.gold < item.buyPrice) { log(`❌ ทองไม่พอซื้อ [${item.name}] (${gameState.gold}/${item.buyPrice}G)`); return false; }
             if (gameState.inventory.length >= bagCapacity(p)) { log(`❌ กระเป๋าเต็ม ซื้อ [${item.name}] ไม่ได้`); return false; }
             gameState.gold -= item.buyPrice;
-            const { rank, buyPrice, ...book } = item;
-            gameState.inventory.push(book);
+            const { buyPrice, ...rest } = item;
+            if (rest.type !== 'equip') delete rest.rank; // Skill Book ในกระเป๋าไม่ต้องมี rank (อุปกรณ์ต้องมี)
+            gameState.inventory.push(rest);
             gameState.shop.splice(index, 1);
             log(`🛒 ซื้อ [${item.name}] ราคา ${buyPrice}G (เหลือ ${gameState.gold}G)`);
             updateUI();
@@ -966,12 +1112,14 @@
             const stock = gameState.shop || [];
             if (stock.length === 0) { box.innerHTML = `<span class="text-xs text-slate-500 self-center">ของหมดแล้ว รอด่านถัดไป</span>`; return; }
             box.innerHTML = '';
-            const rankColor = { C: 'text-slate-300', B: 'text-sky-300', A: 'text-amber-300' };
             stock.forEach((item, index) => {
                 const el = document.createElement('div');
                 el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
                 const dis = (gameState.inBattle || gameState.gold < item.buyPrice) ? 'disabled' : '';
-                el.innerHTML = `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted"><b class="${rankColor[item.rank] || ''}">[${item.rank}]</b> ${item.name}</span>
+                el.innerHTML = item.type === 'equip'
+                    ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}"><b>[${item.rank}]</b> 🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)}</span></span>
+                    <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`
+                    : `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted ${itemRankClass(item)}"><b>[${item.rank}]</b> ${item.name}</span>
                     <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`;
                 box.appendChild(el);
             });
@@ -998,6 +1146,12 @@
             updateUI();
         }
 
+        // UX (เจ้านาย 2026-12-07): สีตัวอักษรตาม rank ใช้กับสกิลและอุปกรณ์ C เขียว → B ฟ้า → A ม่วง → S ทอง
+        const RANK_COLOR = { C: 'text-green-400', B: 'text-blue-400', A: 'text-purple-400', S: 'text-yellow-400' };
+        function skillRank(id) { return (SHOP.ITEMS[id] || {}).rank || 'C'; }
+        function rankClass(rank) { return RANK_COLOR[rank] || RANK_COLOR.C; }
+        function itemRankClass(item) { return rankClass(item.type === 'equip' ? item.rank : skillRank(item.skillId)); }
+
         function updateSkillOrderUI(s) {
             const box = document.getElementById('skill-order');
             const p = gameState.player;
@@ -1010,7 +1164,7 @@
                 const el = document.createElement('div');
                 el.className = 'flex items-center justify-between gap-2 p-1 bg-slate-900/60 rounded border border-slate-800 text-slate-200';
                 const dis = gameState.inBattle ? 'disabled' : '';
-                el.innerHTML = `<span data-skill="${r.sk.id}">${n + 1}. ${r.sk.name} <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
+                el.innerHTML = `<span data-skill="${r.sk.id}">${n + 1}. <b class="${rankClass(skillRank(r.sk.id))}">${r.sk.name}</b> <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
                     <span class="flex gap-1">
                         <button ${dis} onclick="moveSkillOrder(${r.pos}, -1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▲</button>
                         <button ${dis} onclick="moveSkillOrder(${r.pos}, 1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▼</button>
@@ -1067,8 +1221,8 @@
                 }
 
                 // Q7: ดรอปสุ่มจากสกิลทั้งหมดในเกม
-                const dropBook = randomSkillBook();
-                if (addToBag(dropBook)) log(`📦 มอนสเตอร์ดรอปไอเทม: [${dropBook.name}]`);
+                const drop = rollDrop(gameState.player.classGroup); // Q16: สกิล 35% / อุปกรณ์ 65% แล้วสุ่ม rank
+                if (addToBag(drop)) log(`📦 มอนสเตอร์ดรอปไอเทม: [${drop.name}]`);
 
                 document.getElementById('btn-next-stage').disabled = false;
                 setStatus('ชนะการต่อสู้', 'win');
@@ -1184,31 +1338,90 @@
             log('เลือก Class เพื่อเริ่มต้นการเดินทาง...');
         }
 
-        function updateInventoryUI() {
-            const container = document.getElementById('inventory-list');
-            document.getElementById('bag-count').innerText = `${gameState.inventory.length}/${bagCapacity(gameState.player)}`;
-            if(gameState.inventory.length === 0) {
-                container.innerHTML = `<span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>`;
-                return;
+        // กระเป๋าแสดงใน 3 แท็บ: ตัวละคร (ใส่อุปกรณ์) · สกิล (เรียน Skill Book) · ร้านค้า (ขาย)
+        function bagRow(item, index, mode) {
+            const el = document.createElement('div');
+            el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex flex-wrap items-center justify-between gap-2';
+            const dis = gameState.inBattle ? 'disabled' : '';
+            const sk = item.type === 'book' ? SKILL_DB[item.skillId] : null;
+            const label = item.type === 'equip'
+                ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}">🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)} · ${EQUIP_SLOT_NAMES[item.slot]}</span></span>`
+                : `<span ${sk ? `data-skill="${sk.id}"` : ''} class="cursor-help underline decoration-dotted ${itemRankClass(item)}">${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>`;
+            let action = '';
+            if (mode === 'shop') {
+                action = `<button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>`;
+            } else if (mode === 'char') {
+                if (item.type === 'equip') {
+                    const ce = canEquip(gameState.player, item);
+                    action = ce.ok ? `<button ${dis} onclick="equipItem(${index})" class="px-2 py-0.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded text-[10px] disabled:opacity-40">ใส่</button>`
+                                   : `<span class="text-[10px] text-red-300">ใส่ไม่ได้: ${ce.reason}</span>`;
+                } else action = `<button onclick="prepTab('skills')" class="text-[10px] text-sky-300 underline">ไปเรียนที่แท็บสกิล</button>`;
+            } else if (sk) {
+                const rule = canLearnSkill(gameState.player, sk.id);
+                action = !rule.ok ? `<span class="text-[10px] text-red-300">เรียนไม่ได้: ${rule.reason}</span>`
+                    : validSlots(sk).map(slot =>
+                        `<button ${dis} onclick="learnSkill(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`).join(' ');
             }
+            el.innerHTML = `${label}<span class="flex gap-1">${action}</span>`;
+            return el;
+        }
+        function renderBag(boxId, mode) {
+            const box = document.getElementById(boxId);
+            const rows = gameState.inventory.map((item, index) => ({ item, index }))
+                .filter(r => mode !== 'skills' || r.item.type === 'book');
+            box.innerHTML = rows.length ? '' : `<span class="text-xs text-slate-500">${mode === 'skills' ? 'ไม่มี Skill Book ในกระเป๋า' : 'กระเป๋าว่าง'}</span>`;
+            rows.forEach(r => box.appendChild(bagRow(r.item, r.index, mode)));
+        }
+        function updateInventoryUI() {
+            const count = `${gameState.inventory.length}/${bagCapacity(gameState.player)}`;
+            document.getElementById('bag-count').innerText = count;
+            document.getElementById('char-bag-count').innerText = count;
+            renderBag('char-bag-list', 'char');
+            renderBag('skill-bag-list', 'skills');
+            renderBag('inventory-list', 'shop');
+        }
 
-            container.innerHTML = '';
-            gameState.inventory.forEach((item, index) => {
+        // ---- C4: ใส่/ถอดอุปกรณ์ (ห้ามระหว่างสู้) ของเดิมในช่องกลับเข้ากระเป๋า ----
+        function equipItem(index) {
+            const p = gameState.player;
+            const item = gameState.inventory[index];
+            if (!p || gameState.inBattle || !item || item.type !== 'equip') return false;
+            const ce = canEquip(p, item);
+            if (!ce.ok) { log(`❌ ใส่ [${item.name}] ไม่ได้: ${ce.reason}`); return false; }
+            const old = p.equipment[item.slot];
+            gameState.inventory.splice(index, 1);
+            if (old) gameState.inventory.push(old);
+            p.equipment[item.slot] = item;
+            log(`🛡️ ใส่ [${item.name}] ที่ช่อง${EQUIP_SLOT_NAMES[item.slot]}${old ? ` (ถอด [${old.name}] กลับเข้ากระเป๋า)` : ''}`);
+            updateUI();
+            return true;
+        }
+        function unequipItem(slot) {
+            const p = gameState.player;
+            const item = p && p.equipment[slot];
+            if (!item || gameState.inBattle) return false;
+            if (gameState.inventory.length >= bagCapacity(p)) { log(`❌ กระเป๋าเต็ม ถอด [${item.name}] ไม่ได้`); return false; }
+            p.equipment[slot] = null;
+            gameState.inventory.push(item);
+            log(`🎒 ถอด [${item.name}] เข้ากระเป๋า`);
+            updateUI();
+            return true;
+        }
+        function updateEquipUI() {
+            const box = document.getElementById('equip-slots');
+            const p = gameState.player;
+            if (!box || !p) return;
+            box.innerHTML = '';
+            EQUIP_SLOTS.forEach(slot => {
+                const it = p.equipment[slot];
                 const el = document.createElement('div');
-                el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
-                const sk = item.type === 'book' ? SKILL_DB[item.skillId] : null;
+                el.className = 'p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
                 const dis = gameState.inBattle ? 'disabled' : '';
-                const rule = sk ? canLearnSkill(gameState.player, sk.id) : { ok: false };
-                const learnBtns = sk && !rule.ok ? `<span class="text-[10px] text-red-300">เรียนไม่ได้: ${rule.reason}</span>`
-                    : !sk ? '' : validSlots(sk).map(slot =>
-                    `<button ${dis} onclick="learnSkill(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`
-                ).join('');
-                el.innerHTML = `
-                    <span ${sk ? `data-skill="${sk.id}"` : ''} class="cursor-help underline decoration-dotted">${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>
-                    ${learnBtns}
-                    <button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>
-                `;
-                container.appendChild(el);
+                el.innerHTML = it
+                    ? `<span><span class="text-slate-500">${EQUIP_SLOT_NAMES[slot]}:</span> <b class="${rankClass(it.rank)}">${it.name}</b><br><span class="text-slate-400">${equipStatText(it)}</span></span>
+                       <button ${dis} onclick="unequipItem('${slot}')" class="px-2 py-0.5 bg-slate-600 hover:bg-slate-500 rounded text-[10px] disabled:opacity-40">ถอด</button>`
+                    : `<span class="text-slate-500">${EQUIP_SLOT_NAMES[slot]}: - ว่าง -</span>`;
+                box.appendChild(el);
             });
         }
 
