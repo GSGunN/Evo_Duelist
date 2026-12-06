@@ -328,7 +328,7 @@ const atk0 = els['prep-stat-atk'].innerText;
 check('Tabs: character bag has an equip button for gear, books point to the skills tab, both can be sold (boss 2026-12-07)', els['char-bag-list'].kids[0].innerHTML.includes('equipItem(0)') && els['char-bag-list'].kids[1].innerHTML.includes("prepTab('skills')") && els['char-bag-list'].kids[0].innerHTML.includes('sellItem'));
 run('equipItem(0)');
 check('Tabs: character stats update when equipping / unequipping', els['prep-stat-atk'].innerText !== atk0 && els['prep-stat-atk'].innerText.includes('(+8)') && (run(`unequipItem('weapon')`), els['prep-stat-atk'].innerText === atk0), `${atk0} -> equip`);
-check('Tabs: skills tab lists only skill books, with learn buttons', els['skill-bag-list'].kids.length === 1 && els['skill-bag-list'].kids[0].innerHTML.includes('learnSkill(0'));
+check('Tabs: skills tab lists only skill books, with learn buttons', els['skill-bag-list'].kids.length === 1 && els['skill-bag-list'].kids[0].innerHTML.includes('askLearn(0'));
 check('Tabs: shop tab lists the whole bag with sell buttons', els['inventory-list'].kids.length === 2 && els['inventory-list'].kids.every(k => k.innerHTML.includes('sellItem')) && els['shop-list'].kids.length > 0);
 }
 
@@ -376,14 +376,65 @@ run(`gameState.inventory = [makeEquip('wand', 'C', 'Mage'), makeSkillBook('fire_
 const cb = els['char-bag-list'].kids, sb = els['skill-bag-list'].kids, shb = els['inventory-list'].kids;
 check('Bag (char tab): item that cannot be worn shows a warning and can be sold right there', cb[0].innerHTML.includes('ใส่ไม่ได้') && at(cb[0].innerHTML, 'ใส่ไม่ได้', 'sellItem(0)') && !cb[0].innerHTML.includes("prepTab('shop')"));
 check('Bag (char tab): wearable item shows equip then sell (sell last)', at(cb[2].innerHTML, 'equipItem(2)', 'sellItem(2)'));
-check('Bag (char tab): learnable book = learn button, then go-to-skills, then sell last', at(cb[3].innerHTML, 'learnSkill(3', "prepTab('skills')") && at(cb[3].innerHTML, "prepTab('skills')", 'sellItem(3)'));
+check('Bag (char tab): learnable book = learn button, then go-to-skills, then sell last', at(cb[3].innerHTML, 'askLearn(3', "prepTab('skills')") && at(cb[3].innerHTML, "prepTab('skills')", 'sellItem(3)'));
 check('Bag (char tab): book that cannot be learned keeps go-to-skills and sell, with a warning', cb[1].innerHTML.includes('เรียนไม่ได้') && at(cb[1].innerHTML, "prepTab('skills')", 'sellItem(1)'));
-check('Bag (skills tab): learn button(s) then sell last; unlearnable book can still be sold', at(sb[1].innerHTML, 'learnSkill(3', 'sellItem(3)') && sb[0].innerHTML.includes('เรียนไม่ได้') && sb[0].innerHTML.includes('sellItem(1)'));
-check('Bag (shop tab): equip / learn button on the left of sell; unusable item warns and sells', at(shb[2].innerHTML, 'equipItem(2)', 'sellItem(2)') && at(shb[3].innerHTML, 'learnSkill(3', 'sellItem(3)') && shb[0].innerHTML.includes('ใส่ไม่ได้') && shb[0].innerHTML.includes('sellItem(0)'));
+check('Bag (skills tab): learn button(s) then sell last; unlearnable book can still be sold', at(sb[1].innerHTML, 'askLearn(3', 'sellItem(3)') && sb[0].innerHTML.includes('เรียนไม่ได้') && sb[0].innerHTML.includes('sellItem(1)'));
+check('Bag (shop tab): equip / learn button on the left of sell; unusable item warns and sells', at(shb[2].innerHTML, 'equipItem(2)', 'sellItem(2)') && at(shb[3].innerHTML, 'askLearn(3', 'sellItem(3)') && shb[0].innerHTML.includes('ใส่ไม่ได้') && shb[0].innerHTML.includes('sellItem(0)'));
 run(`gameState.shop = [{ ...makeSkillBook('fire_tornado'), rank: 'B', buyPrice: 60 }, { ...makeSkillBook('slash'), rank: 'C', buyPrice: 30 }, { ...makeEquip('wand', 'C', 'Mage'), buyPrice: 30 }, { ...makeEquip('sword', 'C', 'Warrior'), buyPrice: 30 }]; prepTab('shop'); updateUI()`);
 const sh = els['shop-list'].kids;
 check('Shop: book/equipment this class cannot use -> red buy button + ✕ mark', [0, 2].every(i => sh[i].innerHTML.includes('bg-red-700') && sh[i].innerHTML.includes('✕')));
 check('Shop: usable item keeps the green buy button with no ✕', [1, 3].every(i => sh[i].innerHTML.includes('bg-emerald-700') && !sh[i].innerHTML.includes('✕')));
+}
+
+
+// ---------- UX (boss 2026-12-07): Yes/No confirms, skill order arrows + drag ----------
+{
+const hid = id => !els[id] || els[id].classList.contains('hidden'); // never touched = still hidden
+newGame('Warrior');
+run(`gameState.player.freePoints = 3`);
+run('prepMainAction()');
+check('Confirm: free points left -> Yes/No alert before the fight (not started yet)', !hid('confirm-modal') && els['confirm-text'].innerText.includes('3 แต้ม') && run('gameState.inBattle') === false && run('gameState.screen') === 'prep');
+run('confirmAnswer(false)');
+check('Confirm: No -> back to the prep screen, nothing happened', hid('confirm-modal') && run('gameState.screen') === 'prep' && run('gameState.inBattle') === false);
+run('prepMainAction()'); run('confirmAnswer(true)'); flush();
+check('Confirm: Yes -> the fight starts and finishes', hid('confirm-modal') && (els['battle-status'].innerText === 'ชนะการต่อสู้' || els['battle-status'].innerText === 'พ่ายแพ้'));
+newGame('Warrior'); run(`gameState.player.freePoints = 0`); run('prepMainAction()'); flush();
+check('Confirm: no free points -> no alert, fight starts straight away', hid('confirm-modal') && els['battle-status'].innerText !== 'รอเริ่มเกม');
+newGame('Warrior'); win(); run('nextStage()'); win(); run('nextStage()'); win(); run('openPrep()');
+check('Confirm: phase end with free points -> alert says the points decide the evolution', run('gameState.player.freePoints') > 0 && (run('prepMainAction()'), !hid('confirm-modal') && els['confirm-text'].innerText.includes('วิวัฒนาการ') && run('gameState.phase') === 1));
+run('confirmAnswer(true)');
+check('Confirm: Yes -> evolves with the points left unused', run('gameState.phase') === 2);
+// learn over an occupied slot
+newGame('Warrior');
+run(`gameState.inventory = [makeSkillBook('power_smash')]; gameState.player.skills[1] = null`);
+check('Learn alert: empty slot -> learns straight away (no alert)', run('askLearn(0, 1)') === true && hid('confirm-modal') && run('gameState.player.skills[1]') === 'power_smash');
+run(`gameState.inventory = [makeSkillBook('sharp_edge')]; gameState.player.skills[2] = 'iron_skin'`);
+run('askLearn(0, 2)');
+check('Learn alert: occupied slot -> asks first, old skill kept until Yes', !hid('confirm-modal') && els['confirm-text'].innerText.includes('Iron Skin') && els['confirm-text'].innerText.includes('Sharp Edge') && run('gameState.player.skills[2]') === 'iron_skin' && run('gameState.inventory.length') === 1);
+run('confirmAnswer(false)');
+check('Learn alert: No -> nothing changes', run('gameState.player.skills[2]') === 'iron_skin' && run('gameState.inventory.length') === 1);
+run('askLearn(0, 2)'); run('confirmAnswer(true)');
+check('Learn alert: Yes -> learned over the old one', run('gameState.player.skills[2]') === 'sharp_edge' && run('gameState.inventory.length') === 0);
+// skill order UI: arrows + drag
+newGame('Warrior');
+run(`gameState.inventory = [makeSkillBook('power_smash'), makeSkillBook('power_slash')]; learnSkill(0, 1); gameState.player.skills[2] = null; gameState.player.skills[2] = 'power_slash'; updateUI()`);
+let ord = els['skill-order'].kids;
+check('Order UI: top skill has only the down arrow, bottom only the up arrow, middle both', ord.length === 3 && ord[0].innerHTML.includes('▼') && !ord[0].innerHTML.includes('▲') && ord[2].innerHTML.includes('▲') && !ord[2].innerHTML.includes('▼') && ord[1].innerHTML.includes('▲') && ord[1].innerHTML.includes('▼'));
+check('Order UI: arrow buttons fill the group (flex-1 in a fixed-width group)', ord[0].innerHTML.includes('w-16') && ord[0].innerHTML.includes('flex-1'));
+const names = () => els['skill-order'].kids.map(k => (k.innerHTML.match(/<b[^>]*>([^<]+)<\/b>/) || [])[1]).join(',');
+const n0 = names();
+check('Order UI: rows are draggable', ord.every(k => k.draggable === true && typeof k.ondrop === 'function'));
+ord[0].ondragstart({}); els['skill-order'].kids[2].ondrop({ preventDefault() {} });
+check('Drag: drag the top skill onto the bottom row -> it moves to the bottom', names() === n0.split(',').slice(1).concat(n0.split(',')[0]).join(','), `${n0} -> ${names()}`);
+els['skill-order'].kids[2].ondragstart({}); els['skill-order'].kids[0].ondrop({ preventDefault() {} });
+check('Drag: drag the bottom skill onto the top row -> back to the top', names() === n0, names());
+run('gameState.inBattle = true'); const before = names(); run('reorderSkill(0, 2)');
+check('Drag: locked during battle', names() === before); run('gameState.inBattle = false');
+// passive in the middle of the order must not block the arrows
+newGame('Warrior');
+run(`gameState.inventory = [makeSkillBook('power_smash')]; learnSkill(0, 1); gameState.player.skills[2] = 'sharp_edge'; gameState.player.skillOrder = [0, 2, 1]; updateUI()`);
+run('moveSkillOrder(0, 1)');
+check('Order: arrows skip the hidden passive slot (Slash moves below Power Smash)', run('JSON.stringify(gameState.player.skillOrder)') === '[1,2,0]', run('JSON.stringify(gameState.player.skillOrder)'));
 }
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
