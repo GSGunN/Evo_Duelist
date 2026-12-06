@@ -352,4 +352,18 @@ check('Rank colours: skill order zone + equipment in the bag use the same colour
 check('Slot 3 box uses the normal slot colour', /id="skill-3" class="[^"]*bg-slate-700\/50/.test(html));
 }
 
+
+// ---------- Simple fight effects (boss 2026-12-07, CSS only) ----------
+{
+newGame('Warrior');
+run('startBattle()');
+const firstHit = timers.filter(x => x.d > 0).sort((a,b)=>a.d-b.d)[0]; firstHit.f(); timers = timers.filter(x => x !== firstHit);
+const cells = [els['cell-1'], els['cell-7']];
+check('FX: a hit shows a floating damage number on the target', cells.some(c => c.kids.some(k => k.className.includes('fx-dmg') && /^-\d+/.test(k.innerText))));
+check('FX: target shakes, attacker lunges', cells.some(c => c.classList.contains('fx-shake')) && cells.some(c => c.classList.contains('fx-lunge-up') || c.classList.contains('fx-lunge-down')));
+check('FX: CSS animations exist (shake / float / ult glow)', ['@keyframes fx-shake', '@keyframes fx-float', '@keyframes fx-ult'].every(k => html.includes(k)));
+flush();
+check('FX: effects clear after the fight', cells.every(c => !c.classList.contains('fx-shake')));
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
