@@ -276,6 +276,19 @@ check('Learn: class rule also accepts the Lv2 class name', run('(SKILL_LEARN.__t
 check('Learn: shop never offers a skill the class cannot learn', ['Warrior','Mage','Rogue'].every(c => run(`shopPool('${c}')`).every(id => run(`canLearnSkill({classGroup:'${c}'}, '${id}').ok`))));
 check('Learn: full skill detail says who can learn it', run(`skillFull(SKILL_DB.riposte_thrust).some(r => r[0] === 'ใครเรียนได้' && r[1].includes('ดาบ'))`));
 
+{
+// ---------- D6 MP ----------
+newGame('Mage');
+const mageActs = (mp, rate) => { run(`setStat('mp', ${mp})`); return run(`simulateBattle(getPlayerStats(), { name: 'Dummy', hp: 999999, atk: 1, def: 0, spd: 5 }, { rules: { MAX_TIME: 30, MP_REGEN_RATE: ${rate} } }).events.filter(e => e.actor === 'player')`); };
+const noMp = mageActs(10, 0.27);
+check('D6 not enough MP (10 < Fireball 18) -> basic attacks only', noMp.every(e => e.action === 'โจมตีธรรมดา'), noMp.slice(0, 3).map(e => e.action).join(', '));
+const oneCast = mageActs(18, 0);
+check('D6 skill costs MP: 18 MP, no regen -> Fireball once', oneCast.filter(e => e.action === 'Fireball').length === 1 && oneCast.find(e => e.action === 'Fireball').mp === 0);
+const regen = mageActs(50, 0.27);
+check('D6 MP regen (MP x 0.27 per s) refills for the next cast after CD', regen.filter(e => e.action === 'Fireball').length >= 5, `${regen.filter(e => e.action === 'Fireball').length} casts in 30 s`);
+check('D6 every active normal skill has an MP cost', Object.values(run('SKILL_DB')).filter(k => k.kind === 'normal' && k.mode === 'active').every(k => k.mpUse > 0));
+}
+
 // ---------- C4 equipment / Q15–Q17 / Q16 drops ----------
 {
 check('C4 6 equipment slots; Sock and Sandals both shoes (Q17)', run('EQUIP_SLOTS.length') === 6 && run('EQUIP_DB.sock.slot') === 'shoes' && run('EQUIP_DB.sandals.slot') === 'shoes');
