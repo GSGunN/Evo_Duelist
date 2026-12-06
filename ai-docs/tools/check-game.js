@@ -6,7 +6,7 @@ const html = fs.readFileSync(process.argv[2] || 'GoT-v2.html', 'utf8');
 const scripts = [...html.matchAll(/<script(?: id="[^"]*")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 let els = {};
 const mk = () => { let h = ''; const e = { innerText: '', disabled: false, scrollTop: 0, scrollHeight: 0, kids: [],
-  classList: { add(){}, remove(){} }, appendChild(c){ this.kids.push(c); },
+  cls: new Set(), get classList() { const c = this.cls; return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x) }; }, appendChild(c){ this.kids.push(c); },
   get innerHTML() { return h; }, set innerHTML(v) { h = v; this.kids = []; } }; e.children = [{ innerText: '' }]; return e; };
 let timers = []; const alerts = [];
 const ctx = { console, Date, Math, alert: m => alerts.push(m),
@@ -195,9 +195,9 @@ let cnt = { C: 0, B: 0, A: 0 }; const seed = 1; const rng = `(() => { let x = ${
 const ranks = run(`(() => { const r = ${rng}; const out = []; for (let i = 0; i < 2000; i++) out.push(rollShop('Warrior', r)[0].rank); return out; })()`);
 ranks.forEach(r => cnt[r]++);
 check('E1 rank sets the chance to appear (C most, A least)', cnt.C > cnt.B && cnt.B > cnt.A && cnt.A > 0, JSON.stringify(cnt));
-run('gameState.gold = 100'); const item0 = run('gameState.shop[0]');
+run('gameState.gold = 200'); const item0 = run('gameState.shop[0]');
 const bagBefore = run('gameState.inventory.length');
-check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 100 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 2 && els['gold-val'].innerText === 100 - item0.buyPrice);
+check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 200 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 2 && els['gold-val'].innerText === 200 - item0.buyPrice);
 run('gameState.gold = 0');
 check('E1 not enough gold -> cannot buy', run('buyItem(0)') === false && run('gameState.shop.length') === 2);
 run('gameState.gold = 999; gameState.inventory = Array.from({length: bagCapacity(gameState.player)}, () => makeSkillBook("slash"))');
@@ -207,6 +207,20 @@ check('E1 locked during battle', run('buyItem(0)') === false); run('gameState.in
 check('E1 bought book can be learned', run('buyItem(0)') === true && run('learnSkill(0, validSlots(SKILL_DB[gameState.inventory[0].skillId])[0])') === true);
 win(); run('nextStage()');
 check('E1 new stock every stage', run('gameState.shop.length') === 3);
+
+// ---------- C1 prep screen ----------
+const prepOpen = () => !els['prep-modal'].classList.contains('hidden') && run('gameState.screen') === 'prep';
+newGame('Warrior');
+check('C1 prep screen opens before the first stage', prepOpen() && els['prep-stage'].innerText === '1-1', els['prep-enemy'].innerText);
+check('C1 prep has shop / skills / points / equip (disabled) / start buttons', ['prep-shop','prep-skills','prep-points','btn-prep-fight'].every(id => html.includes(`id="${id}"`)) && /id="btn-prep-equip" disabled/.test(html));
+check('C1 win -> prep closed; reopen shows next-stage button; next stage opens prep for 1-2', win() && !prepOpen() && run('openPrep()') === true && els['btn-prep-fight'].innerText.includes('ถัดไป') && (run('prepMainAction()'), prepOpen()) && els['prep-stage'].innerText === '1-2');
+newGame('Warrior'); win(); run('nextStage()'); win(); run('nextStage()'); win(); run('openPrep()'); run(`while (gameState.player.freePoints > 0) assignPoint('hp')`); run('prepMainAction()');
+check('C1 after boss win, points spent on the prep screen decide evolution (all HP -> Paladin)', run('gameState.player.line') === 'Paladin' && prepOpen() && els['prep-stage'].innerText === '2-1', run('gameState.player.line'));
+newGame('Warrior'); run(`setStat('hp', 1)`); run('startBattle()'); flush();
+check('C1 loss -> back to prep screen with a note', els['battle-status'].innerText === 'พ่ายแพ้' && prepOpen() && els['prep-note'].innerText.includes('💀'));
+run(`setStat('hp', 9999)`);
+check('C1 press start fight -> battle runs and is won', win());
+check('C1 nextStage blocked unless the stage was won', (newGame('Warrior'), run('nextStage()'), els['stage-val'].innerText === '1-1'));
 
 // ---------- B1 / D1 enemy table ----------
 check('B1 9 stages in the table; enemy matches the table', Object.keys(run('ENEMY_TABLE')).length === 9 && ['1-1','2-3','3-3'].every(k => { const [ph, sb] = k.split('-').map(Number); const e = run(`makeEnemy(${ph}, ${sb})`), t = run(`ENEMY_TABLE['${k}']`); return e.hp === t.hp && e.atk === t.atk && e.def === t.def; }));
