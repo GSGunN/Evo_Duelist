@@ -324,15 +324,28 @@
             return stock;
         }
 
-        // ⚠️ ASSUMPTION (Q12: v2 ผู้เล่นต้องชนะได้): ตัวคูณสเตตัสศัตรูชั่วคราว จนกว่าจะมีตาราง B1
-        // ค่าที่เลือก: จำลองทั้ง 3 Class เล่นครบ 9 ด่านโดยไม่เรียนสกิลเพิ่ม ชนะครบทุกด่าน และบอส Phase 3 ยังสูสี
-        //   (ค่าเดิม 1/1/1 ทุก Class แพ้ที่ด่าน 2-2 หลังเปลี่ยนเป็นสูตรดาเมจ Q8 + คูลดาวน์)
-        const ENEMY_SCALE = { hp: 1, atk: 0.2, def: 1 }; // ลด ATK อย่างเดียว ไฟต์บอสยาว ~8 วินาที สกิลได้ใช้ซ้ำตามคูลดาวน์
+        // ---- งาน B1 / D1: ตารางศัตรู 9 ด่าน + รางวัลต่อด่าน ----
+        // ⚠️ ASSUMPTION (Planner ร่าง รอเจ้านายอนุมัติ): แทนสูตรเดิม (08_Current_Data) และตัวคูณ ATK 0.2 ชั่วคราว
+        // def = base DEF% ของศัตรู (สูตร Q8) · equipDef = DEF จากไอเทมของศัตรู (ยังไม่มี = 0) · ยังไม่มี SPD/สกิล (รอ D2, Q12)
+        // เป้า (Q12 v2 ผู้เล่นต้องชนะได้): ใส่แต้มทางเดียว (ATK/HP/MP) ไม่ซื้อของ ชนะครบ 9 ด่านทั้ง 9 แบบ
+        //   ผลที่วัดได้ตอนร่าง: Mob เหลือ HP ~40–90% · บอส 3-3 เหลือ ~10–72% · ไฟต์ละ 3–9 วินาทีจำลอง
+        //   Rogue อ่อนสุด เพราะ SPD ยังไม่มีผล (D2) ควรปรับตารางใหม่หลังทำ D2/D6 และหลังได้ข้อมูลจาก runner
+        // exp / gold = รางวัลเมื่อชนะ (บอสให้มากกว่า)
+        const ENEMY_TABLE = {
+            '1-1': { hp:  90, atk:  5, def:  4, exp: 40, gold: 25 },
+            '1-2': { hp: 120, atk:  7, def:  6, exp: 40, gold: 25 },
+            '1-3': { hp: 170, atk:  9, def:  8, exp: 60, gold: 40 }, // บอส
+            '2-1': { hp: 200, atk: 10, def: 10, exp: 50, gold: 35 },
+            '2-2': { hp: 250, atk: 12, def: 12, exp: 50, gold: 35 },
+            '2-3': { hp: 330, atk: 14, def: 14, exp: 70, gold: 55 }, // บอส
+            '3-1': { hp: 320, atk: 14, def: 14, exp: 60, gold: 45 },
+            '3-2': { hp: 380, atk: 16, def: 16, exp: 60, gold: 45 },
+            '3-3': { hp: 480, atk: 18, def: 18, exp: 80, gold: 70 }  // บอส
+        };
 
         // ⚠️ ASSUMPTION (waiting on task B1): ใช้เกณฑ์ 100 EXP ต่อเลเวลตามที่หน้าจอเดิมแสดง
         // ยังไม่มีแต้มสเตตัสตอนเลเวลอัพ (รอ Q3 / งาน C3)
         const PROGRESSION = {
-            EXP_PER_WIN: 40,
             EXP_PER_LEVEL: 100,
             ULT_UNLOCK_TOTAL_EXP: 80, // กติกาเดิม: ปลดล็อก Ultimate เมื่อ EXP สะสม ≥ 80
             MAX_EVOLUTIONS: 2         // Q10 (เจ้านายเลือก): วิวัฒนาการทุก Phase = จบ Phase 1 → ร่าง 2, จบ Phase 2 → ร่าง 3
@@ -450,16 +463,22 @@
             };
         }
 
-        // ศัตรูตามสูตรเดิม (08_Current_Data): Stat = (Base + PerSubStage × subStage) × Phase
+        // งาน D1: ศัตรูตามตาราง B1 (ด่านที่ไม่มีในตาราง ใช้สูตรเดิมจาก 08_Current_Data)
         function makeEnemy(phase, subStage, maxSubStage = 3) {
             const isBoss = subStage === maxSubStage;
+            const row = ENEMY_TABLE[`${phase}-${subStage}`] || {
+                hp: (40 + subStage * 25) * phase, atk: (8 + subStage * 4) * phase, def: (2 + subStage * 2) * phase, exp: 40, gold: 25
+            };
             return {
                 name: isBoss ? `Boss Phase ${phase}` : `Mob ${phase}-${subStage}`,
                 avatar: isBoss ? '👹' : '👾',
-                hp: Math.round((40 + subStage * 25) * phase * ENEMY_SCALE.hp),
-                atk: Math.round((8 + subStage * 4) * phase * ENEMY_SCALE.atk),
-                def: Math.round((2 + subStage * 2) * phase * ENEMY_SCALE.def), // ใช้เป็น base DEF% ตามสูตร Q8
-                spd: 0 // ยังไม่มีผล (รอ D2 และ Q12)
+                hp: row.hp,
+                atk: row.atk,
+                def: row.def,       // base DEF% ตามสูตร Q8
+                equipDef: row.equipDef || 0,
+                spd: 0,             // ยังไม่มีผล (รอ D2)
+                exp: row.exp,
+                gold: row.gold
             };
         }
 
@@ -587,7 +606,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { SHOP, rollShop, shopPool, buyItem, BATTLE_RULES, ULT_RULES, CLASS_LV2, EVOLUTION, pickEvolution, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { SHOP, rollShop, shopPool, buyItem, BATTLE_RULES, ULT_RULES, CLASS_LV2, EVOLUTION, pickEvolution, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_TABLE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -831,9 +850,9 @@
         function endBattle(result) {
             gameState.inBattle = false;
             if(result.win) {
-                log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ 25 Gold และ EXP +${PROGRESSION.EXP_PER_WIN}`);
-                gameState.gold += 25;
-                const lvUp = addExp(gameState.player, PROGRESSION.EXP_PER_WIN);
+                log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ ${gameState.enemy.gold} Gold และ EXP +${gameState.enemy.exp}`);
+                gameState.gold += gameState.enemy.gold;   // B1: รางวัลตามตารางศัตรู
+                const lvUp = addExp(gameState.player, gameState.enemy.exp);
                 if (lvUp > 0) {
                     const key = (LEVEL_UP.KEY_STAT[gameState.player.classGroup] || '').toUpperCase();
                     log(`⬆️ เลเวลอัพ! ตอนนี้ LV ${gameState.player.lvl} · ${key} +${LEVEL_UP.KEY_STAT_POINTS * lvUp} แต้ม · ได้แต้มอิสระ +${LEVEL_UP.FREE_POINTS * lvUp} (คงเหลือ ${gameState.player.freePoints})`);
