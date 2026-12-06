@@ -1,0 +1,22 @@
+# OneDrive / Windows
+desktop.ini
+Thumbs.db
+ehthumbs.db
+*.lnk
+~$*
+.~lock.*
+*.tmp
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Node (simulation scripts)
+node_modules/
+
+# Local Claude settings
+.claude/settings.local.json
