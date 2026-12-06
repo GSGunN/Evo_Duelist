@@ -325,7 +325,7 @@ check('Tabs: prep opens on the character tab only', shown('prep-char') && !shown
 check('Tabs: switch to skills, then shop (one tab at a time)', run(`prepTab('skills')`) === true && shown('prep-skills') && !shown('prep-char') && (run(`prepTab('shop')`), shown('prep-shop') && !shown('prep-skills')));
 run(`prepTab('char'); gameState.inventory = [makeEquip('sword', 'C', 'Warrior'), makeSkillBook('sharp_edge')]; updateUI()`);
 const atk0 = els['prep-stat-atk'].innerText;
-check('Tabs: character bag has an equip button for gear, books point to the skills tab', els['char-bag-list'].kids[0].innerHTML.includes('equipItem(0)') && els['char-bag-list'].kids[1].innerHTML.includes("prepTab('skills')") && !els['char-bag-list'].kids[0].innerHTML.includes('sellItem'));
+check('Tabs: character bag has an equip button for gear, books point to the skills tab, both can be sold (boss 2026-12-07)', els['char-bag-list'].kids[0].innerHTML.includes('equipItem(0)') && els['char-bag-list'].kids[1].innerHTML.includes("prepTab('skills')") && els['char-bag-list'].kids[0].innerHTML.includes('sellItem'));
 run('equipItem(0)');
 check('Tabs: character stats update when equipping / unequipping', els['prep-stat-atk'].innerText !== atk0 && els['prep-stat-atk'].innerText.includes('(+8)') && (run(`unequipItem('weapon')`), els['prep-stat-atk'].innerText === atk0), `${atk0} -> equip`);
 check('Tabs: skills tab lists only skill books, with learn buttons', els['skill-bag-list'].kids.length === 1 && els['skill-bag-list'].kids[0].innerHTML.includes('learnSkill(0'));
@@ -367,12 +367,23 @@ check('FX: effects clear after the fight', cells.every(c => !c.classList.contain
 }
 
 
-// ---------- UX (boss 2026-12-07): can't-use alert goes to the shop, shop sorted by price ----------
+// ---------- UX (boss 2026-12-07): bag buttons per tab, red buy button, shop sorted by price ----------
 {
 newGame('Warrior');
 check('Shop sorted from highest to lowest price', ['Warrior','Mage','Rogue'].every(c => { for (let k = 0; k < 30; k++) { const st = run(`rollShop('${c}')`); if (st.some((x, i) => i && x.buyPrice > st[i - 1].buyPrice)) return false; } return true; }));
-run(`gameState.inventory = [makeEquip('wand', 'C', 'Mage'), makeSkillBook('fire_tornado')]; prepTab('char'); updateUI()`);
-check('Bag: item that cannot be equipped shows an alert button to the shop tab', els['char-bag-list'].kids[0].innerHTML.includes("onclick=\"prepTab('shop')\"") && els['char-bag-list'].kids[0].innerHTML.includes('ใส่ไม่ได้'));
-check('Bag: book that cannot be learned shows the same alert button', els['skill-bag-list'].kids[0].innerHTML.includes("onclick=\"prepTab('shop')\"") && els['skill-bag-list'].kids[0].innerHTML.includes('เรียนไม่ได้'));
+const at = (html, a, b) => html.includes(a) && html.includes(b) && html.indexOf(a) < html.indexOf(b);
+run(`gameState.inventory = [makeEquip('wand', 'C', 'Mage'), makeSkillBook('fire_tornado'), makeEquip('sword', 'C', 'Warrior'), makeSkillBook('slash')]; prepTab('char'); updateUI()`);
+const cb = els['char-bag-list'].kids, sb = els['skill-bag-list'].kids, shb = els['inventory-list'].kids;
+check('Bag (char tab): item that cannot be worn shows a warning and can be sold right there', cb[0].innerHTML.includes('ใส่ไม่ได้') && at(cb[0].innerHTML, 'ใส่ไม่ได้', 'sellItem(0)') && !cb[0].innerHTML.includes("prepTab('shop')"));
+check('Bag (char tab): wearable item shows equip then sell (sell last)', at(cb[2].innerHTML, 'equipItem(2)', 'sellItem(2)'));
+check('Bag (char tab): learnable book = learn button, then go-to-skills, then sell last', at(cb[3].innerHTML, 'learnSkill(3', "prepTab('skills')") && at(cb[3].innerHTML, "prepTab('skills')", 'sellItem(3)'));
+check('Bag (char tab): book that cannot be learned keeps go-to-skills and sell, with a warning', cb[1].innerHTML.includes('เรียนไม่ได้') && at(cb[1].innerHTML, "prepTab('skills')", 'sellItem(1)'));
+check('Bag (skills tab): learn button(s) then sell last; unlearnable book can still be sold', at(sb[1].innerHTML, 'learnSkill(3', 'sellItem(3)') && sb[0].innerHTML.includes('เรียนไม่ได้') && sb[0].innerHTML.includes('sellItem(1)'));
+check('Bag (shop tab): equip / learn button on the left of sell; unusable item warns and sells', at(shb[2].innerHTML, 'equipItem(2)', 'sellItem(2)') && at(shb[3].innerHTML, 'learnSkill(3', 'sellItem(3)') && shb[0].innerHTML.includes('ใส่ไม่ได้') && shb[0].innerHTML.includes('sellItem(0)'));
+run(`gameState.shop = [{ ...makeSkillBook('fire_tornado'), rank: 'B', buyPrice: 60 }, { ...makeSkillBook('slash'), rank: 'C', buyPrice: 30 }, { ...makeEquip('wand', 'C', 'Mage'), buyPrice: 30 }, { ...makeEquip('sword', 'C', 'Warrior'), buyPrice: 30 }]; prepTab('shop'); updateUI()`);
+const sh = els['shop-list'].kids;
+check('Shop: book/equipment this class cannot use -> red buy button + ✕ mark', [0, 2].every(i => sh[i].innerHTML.includes('bg-red-700') && sh[i].innerHTML.includes('✕')));
+check('Shop: usable item keeps the green buy button with no ✕', [1, 3].every(i => sh[i].innerHTML.includes('bg-emerald-700') && !sh[i].innerHTML.includes('✕')));
 }
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

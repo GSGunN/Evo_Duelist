@@ -1170,11 +1170,14 @@
                 const el = document.createElement('div');
                 el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
                 const dis = (gameState.inBattle || gameState.gold < item.buyPrice) ? 'disabled' : '';
+                // UX (เจ้านาย 2026-12-07): ของที่ผู้เล่นคนนี้ใช้ไม่ได้ → ปุ่มซื้อเป็นสีแดง และมีเครื่องหมาย ✕ ต่อท้ายชื่อและประเภท
+                const use = item.type === 'equip' ? canEquip(gameState.player, item) : canLearnSkill(gameState.player, item.skillId);
+                const mark = use.ok ? '' : ` <span class="text-red-400 font-bold" title="${use.reason}">✕</span>`;
+                const buyCls = use.ok ? 'bg-emerald-700 hover:bg-emerald-600' : 'bg-red-700 hover:bg-red-600';
+                const buyBtn = `<button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 ${buyCls} text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`;
                 el.innerHTML = item.type === 'equip'
-                    ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}"><b>[${item.rank}]</b> 🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)}</span></span>
-                    <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`
-                    : `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted ${itemRankClass(item)}"><b>[${item.rank}]</b> ${item.name}</span>
-                    <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`;
+                    ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}"><b>[${item.rank}]</b> 🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)} · ${EQUIP_SLOT_NAMES[item.slot]}</span>${mark}</span>${buyBtn}`
+                    : `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted ${itemRankClass(item)}"><b>[${item.rank}]</b> ${item.name}${mark}</span>${buyBtn}`;
                 box.appendChild(el);
             });
         }
@@ -1393,10 +1396,9 @@
         }
 
         // กระเป๋าแสดงใน 3 แท็บ: ตัวละคร (ใส่อุปกรณ์) · สกิล (เรียน Skill Book) · ร้านค้า (ขาย)
-        // UX (เจ้านาย 2026-12-07): ของที่ใส่/เรียนไม่ได้ กดปุ่มเตือนแล้วไปแท็บร้านค้า (ขายทิ้งได้)
-        function cantUseBtn(text) {
-            return `<button onclick="prepTab('shop')" title="ไปแท็บร้านค้าเพื่อขาย" class="px-2 py-0.5 bg-red-900/60 hover:bg-red-800 text-red-200 rounded text-[10px]">⚠️ ${text} · ไปร้านค้า ➔</button>`;
-        }
+        // UX (เจ้านาย 2026-12-07): ปุ่มในกระเป๋า เรียงจากซ้ายไปขวา = ใส่/เรียน → ไปแท็บสกิล (เฉพาะแท็บตัวละคร) → ขาย (ขายอยู่ท้ายสุดเสมอ)
+        // ของที่ใช้ไม่ได้ขึ้นข้อความเตือนสีแดงแทนปุ่มใส่/เรียน แต่ยังขายได้จากหน้านั้นเลย ไม่ต้องไปแท็บร้านค้า
+        function warnText(text) { return `<span class="text-[10px] text-red-300">⚠️ ${text}</span>`; }
         function bagRow(item, index, mode) {
             const el = document.createElement('div');
             el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex flex-wrap items-center justify-between gap-2';
@@ -1405,22 +1407,20 @@
             const label = item.type === 'equip'
                 ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}">🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)} · ${EQUIP_SLOT_NAMES[item.slot]}</span></span>`
                 : `<span ${sk ? `data-skill="${sk.id}"` : ''} class="cursor-help underline decoration-dotted ${itemRankClass(item)}">${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>`;
-            let action = '';
-            if (mode === 'shop') {
-                action = `<button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>`;
-            } else if (mode === 'char') {
-                if (item.type === 'equip') {
-                    const ce = canEquip(gameState.player, item);
-                    action = ce.ok ? `<button ${dis} onclick="equipItem(${index})" class="px-2 py-0.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded text-[10px] disabled:opacity-40">ใส่</button>`
-                                   : cantUseBtn(`ใส่ไม่ได้: ${ce.reason}`);
-                } else action = `<button onclick="prepTab('skills')" class="text-[10px] text-sky-300 underline">ไปเรียนที่แท็บสกิล</button>`;
+            let use = '';
+            if (item.type === 'equip') {
+                const ce = canEquip(gameState.player, item);
+                use = ce.ok ? `<button ${dis} onclick="equipItem(${index})" class="px-2 py-0.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded text-[10px] disabled:opacity-40">ใส่</button>`
+                            : warnText(`ใส่ไม่ได้: ${ce.reason}`);
             } else if (sk) {
                 const rule = canLearnSkill(gameState.player, sk.id);
-                action = !rule.ok ? cantUseBtn(`เรียนไม่ได้: ${rule.reason}`)
+                use = !rule.ok ? warnText(`เรียนไม่ได้: ${rule.reason}`)
                     : validSlots(sk).map(slot =>
                         `<button ${dis} onclick="learnSkill(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`).join(' ');
             }
-            el.innerHTML = `${label}<span class="flex gap-1">${action}</span>`;
+            const toSkills = mode === 'char' && item.type === 'book' ? `<button onclick="prepTab('skills')" class="text-[10px] text-sky-300 underline">ไปแท็บสกิล</button>` : '';
+            const sell = `<button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>`;
+            el.innerHTML = `${label}<span class="flex flex-wrap items-center justify-end gap-1">${use}${toSkills}${sell}</span>`;
             return el;
         }
         function renderBag(boxId, mode) {
