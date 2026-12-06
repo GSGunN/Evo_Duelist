@@ -138,4 +138,30 @@ check('D4 passive Ultimate has no gauge and never fires', run(`simulateBattle(ge
 run(`gameState.player.skills[ULT_SLOT] = null`);
 check('D4 no Ultimate equipped -> no gauge in log', run(`simulateBattle(getPlayerStats(), ${dummy}, { rules: { MAX_TIME: 5 } }).events.every(e => e.gaugeMax === null)`));
 
+// ---------- C2 level up / C3 free points ----------
+newGame('Warrior');
+const hp0 = run('getPlayerStats().hp');
+win();
+check('C2 win stage 1 -> EXP +40, still LV1, no points yet', +els['char-exp'].innerText === 40 && run('gameState.player.lvl') === 1 && run('gameState.player.freePoints') === 0);
+run('nextStage()'); win(); run('nextStage()'); win();
+check('C2 3 wins (120 EXP) -> LV2, EXP 20/100', run('gameState.player.lvl') === 2 && run('gameState.player.exp') === 20);
+check('C2 level up gives 3 free points', run('gameState.player.freePoints') === 3 && els['free-points'].innerText === 3);
+check('C2 key stat +3 points (Warrior = HP, 3 x 5 = +15 HP)', run('getPlayerStats().hp') === hp0 + 15, `${hp0} -> ${run('getPlayerStats().hp')}`);
+check('C2 level-up shown in the log', logText().some(x => x.includes('เลเวลอัพ') && x.includes('แต้มอิสระ +3')));
+const atk0 = run('getPlayerStats().atk');
+const d0 = run(`simulateBattle(getPlayerStats(), makeEnemy(1,1)).events.find(e=>e.action==='โจมตีธรรมดา' || e.actor==='player').dmg`);
+check('C3 assign ATK -> +1 ATK on screen', run(`assignPoint('atk')`) === true && run('getPlayerStats().atk') === atk0 + 1 && els['stat-atk'].innerText.startsWith(String(atk0 + 1)));
+run(`assignPoint('atk'); assignPoint('atk')`);
+const d1 = run(`simulateBattle(getPlayerStats(), makeEnemy(1,1)).events.find(e=>e.actor==='player').dmg`);
+check('C3 assigned ATK changes battle damage', d1 > d0, `${d0} -> ${d1}`);
+check('C3 cannot spend more points than you have', run('gameState.player.freePoints') === 0 && run(`assignPoint('hp')`) === false);
+run('gameState.player.freePoints = 2');
+check('C3 DEF and SPD cannot take points', run(`assignPoint('def')`) === false && run(`assignPoint('spd')`) === false && run('gameState.player.freePoints') === 2);
+check('C3 MP is a stat and takes points (+3 MP each)', (() => { const m = run('getPlayerStats().mp'); run(`assignPoint('mp')`); return run('getPlayerStats().mp') === m + 3 && els['stat-mp'].innerText === m + 3; })());
+run('gameState.inBattle = true');
+check('C3 locked during battle', run(`assignPoint('hp')`) === false); run('gameState.inBattle = false');
+const pts = run('JSON.stringify(gameState.player.points)');
+run('nextStage()'); win(); run('nextStage()');
+check('C3 points stay after the stage (and after evolution)', run('JSON.stringify(gameState.player.points)') === pts && run('gameState.player.evolutions') === 1, pts);
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

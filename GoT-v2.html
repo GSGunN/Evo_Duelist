@@ -51,6 +51,19 @@
                     <div class="flex justify-between"><span>DEF (พลังป้องกัน):</span><span id="stat-def" class="font-bold text-blue-400">0</span></div>
                     <div class="flex justify-between"><span>SPD (ความเร็ว):</span><span id="stat-spd" class="font-bold text-green-400">0</span></div>
                     <div class="flex justify-between"><span>HP Max (พลังชีวิต):</span><span id="stat-hp" class="font-bold text-amber-400">0</span></div>
+                    <div class="flex justify-between"><span>MP Max (มานา):</span><span id="stat-mp" class="font-bold text-sky-400">0</span></div>
+                </div>
+
+                <!-- C3: ใส่แต้มอิสระ (ATK / HP / MP เท่านั้น) -->
+                <div class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
+                    <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระคงเหลือ:</span><span id="free-points" class="text-amber-300">0</span></div>
+                    <div class="text-[10px] text-slate-500">key stat ของ Class: <span id="key-stat">-</span> (+3 แต้มอัตโนมัติทุกเลเวล)</div>
+                    <div class="flex gap-1 pt-1">
+                        <button id="btn-pt-atk" onclick="assignPoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
+                        <button id="btn-pt-hp" onclick="assignPoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
+                        <button id="btn-pt-mp" onclick="assignPoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
+                    </div>
+                    <div class="text-[10px] text-slate-500">ใส่แล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
                 </div>
 
                 <!-- Equipped Skills (Q6/Q7/Q11: ช่อง 1–2 สกิลปกติ active, ช่อง 3 active/passive, ช่อง Ultimate) -->
@@ -254,8 +267,19 @@
                                       // (ไม่วิวัฒนาการตอนจบ Phase สุดท้ายก่อน Tournament ตามงาน A6)
         };
 
-        // งาน C2 (บางส่วน): เพิ่ม EXP แล้วเลเวลอัพเมื่อครบเกณฑ์ คืนจำนวนเลเวลที่ขึ้น
-        function addExp(player, amount, rules = PROGRESSION) {
+        // ---- C2/C3 (Q9 คำตอบเจ้านาย): ทุกเลเวลอัพ key stat +3 แต้ม และได้แต้มอิสระ 3 แต้ม ----
+        // ผู้เล่นใส่แต้มได้เฉพาะ ATK, HP, MP (01_Rules ตกลงแล้ว) DEF/SPD ใช้ base ของอาชีพ
+        // ⚠️ ASSUMPTION: key stat ของแต่ละ Class และอัตราแปลงแต้มเป็นสเตตัส รอตาราง B1
+        const LEVEL_UP = {
+            KEY_STAT_POINTS: 3,
+            FREE_POINTS: 3,
+            POINT_STATS: ['atk', 'hp', 'mp'],
+            POINT_VALUE: { atk: 1, hp: 5, mp: 3 },              // ⚠️ 1 แต้ม = +1 ATK / +5 HP / +3 MP
+            KEY_STAT: { Warrior: 'hp', Mage: 'atk', Rogue: 'atk' } // ⚠️ Warrior = ความอึด, Mage/Rogue = โจมตี
+        };
+
+        // งาน C2: เพิ่ม EXP แล้วเลเวลอัพเมื่อครบเกณฑ์ คืนจำนวนเลเวลที่ขึ้น
+        function addExp(player, amount, rules = PROGRESSION, lv = LEVEL_UP) {
             player.exp += amount;
             player.totalExp = (player.totalExp || 0) + amount;
             let gained = 0;
@@ -263,25 +287,36 @@
                 player.exp -= rules.EXP_PER_LEVEL;
                 player.lvl++;
                 gained++;
+                if (player.keyPoints) {
+                    const key = lv.KEY_STAT[player.classGroup];
+                    if (key) player.keyPoints[key] += lv.KEY_STAT_POINTS;
+                    player.freePoints = (player.freePoints || 0) + lv.FREE_POINTS;
+                }
             }
             return gained;
         }
 
         const CLASS_DATA = {
-            Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, skill: 'slash' },
-            Mage: { name: 'Mage Apprentice', avatar: '🧙‍♂️', atk: 22, def: 3, spd: 6, hp: 80, skill: 'fireball' },
-            Rogue: { name: 'Novice Thief', avatar: '🥷', atk: 18, def: 4, spd: 10, hp: 90, skill: 'quick_strike' }
+            // mp = ค่า Lv1 จาก 02_Classes_v2 (งาน C3: เพิ่ม MP เป็นสเตตัส ยังไม่มีผลในการต่อสู้จนกว่างาน D6)
+            Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, mp: 20, skill: 'slash' },
+            Mage: { name: 'Mage Apprentice', avatar: '🧙‍♂️', atk: 22, def: 3, spd: 6, hp: 80, mp: 50, skill: 'fireball' },
+            Rogue: { name: 'Novice Thief', avatar: '🥷', atk: 18, def: 4, spd: 10, hp: 90, mp: 25, skill: 'quick_strike' }
         };
 
         // ---- งาน A4: ที่คำนวณสเตตัสผู้เล่นที่เดียว ----
         // player.base = ค่าที่แก้ได้ (จาก Class + วิวัฒนาการ, ภายหลังรวมแต้มที่ใส่ในงาน C3)
         // สเตตัสรวม = base + passive ที่ติดตั้ง + ไอเทมสวมใส่ (งาน C4 จะเปลี่ยนแหล่งไอเทมเป็นช่องสวมใส่)
         // Q8: DEF แยกเป็น 2 ส่วน: base DEF (คิดเป็น %) และ DEF จากไอเทม (หักตรงๆ)
-        const STAT_KEYS = ['atk', 'def', 'spd', 'hp'];
+        const STAT_KEYS = ['atk', 'def', 'spd', 'hp', 'mp'];
 
         function computeStats(player, inventory) {
-            const zero = () => ({ atk: 0, def: 0, spd: 0, hp: 0 });
-            const items = zero(), passive = zero();
+            const zero = () => ({ atk: 0, def: 0, spd: 0, hp: 0, mp: 0 });
+            const items = zero(), passive = zero(), points = zero();
+            // C2/C3: แต้มจาก key stat + แต้มที่ผู้เล่นใส่ แปลงเป็นสเตตัส
+            LEVEL_UP.POINT_STATS.forEach(k => {
+                const n = ((player.points && player.points[k]) || 0) + ((player.keyPoints && player.keyPoints[k]) || 0);
+                points[k] = n * LEVEL_UP.POINT_VALUE[k];
+            });
             (inventory || []).forEach(i => {
                 if (i.type === 'equip') STAT_KEYS.forEach(k => { items[k] += i[k] || 0; });
             });
@@ -290,7 +325,7 @@
                 if (sk && sk.mode === 'passive') STAT_KEYS.forEach(k => { passive[k] += (sk.bonus && sk.bonus[k]) || 0; });
             });
             const total = {};
-            STAT_KEYS.forEach(k => { total[k] = player.base[k] + passive[k] + items[k]; });
+            STAT_KEYS.forEach(k => { total[k] = (player.base[k] || 0) + points[k] + passive[k] + items[k]; });
             return {
                 name: player.name,
                 avatar: player.avatar,
@@ -300,6 +335,7 @@
                 base: { ...player.base },
                 items,
                 passive,
+                points,
                 skills,
                 skillOrder: (player.skillOrder || []).slice()
             };
@@ -442,7 +478,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { BATTLE_RULES, ULT_RULES, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { BATTLE_RULES, ULT_RULES, LEVEL_UP, assignPoint, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -455,7 +491,10 @@
                 totalExp: 0,
                 evolutions: 0, // งาน A6
                 line: null,    // สายวิวัฒนาการ (Berserker/Paladin/Shadow ตามกติกาเดิม)
-                base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp },
+                base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp, mp: c.mp },
+                points: { atk: 0, hp: 0, mp: 0 },    // C3: แต้มที่ผู้เล่นใส่เอง (ติดตัวหลังวิวัฒนาการ)
+                keyPoints: { atk: 0, hp: 0, mp: 0 }, // C2: แต้ม key stat ที่ได้อัตโนมัติ
+                freePoints: 0,
                 skills: [c.skill, null, null, null], // เก็บเป็น id: [ทั่วไป 1, ทั่วไป 2, ช่อง 3, Ultimate]
                 skillOrder: [0, 1, 2]                // Q5: ลำดับการใช้ (เลขช่อง) ผู้เล่นจัดเองได้
             };
@@ -498,6 +537,15 @@
             document.getElementById('stat-def').innerText = `${s.baseDefPct}% (+${s.equipDef})`;
             document.getElementById('stat-spd').innerText = s.spd;
             document.getElementById('stat-hp').innerText = `${s.hp} (+${s.items.hp})`;
+            document.getElementById('stat-mp').innerText = s.mp;
+
+            // C3: แต้มอิสระ
+            document.getElementById('free-points').innerText = p.freePoints;
+            document.getElementById('key-stat').innerText = (LEVEL_UP.KEY_STAT[p.classGroup] || '-').toUpperCase();
+            document.getElementById('points-spent').innerText = LEVEL_UP.POINT_STATS.map(k => `${k.toUpperCase()} ${p.points[k]}`).join(' · ');
+            LEVEL_UP.POINT_STATS.forEach(k => {
+                document.getElementById(`btn-pt-${k}`).disabled = p.freePoints <= 0 || gameState.inBattle;
+            });
 
             // Skills UI
             const skillLabel = sk => !sk ? '- ว่าง -'
@@ -568,6 +616,17 @@
             setTimeout(done, (result.time + 1) * ms);
         }
 
+        // ---- C3: ใส่แต้มอิสระทีละ 1 แต้ม (ATK/HP/MP เท่านั้น, ห้ามเกินแต้มที่มี, ห้ามระหว่างสู้) ----
+        function assignPoint(stat) {
+            const p = gameState.player;
+            if (!p || gameState.inBattle) return false;
+            if (!LEVEL_UP.POINT_STATS.includes(stat) || p.freePoints <= 0) return false;
+            p.points[stat]++;
+            p.freePoints--;
+            updateUI();
+            return true;
+        }
+
         // ---- Q5: จัดลำดับสกิล ----
         function moveSkillOrder(pos, dir) {
             const p = gameState.player;
@@ -630,7 +689,10 @@
                 log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ 25 Gold และ EXP +${PROGRESSION.EXP_PER_WIN}`);
                 gameState.gold += 25;
                 const lvUp = addExp(gameState.player, PROGRESSION.EXP_PER_WIN);
-                if (lvUp > 0) log(`⬆️ เลเวลอัพ! ตอนนี้ LV ${gameState.player.lvl}`);
+                if (lvUp > 0) {
+                    const key = (LEVEL_UP.KEY_STAT[gameState.player.classGroup] || '').toUpperCase();
+                    log(`⬆️ เลเวลอัพ! ตอนนี้ LV ${gameState.player.lvl} · ${key} +${LEVEL_UP.KEY_STAT_POINTS * lvUp} แต้ม · ได้แต้มอิสระ +${LEVEL_UP.FREE_POINTS * lvUp} (คงเหลือ ${gameState.player.freePoints})`);
+                }
 
                 // Ult unlock: กติกาเดิม ใช้ EXP สะสม (ไม่ใช่ EXP ในหลอด) เพื่อให้จังหวะปลดล็อกเหมือนเดิม — แก้ในงาน D4
                 // D4: ใช้ในการต่อสู้อัตโนมัติเมื่อเกจเต็ม
