@@ -185,4 +185,26 @@ check('C5 Rogue with MP points becomes Shadow', run('gameState.player.line') ===
 newGame('Mage'); run(`gameState.player.freePoints = 2; assignPoint('hp'); assignPoint('hp')`);
 check('C5 screen previews the evolution result', els['next-evo-stage'].innerText === 'Phase 1 End → Warden', els['next-evo-stage'].innerText);
 
+// ---------- E1 shop ----------
+check('E1 every shop item is a real skill', run('Object.keys(SHOP.ITEMS).every(id => SKILL_DB[id])'));
+check('E1 shop is per class (Warrior never sees Fireball)', !run(`shopPool('Warrior')`).includes('fireball') && run(`shopPool('Mage')`).includes('fireball'));
+newGame('Warrior');
+check('E1 shop has 3 items, no duplicates', run('gameState.shop.length') === 3 && new Set(run('gameState.shop.map(i => i.skillId)')).size === 3, run('gameState.shop.map(i => i.rank + ":" + i.skillId).join(", ")'));
+let cnt = { C: 0, B: 0, A: 0 }; const seed = 1; const rng = `(() => { let x = ${seed}; return () => (x = (x * 16807) % 2147483647) / 2147483647; })()`;
+const ranks = run(`(() => { const r = ${rng}; const out = []; for (let i = 0; i < 2000; i++) out.push(rollShop('Warrior', r)[0].rank); return out; })()`);
+ranks.forEach(r => cnt[r]++);
+check('E1 rank sets the chance to appear (C most, A least)', cnt.C > cnt.B && cnt.B > cnt.A && cnt.A > 0, JSON.stringify(cnt));
+run('gameState.gold = 100'); const item0 = run('gameState.shop[0]');
+const bagBefore = run('gameState.inventory.length');
+check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 100 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 2 && els['gold-val'].innerText === 100 - item0.buyPrice);
+run('gameState.gold = 0');
+check('E1 not enough gold -> cannot buy', run('buyItem(0)') === false && run('gameState.shop.length') === 2);
+run('gameState.gold = 999; gameState.inventory = Array.from({length: bagCapacity(gameState.player)}, () => makeSkillBook("slash"))');
+check('E1 full bag -> cannot buy', run('buyItem(0)') === false && run('gameState.gold') === 999);
+run('gameState.inventory = []; gameState.inBattle = true');
+check('E1 locked during battle', run('buyItem(0)') === false); run('gameState.inBattle = false');
+check('E1 bought book can be learned', run('buyItem(0)') === true && run('learnSkill(0, validSlots(SKILL_DB[gameState.inventory[0].skillId])[0])') === true);
+win(); run('nextStage()');
+check('E1 new stock every stage', run('gameState.shop.length') === 3);
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
