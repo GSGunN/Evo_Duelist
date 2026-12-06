@@ -121,7 +121,7 @@ Note: bug IDs B1–B7 clash with task IDs B1–B5. Always write "bug B1" or "tas
 
 ## 8. v2 tasks (04_Tasks) — status as of 2026-12-06
 
-Done: **A1**, plus **A2–A6** in the new file `GoT-v2.html` (built 2026-12-06; `GoT.html` is untouched; not yet marked in the xlsx). **C2 partly done:** EXP now levels up at 100 per level (⚠️ ASSUMPTION until task B1; no stat points yet). A6 only stops the repeat evolution (Q10 still open). Check: `node ai-docs/tools/check-a2-a6.js GoT-v2.html`. Build later tasks on `GoT-v2.html`. Everything else is not started or awaiting a draft.
+Done: **A1**, plus **A2–A6** in the new file `GoT-v2.html` (built 2026-12-06; `GoT.html` is untouched; not yet marked in the xlsx). **C2 partly done:** EXP now levels up at 100 per level (⚠️ ASSUMPTION until task B1; no stat points yet). Evolution now happens at the end of Phase 1 and Phase 2 (boss chose "every phase" for Q10; the form-3 step is a ⚠️ ASSUMPTION placeholder until a Lv3 class table exists). Also in `GoT-v2.html` (2026-12-06, from the boss answers below): Q8 damage formula, skill DB with normal/ultimate × active/passive books, 4 skill slots (slot 3 = active or passive, passives only there), learning a book replaces the old skill, random skill drops, bag 6 + 3 per evolution, player-set skill order (Q5) with cooldowns (part of D3), and a temporary `ENEMY_SCALE` so all 3 classes can clear 9 stages (Q12). Check: `node ai-docs/tools/check-game.js GoT-v2.html`. Build later tasks on `GoT-v2.html`. Everything else is not started or awaiting a draft.
 
 | Group | Tasks | Waiting on |
 |---|---|---|
@@ -135,6 +135,21 @@ Done: **A1**, plus **A2–A6** in the new file `GoT-v2.html` (built 2026-12-06; 
 Tasks that can start now without waiting on answers: **C1, D2, D6, F1**
 
 Success criteria (⚠️ draft, awaiting boss approval): single-focus build clears all 9 stages 70–90% · mixed build ≥ 50% · random points ≤ 30% · win-rate gap between classes ≤ 15 percentage points
+
+## 9a. Boss answers (project chat, 2026-12-06) — these override the proposals in section 9
+
+| ID | Boss answer |
+|---|---|
+| Q5 | The player arranges the skill use order (button/UI). Ultimate gauge and grid position were not answered. |
+| Q6 | Two book types: normal skill (active/passive) and ultimate skill (active/passive). Learning replaces the old skill and the old one is gone. Bag starts at 6 slots, +3 per evolution. |
+| Q7 | Monster drops are random from all skills in the game. The shop shows skills per class, with a rank that sets each skill's chance to appear. There is a third skill slot for active or passive skills. |
+| Q8 | Damage = ATK sum − defender's equipment DEF sum − ATK sum × base DEF%. Example: 100 − 35 − 100 × 0.16. |
+| Q9 | Key stat +3 per level, and 3 assignable points per level. (Whether Lv1 points carry over after evolution was not answered directly.) |
+| Q10 | Level goes as high as EXP allows. Evolution happens every phase (decision card) → a Lv3 class table is needed. |
+| Q11 | Passive skills can only be learned/equipped in the third slot, and only come from monsters or the shop. |
+| Q12 | Some mobs and bosses will get skills later. For v2 the player must be able to win, to check that the gameplay works. |
+
+The xlsx tab 05_Questions has not been updated with these answers yet.
 
 ## 9. Unanswered questions (do not treat as decided)
 

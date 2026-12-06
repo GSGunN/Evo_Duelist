@@ -1,0 +1,121 @@
+// Headless checks for GoT-v2.html (no browser needed).
+// Run from the repo root: node ai-docs/tools/check-game.js GoT-v2.html
+// Covers tasks A2–A6 and the boss answers Q5–Q12 (2026-12-06).
+const fs = require('fs'), vm = require('vm');
+const html = fs.readFileSync(process.argv[2] || 'GoT-v2.html', 'utf8');
+const scripts = [...html.matchAll(/<script(?: id="[^"]*")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+let els = {};
+const mk = () => { let h = ''; const e = { innerText: '', disabled: false, scrollTop: 0, scrollHeight: 0, kids: [],
+  classList: { add(){}, remove(){} }, appendChild(c){ this.kids.push(c); },
+  get innerHTML() { return h; }, set innerHTML(v) { h = v; this.kids = []; } }; e.children = [{ innerText: '' }]; return e; };
+let timers = []; const alerts = [];
+const ctx = { console, Date, Math, alert: m => alerts.push(m),
+  setTimeout: (f, d) => timers.push({ f, d, i: timers.length }),
+  document: { getElementById: id => els[id] || (els[id] = mk()), createElement: () => mk() } };
+ctx.window = ctx;
+vm.createContext(ctx);
+scripts.forEach(s => vm.runInContext(s, ctx));
+const run = c => vm.runInContext(c, ctx);
+const flush = () => { while (timers.length) { const t = timers.sort((a,b)=>a.d-b.d||a.i-b.i); timers = []; t.forEach(x => x.f()); } };
+const logText = () => els['combat-log'].kids.map(k => k.innerText);
+let ok = true; const check = (name, cond, extra='') => { console.log((cond?'PASS ':'FAIL ') + name + (extra !== '' ? '  ' + extra : '')); if(!cond) ok=false; };
+const newGame = cls => { timers = []; els = {}; run(`Object.assign(gameState,{phase:1,subStage:1,gold:50,inventory:[],inBattle:false}); selectClass('${cls}')`); };
+const win = () => { run('startBattle()'); flush(); return els['battle-status'].innerText === 'ชนะการต่อสู้'; };
+
+// ---------- A3: battle logic without UI ----------
+newGame('Warrior');
+const t0 = Date.now();
+for (let i = 0; i < 1000; i++) run(`simulateBattle(getPlayerStats(), makeEnemy(3,3), {events:false})`);
+check('A3 1000 fights without UI in < 1 s', Date.now() - t0 < 1000, `${Date.now() - t0} ms`);
+const r1 = run(`JSON.stringify(simulateBattle(getPlayerStats(), gameState.enemy))`), r2 = run(`JSON.stringify(simulateBattle(getPlayerStats(), gameState.enemy))`);
+check('A3 same input -> same result, enemy template untouched', r1 === r2 && run('gameState.enemy.hp') === run('makeEnemy(1,1).hp'));
+const r = JSON.parse(r1);
+check('A3 returns winner / time / HP left', ['winner','time','playerHp','enemyHp'].every(k => k in r), `winner=${r.winner} t=${r.time}s hp=${r.playerHp}`);
+
+// ---------- Q8 damage formula ----------
+check('Q8 boss example: 100 - 35 - 100*16% = 49', run('calcDamage(100, {baseDefPct:16, equipDef:35})') === 49);
+check('Q8 minimum damage 1', run('calcDamage(10, {baseDefPct:50, equipDef:99})') === 1);
+check('Q8 base DEF% capped (no immortality)', run('calcDamage(100, {baseDefPct:500, equipDef:0})') === 10);
+
+// ---------- A5 labels / A4 stats ----------
+newGame('Warrior');
+check('win 1-1', win());
+run('nextStage()');
+check('A5 stage label updates immediately', els['stage-val'].innerText === '1-2', els['stage-val'].innerText);
+const dmgBefore = run(`simulateBattle(getPlayerStats(), gameState.enemy).events[0].dmg`);
+run(`setStat('atk', 100)`);
+const dmgAfter = run(`simulateBattle(getPlayerStats(), gameState.enemy).events[0].dmg`);
+check('A4 setStat atk -> screen', els['stat-atk'].innerText.startsWith('100'), els['stat-atk'].innerText);
+check('A4 setStat atk -> damage', dmgAfter > dmgBefore, `${dmgBefore} -> ${dmgAfter}`);
+run(`gameState.inventory.push({type:'equip', name:'Test Shield', atk:5, def:7, price:1}); updateUI()`);
+check('A4/Q8 equip item: ATK adds, DEF counted as flat equip DEF', els['stat-atk'].innerText === '105 (+5)' && run('getPlayerStats().equipDef') === 7 && els['stat-def'].innerText === '8% (+7)', `${els['stat-atk'].innerText} | DEF ${els['stat-def'].innerText}`);
+
+// ---------- A2 enemy HP reset ----------
+newGame('Warrior'); run(`setStat('hp', 1)`);
+const res = [];
+for (let i = 0; i < 3; i++) { const before = logText().length; run('startBattle()'); flush();
+  res.push({ status: els['battle-status'].innerText, hp: run('gameState.enemy.hp'), first: logText().slice(before).find(x => x.includes('Turn 1:')) }); }
+check('A2 lose 3x, enemy back to full HP each time', res.every(x => x.status === 'พ่ายแพ้' && x.hp === run('makeEnemy(1,1).hp') && x.first === res[0].first));
+
+// ---------- Q5 skill order + cooldown ----------
+newGame('Warrior');
+run(`gameState.inventory.push(makeSkillBook('power_smash')); learnSkill(0, 1)`);
+const actions = () => run(`simulateBattle(getPlayerStats(), makeEnemy(3,3)).events.filter(e=>e.actor==='player').map(e=>e.action)`);
+const a1 = actions();
+check('Q5 default order: Slash first', a1[0] === 'Slash', a1.join(', '));
+run('moveSkillOrder(1, -1)');
+const a2 = actions();
+check('Q5 move Power Smash up -> used first', a2[0] === 'Power Smash' && a2[1] === 'Slash', a2.join(', '));
+check('Q5 skill order UI lists 2 active skills', els['skill-order'].kids.length === 2 && els['skill-order'].kids[0].innerHTML.includes('Power Smash'));
+const ev = run(`simulateBattle(getPlayerStats(), makeEnemy(3,3)).events.filter(e=>e.actor==='player' && e.action==='Slash').map(e=>e.t)`);
+check('D3 cooldown: Slash (CD 5) never reused before 5 s', ev.every((t, i) => i === 0 || t - ev[i-1] >= 5), ev.join(','));
+run('gameState.inBattle = true'); const ordBefore = run('JSON.stringify(gameState.player.skillOrder)'); run('moveSkillOrder(0, 1)');
+check('Q5 order locked during battle', run('JSON.stringify(gameState.player.skillOrder)') === ordBefore); run('gameState.inBattle = false');
+
+// ---------- Q6 / Q7 / Q11 skill books and slots ----------
+newGame('Mage');
+run(`gameState.inventory.push(makeSkillBook('iron_skin'), makeSkillBook('omega_buster'), makeSkillBook('quick_strike'))`);
+check('Q11 passive cannot go in slot 1', run('learnSkill(0, 0)') === false && run('gameState.player.skills[0]') === 'fireball');
+check('Q11 passive valid only in slot 3', JSON.stringify(run(`validSlots(SKILL_DB.iron_skin)`)) === '[2]');
+check('Q6 ultimate book valid only in Ultimate slot', JSON.stringify(run(`validSlots(SKILL_DB.omega_buster)`)) === '[3]');
+const defBefore = run('getPlayerStats().baseDefPct');
+run('learnSkill(0, 2)');
+check('Q11 passive in slot 3 adds its bonus', run('getPlayerStats().baseDefPct') === defBefore + 5 && run('gameState.inventory.length') === 2, `DEF ${defBefore}% -> ${run('getPlayerStats().baseDefPct')}%`);
+run('learnSkill(1, 0)'); // quick_strike replaces fireball
+check('Q6 learning replaces old skill; old one is gone (not back in bag)', run('gameState.player.skills[0]') === 'quick_strike' && !run(`gameState.inventory.some(i => i.skillId === 'fireball')`));
+check('Q6 two book types', run(`makeSkillBook('slash').name`).startsWith('Skill Book') && run(`makeSkillBook('last_stand').name`).startsWith('Ultimate Book'));
+let seq = 0; const ids = run('Object.keys(SKILL_DB)');
+const drops = ids.map((_, i) => run(`randomSkillBook(() => ${i / ids.length}).skillId`));
+check('Q7 drops can be any skill in the game', new Set(drops).size === ids.length, drops.join(','));
+
+// ---------- Q6 bag size ----------
+newGame('Rogue');
+check('Q6 bag starts at 6', run('bagCapacity(gameState.player)') === 6 && els['bag-count'].innerText === '0/6');
+for (let i = 0; i < 7; i++) run(`addToBag(makeSkillBook('slash'))`);
+check('Q6 7th item does not fit in a 6-slot bag', run('gameState.inventory.length') === 6 && logText().some(x => x.includes('กระเป๋าเต็ม')));
+
+// ---------- Q10 / A6 evolution every phase, B6 EXP, Q12 winnable ----------
+newGame('Warrior');
+const seen = []; let allWon = true;
+for (let i = 0; i < 9; i++) {
+  const w = win(); allWon = allWon && w;
+  seen.push({ stage: els['stage-val'].innerText, exp: +els['char-exp'].innerText, lvl: +els['char-lvl'].innerText, evo: els['next-evo-stage'].innerText, bag: run('bagCapacity(gameState.player)') });
+  if (!w) break;
+  run('nextStage()');
+}
+const evoLogs = logText().filter(x => x.includes('ร่างใหม่ของคุณคือ'));
+check('Q12 Warrior clears all 9 stages with starting skills', allWon && seen.length === 9);
+check('Q10 evolves at end of Phase 1 and Phase 2 (2 times)', evoLogs.length === 2, evoLogs.map(x => x.split('[')[1].split(']')[0]).join(' -> '));
+check('A6 no evolution before the Tournament; name not duplicated', run('gameState.player.name') === 'Warrior Berserker (ร่าง 3)' && run('gameState.player.base.atk') === 55, `${run('gameState.player.name')} ATK ${run('gameState.player.base.atk')}`);
+check('Q6 bag grows 6 -> 9 -> 12', seen[0].bag === 6 && seen[3].bag === 9 && seen[6].bag === 12, seen.map(x => x.bag).join(','));
+check('Next-evolution label follows phases', seen[0].evo === 'Phase 1 End' && seen[3].evo === 'Phase 2 End' && seen[6].evo.startsWith('-'), [seen[0].evo, seen[3].evo, seen[6].evo].join(' | '));
+check('Tournament reached; header shows Tournament', alerts.length > 0 && els['stage-val'].innerText === 'Tournament');
+check('B6 EXP never shown at 100 or above', seen.every(x => x.exp < 100), seen.map(x => x.exp + '@LV' + x.lvl).join(' '));
+check('Ult unlocks once (after 2nd win)', logText().filter(x => x.includes('Ultimate ปลดล็อค')).length === 1);
+for (const cls of ['Mage', 'Rogue']) {
+  newGame(cls); let n = 0;
+  for (let i = 0; i < 9; i++) { if (!win()) break; n++; run('nextStage()'); }
+  check(`Q12 ${cls} clears all 9 stages with starting skills`, n === 9, `${n}/9`);
+}
+
+console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
