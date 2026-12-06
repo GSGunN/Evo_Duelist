@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Evo Duelist - Prototype (v2: A2-A5)</title>
+    <title>Evo Duelist - Prototype (v2: A2-A6)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .grid-cell { aspect-ratio: 1; }
@@ -39,7 +39,7 @@
                     </div>
                     <div>
                         <div id="char-name" class="font-bold text-lg">กรุณาเลือก Class</div>
-                        <div class="text-xs text-slate-400">LV: <span id="char-lvl">1</span> | EXP: <span id="char-exp">0</span>/100</div>
+                        <div class="text-xs text-slate-400">LV: <span id="char-lvl">1</span> | EXP: <span id="char-exp">0</span>/<span id="char-exp-max">100</span></div>
                         <div class="text-xs text-slate-400">วิวัฒนาการถัดไป: <span id="next-evo-stage" class="text-amber-300">Phase 1 End</span></div>
                     </div>
                 </div>
@@ -171,6 +171,28 @@
             ENEMY_MIN_DMG: 2,      // ค่าเดิมในเกม: max(2, ATK ศัตรู − DEF ผู้เล่น)
             REPLAY_MS_PER_SEC: 800 // ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)
         };
+
+        // ⚠️ ASSUMPTION (waiting on task B1): ใช้เกณฑ์ 100 EXP ต่อเลเวลตามที่หน้าจอเดิมแสดง
+        // ยังไม่มีแต้มสเตตัสตอนเลเวลอัพ (รอ Q3 / งาน C3)
+        const PROGRESSION = {
+            EXP_PER_WIN: 40,
+            EXP_PER_LEVEL: 100,
+            ULT_UNLOCK_TOTAL_EXP: 80, // กติกาเดิม: ปลดล็อก Ultimate เมื่อ EXP สะสม ≥ 80
+            MAX_EVOLUTIONS: 1         // งาน A6: วิวัฒนาการได้ครั้งเดียว (Lv1 → Lv2) จนกว่า Q10 จะตอบ
+        };
+
+        // งาน C2 (บางส่วน): เพิ่ม EXP แล้วเลเวลอัพเมื่อครบเกณฑ์ คืนจำนวนเลเวลที่ขึ้น
+        function addExp(player, amount, rules = PROGRESSION) {
+            player.exp += amount;
+            player.totalExp = (player.totalExp || 0) + amount;
+            let gained = 0;
+            while (player.exp >= rules.EXP_PER_LEVEL) {
+                player.exp -= rules.EXP_PER_LEVEL;
+                player.lvl++;
+                gained++;
+            }
+            return gained;
+        }
 
         const CLASS_DATA = {
             Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, skill: { name: 'Slash', dmg: 20, type: 'norm' } },
@@ -306,7 +328,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { BATTLE_RULES, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { BATTLE_RULES, PROGRESSION, addExp, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -316,6 +338,8 @@
                 avatar: c.avatar,
                 lvl: 1,
                 exp: 0,
+                totalExp: 0,
+                evolutions: 0, // งาน A6
                 base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp },
                 skills: [c.skill, null, null] // [Skill1, Skill2, Ult]
             };
@@ -345,6 +369,7 @@
             document.getElementById('char-name').innerText = s.name;
             document.getElementById('char-lvl').innerText = p.lvl;
             document.getElementById('char-exp').innerText = p.exp;
+            document.getElementById('char-exp-max').innerText = PROGRESSION.EXP_PER_LEVEL;
 
             // แสดงสเตตัสรวม และวงเล็บคือส่วนที่มาจากไอเทม
             document.getElementById('stat-atk').innerText = `${s.atk} (+${s.items.atk})`;
@@ -417,12 +442,13 @@
         function endBattle(result) {
             gameState.inBattle = false;
             if(result.win) {
-                log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ 25 Gold และ EXP +40`);
+                log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ 25 Gold และ EXP +${PROGRESSION.EXP_PER_WIN}`);
                 gameState.gold += 25;
-                gameState.player.exp += 40;
+                const lvUp = addExp(gameState.player, PROGRESSION.EXP_PER_WIN);
+                if (lvUp > 0) log(`⬆️ เลเวลอัพ! ตอนนี้ LV ${gameState.player.lvl}`);
 
-                // Check Level Up & Ult skill unlock (ยังเป็นกติกาเดิม แก้ในงาน C2/D4)
-                if(gameState.player.exp >= 80 && !gameState.player.skills[2]) {
+                // Ult unlock: กติกาเดิม ใช้ EXP สะสม (ไม่ใช่ EXP ในหลอด) เพื่อให้จังหวะปลดล็อกเหมือนเดิม — แก้ในงาน D4
+                if(gameState.player.totalExp >= PROGRESSION.ULT_UNLOCK_TOTAL_EXP && !gameState.player.skills[2]) {
                     gameState.player.skills[2] = { name: 'Omega Buster', dmg: 70, type: 'ult' };
                     log(`✨ สกิล Ultimate ปลดล็อคแล้ว! ได้รับ [Omega Buster]`);
                 }
@@ -447,8 +473,8 @@
             if(gameState.subStage < gameState.maxSubStage) {
                 gameState.subStage++;
             } else {
-                // Phase Ended -> Check Evolution (บั๊ก B7 วิวัฒนาการซ้ำ ยังไม่แก้ — งาน A6 รอ Q10)
-                triggerEvolution();
+                // Phase Ended -> Evolution (งาน A6: ครั้งเดียว และไม่เรียกเมื่อจบ Phase สุดท้ายก่อน Tournament)
+                if (gameState.phase < gameState.maxPhase) triggerEvolution();
                 gameState.phase++;
                 gameState.subStage = 1;
             }
@@ -462,6 +488,10 @@
 
         function triggerEvolution() {
             const p = gameState.player;
+            if (p.evolutions >= PROGRESSION.MAX_EVOLUTIONS) {
+                log(`🌟 จบ Phase ${gameState.phase}! (${p.name} วิวัฒนาการไปแล้ว — การวิวัฒนาการรอบถัดไปรอกติกา Q10)`);
+                return;
+            }
             log(`🌟 จบ Phase ${gameState.phase}! ระบบเริ่มคำนวณวิวัฒนาการร่าง...`);
 
             // กติกาเดิม (งาน C5 จะแทนด้วย 9 อาชีพ) — อ่าน/แก้ผ่าน p.base ที่เดียว
@@ -480,6 +510,7 @@
                 b.spd += 10;
             }
 
+            p.evolutions++;
             log(`✨ ร่างใหม่ของคุณคือ: [${p.name}] !! โบนัสสเตตัสเพิ่มขึ้นมหาศาล`);
         }
 
