@@ -170,8 +170,8 @@
                             <div id="skill-2" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
                                 <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 2</span>
                             </div>
-                            <div id="skill-3" class="text-xs p-2 bg-emerald-950/40 rounded border border-emerald-800/60 flex justify-between">
-                                <span>- ว่าง -</span><span class="text-emerald-400">ช่อง 3 (active/passive)</span>
+                            <div id="skill-3" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
+                                <span>- ว่าง -</span><span class="text-slate-500">ช่อง 3 (active/passive)</span>
                             </div>
                             <div id="skill-ult" class="text-xs p-2 bg-purple-950/40 rounded border border-purple-800/60 flex justify-between">
                                 <span>- ว่าง -</span><span class="text-purple-400 font-semibold">Ultimate</span>
@@ -905,6 +905,7 @@
             ['skill-1', 'skill-2', 'skill-3', 'skill-ult'].forEach((id, i) => {
                 const span = document.getElementById(id).children[0];
                 span.innerText = skillLabel(s.skills[i]);
+                span.className = s.skills[i] ? `font-semibold ${rankClass(skillRank(s.skills[i].id))}` : 'text-slate-400';
                 if (span.dataset) span.dataset.skill = s.skills[i] ? s.skills[i].id : ''; // ชี้/คลิกดูรายละเอียด
             });
             updateSkillOrderUI(s);
@@ -972,7 +973,7 @@
             if (!gameState.player || gameState.inBattle || !gameState.enemy) return false;
             if (gameState.screen === 'tournament') return false;
             // หลังชนะ (screen = 'result') เปิดได้เพื่อใส่แต้ม/ซื้อของก่อนไปด่านถัดไป (สำคัญตอนจบ Phase เพราะแต้มกำหนดร่างวิวัฒนาการ)
-            if (gameState.screen !== 'result') gameState.screen = 'prep';
+            if (gameState.screen !== 'result') { gameState.screen = 'prep'; gameState.hpView = null; } // หลังแพ้ เลือดกลับมาเต็ม
             if (note !== undefined) document.getElementById('prep-note').innerText = note;
             if (gameState.player.freePoints > 0 && note && note.includes('แต้ม')) gameState.prepTab = 'char';
             document.getElementById('prep-modal').classList.remove('hidden');
@@ -1002,24 +1003,37 @@
             return true;
         }
 
+        // UX (เจ้านาย 2026-12-07): ตัวเลข HP + หลอด HP เหนือตัวละครและมอนสเตอร์
+        // gameState.hpView = HP ที่แสดงตอนเล่นภาพการต่อสู้ · null = เลือดเต็ม (นอกการต่อสู้)
+        function hpCellHtml(avatar, hp, max, side) {
+            const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(100 * hp / max))) : 0;
+            const bar = side === 'player' ? 'bg-emerald-500' : 'bg-red-500';
+            return `<div class="flex flex-col items-center justify-center w-full h-full px-1 gap-0.5">
+                <div class="hp-text text-[9px] leading-none text-slate-200 font-mono">${hp}/${max}</div>
+                <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="hp-bar h-full ${bar} transition-all duration-200" style="width:${pct}%"></div></div>
+                <div class="text-xl leading-none">${avatar}</div></div>`;
+        }
         function updateBoard() {
             for(let i=0; i<9; i++) {
                 const cell = document.getElementById(`cell-${i}`);
                 if(cell) cell.innerText = '';
             }
-
+            const view = gameState.hpView;
             if(gameState.player && gameState.playerPos !== null) {
-                document.getElementById(`cell-${gameState.playerPos}`).innerText = gameState.player.avatar;
+                const max = view ? view.playerMax : getPlayerStats().hp;
+                document.getElementById(`cell-${gameState.playerPos}`).innerHTML = hpCellHtml(gameState.player.avatar, view ? view.player : max, max, 'player');
             }
 
             const enemyCell = document.getElementById('cell-1');
             if(enemyCell && gameState.enemy) {
-                enemyCell.innerText = gameState.enemy.avatar;
+                const max = view ? view.enemyMax : gameState.enemy.hp;
+                enemyCell.innerHTML = hpCellHtml(gameState.enemy.avatar, view ? view.enemy : max, max, 'enemy');
             }
         }
 
         function setupStage() {
             gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage);
+            gameState.hpView = null; // ด่านใหม่ เลือดเต็ม
             gameState.shop = rollShop(gameState.player.classGroup); // E1: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
 
             log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
@@ -1040,7 +1054,10 @@
             setStatus('กำลังต่อสู้...', 'fight');
 
             // คำนวณผลทั้งไฟต์ทันที แล้วค่อยเล่นภาพตามเวลาจำลอง
-            const result = simulateBattle(getPlayerStats(), gameState.enemy);
+            const ps = getPlayerStats();
+            const result = simulateBattle(ps, gameState.enemy);
+            gameState.hpView = { player: ps.hp, playerMax: ps.hp, enemy: gameState.enemy.hp, enemyMax: gameState.enemy.hp };
+            updateBoard();
             log(`⚡ เริ่มการสู้แบบอัตโนมัติกับ ${gameState.enemy.name}!`);
             replayBattle(result, () => endBattle(result));
         }
@@ -1050,6 +1067,7 @@
             const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
             result.events.forEach(ev => {
                 setTimeout(() => {
+                    if (gameState.hpView) { gameState.hpView[ev.actor === 'player' ? 'enemy' : 'player'] = ev.targetHp; updateBoard(); }
                     const g = ev.gaugeMax ? ` [เกจ ${ev.gauge}/${ev.gaugeMax}]` : '';
                     if (ev.ult) {
                         log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
@@ -1085,15 +1103,14 @@
             const stock = gameState.shop || [];
             if (stock.length === 0) { box.innerHTML = `<span class="text-xs text-slate-500 self-center">ของหมดแล้ว รอด่านถัดไป</span>`; return; }
             box.innerHTML = '';
-            const rankColor = { C: 'text-slate-300', B: 'text-sky-300', A: 'text-amber-300', S: 'text-pink-300' };
             stock.forEach((item, index) => {
                 const el = document.createElement('div');
                 el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
                 const dis = (gameState.inBattle || gameState.gold < item.buyPrice) ? 'disabled' : '';
                 el.innerHTML = item.type === 'equip'
-                    ? `<span title="${equipStatText(item)}"><b class="${rankColor[item.rank] || ''}">[${item.rank}]</b> 🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)}</span></span>
+                    ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}"><b>[${item.rank}]</b> 🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)}</span></span>
                     <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`
-                    : `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted"><b class="${rankColor[item.rank] || ''}">[${item.rank}]</b> ${item.name}</span>
+                    : `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted ${itemRankClass(item)}"><b>[${item.rank}]</b> ${item.name}</span>
                     <button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`;
                 box.appendChild(el);
             });
@@ -1120,6 +1137,12 @@
             updateUI();
         }
 
+        // UX (เจ้านาย 2026-12-07): สีตัวอักษรตาม rank ใช้กับสกิลและอุปกรณ์ C เขียว → B ฟ้า → A ม่วง → S ทอง
+        const RANK_COLOR = { C: 'text-green-400', B: 'text-blue-400', A: 'text-purple-400', S: 'text-yellow-400' };
+        function skillRank(id) { return (SHOP.ITEMS[id] || {}).rank || 'C'; }
+        function rankClass(rank) { return RANK_COLOR[rank] || RANK_COLOR.C; }
+        function itemRankClass(item) { return rankClass(item.type === 'equip' ? item.rank : skillRank(item.skillId)); }
+
         function updateSkillOrderUI(s) {
             const box = document.getElementById('skill-order');
             const p = gameState.player;
@@ -1132,7 +1155,7 @@
                 const el = document.createElement('div');
                 el.className = 'flex items-center justify-between gap-2 p-1 bg-slate-900/60 rounded border border-slate-800 text-slate-200';
                 const dis = gameState.inBattle ? 'disabled' : '';
-                el.innerHTML = `<span data-skill="${r.sk.id}">${n + 1}. ${r.sk.name} <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
+                el.innerHTML = `<span data-skill="${r.sk.id}">${n + 1}. <b class="${rankClass(skillRank(r.sk.id))}">${r.sk.name}</b> <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
                     <span class="flex gap-1">
                         <button ${dis} onclick="moveSkillOrder(${r.pos}, -1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▲</button>
                         <button ${dis} onclick="moveSkillOrder(${r.pos}, 1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▼</button>
@@ -1313,8 +1336,8 @@
             const dis = gameState.inBattle ? 'disabled' : '';
             const sk = item.type === 'book' ? SKILL_DB[item.skillId] : null;
             const label = item.type === 'equip'
-                ? `<span title="${equipStatText(item)}">🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)} · ${EQUIP_SLOT_NAMES[item.slot]}</span></span>`
-                : `<span ${sk ? `data-skill="${sk.id}"` : ''} class="cursor-help underline decoration-dotted">${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>`;
+                ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}">🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)} · ${EQUIP_SLOT_NAMES[item.slot]}</span></span>`
+                : `<span ${sk ? `data-skill="${sk.id}"` : ''} class="cursor-help underline decoration-dotted ${itemRankClass(item)}">${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>`;
             let action = '';
             if (mode === 'shop') {
                 action = `<button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>`;
@@ -1386,7 +1409,7 @@
                 el.className = 'p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
                 const dis = gameState.inBattle ? 'disabled' : '';
                 el.innerHTML = it
-                    ? `<span><span class="text-slate-500">${EQUIP_SLOT_NAMES[slot]}:</span> ${it.name}<br><span class="text-slate-400">${equipStatText(it)}</span></span>
+                    ? `<span><span class="text-slate-500">${EQUIP_SLOT_NAMES[slot]}:</span> <b class="${rankClass(it.rank)}">${it.name}</b><br><span class="text-slate-400">${equipStatText(it)}</span></span>
                        <button ${dis} onclick="unequipItem('${slot}')" class="px-2 py-0.5 bg-slate-600 hover:bg-slate-500 rounded text-[10px] disabled:opacity-40">ถอด</button>`
                     : `<span class="text-slate-500">${EQUIP_SLOT_NAMES[slot]}: - ว่าง -</span>`;
                 box.appendChild(el);

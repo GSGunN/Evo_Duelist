@@ -319,4 +319,24 @@ check('Tabs: skills tab lists only skill books, with learn buttons', els['skill-
 check('Tabs: shop tab lists the whole bag with sell buttons', els['inventory-list'].kids.length === 2 && els['inventory-list'].kids.every(k => k.innerHTML.includes('sellItem')) && els['shop-list'].kids.length > 0);
 }
 
+
+// ---------- UX (boss 2026-12-07): HP bars on the board, rank colours ----------
+{
+newGame('Warrior');
+const hpMax = run('getPlayerStats().hp'), eMax = run('gameState.enemy.hp');
+check('HP: board shows HP number + bar over the player and the mob (full before a fight)', els['cell-7'].innerHTML.includes(`${hpMax}/${hpMax}`) && els['cell-7'].innerHTML.includes('width:100%') && els['cell-1'].innerHTML.includes(`${eMax}/${eMax}`));
+run('startBattle()');
+const t = timers.filter(x => x.d > 0).sort((a,b)=>a.d-b.d)[0]; t.f(); timers = timers.filter(x => x !== t);
+check('HP: bar drops as the replay plays hits', !els['cell-1'].innerHTML.includes(`${eMax}/${eMax}`) || !els['cell-7'].innerHTML.includes(`${hpMax}/${hpMax}`));
+flush();
+check('HP: after a win the mob shows 0 HP', els['cell-1'].innerHTML.includes(`0/${eMax}`) && els['cell-1'].innerHTML.includes('width:0%'));
+run('nextStage()');
+check('HP: next stage starts full again', els['cell-1'].innerHTML.includes(`${run('gameState.enemy.hp')}/${run('gameState.enemy.hp')}`));
+check('Rank colours C green / B blue / A purple / S gold', run(`['C','B','A','S'].map(rankClass).join()`) === 'text-green-400,text-blue-400,text-purple-400,text-yellow-400');
+run(`gameState.player.skills[0] = 'slash'; gameState.player.skills[1] = 'power_slash'; gameState.inventory = [makeEquip('sword', 'A', 'Warrior')]; updateUI()`);
+check('Rank colours: skill slot text by skill rank (Slash C green, Power Slash B blue)', els['skill-1'].children[0].className.includes('green') && els['skill-2'].children[0].className.includes('blue'));
+check('Rank colours: skill order zone + equipment in the bag use the same colours', els['skill-order'].kids[0].innerHTML.includes('text-green-400') && els['char-bag-list'].kids[0].innerHTML.includes('text-purple-400'));
+check('Slot 3 box uses the normal slot colour', /id="skill-3" class="[^"]*bg-slate-700\/50/.test(html));
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
