@@ -222,6 +222,18 @@
         </div>
     </div>
 
+    <!-- UX (เจ้านาย 2026-12-07): หน้าต่างยืนยัน Yes/No (แต้มอัปเกรดเหลือ / เรียนสกิลทับช่องที่มีอยู่) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-[70]">
+        <div class="bg-slate-800 border border-amber-600/60 p-5 rounded-2xl max-w-sm w-full space-y-3">
+            <div class="text-lg font-bold text-amber-400">⚠️ ยืนยันอีกครั้ง</div>
+            <div id="confirm-text" class="text-sm text-slate-200 whitespace-pre-line"></div>
+            <div class="flex gap-2">
+                <button id="confirm-yes" onclick="confirmAnswer(true)" class="flex-1 py-2 bg-emerald-700 hover:bg-emerald-600 font-bold rounded-lg transition text-sm">ใช่ (Yes)</button>
+                <button id="confirm-no" onclick="confirmAnswer(false)" class="flex-1 py-2 bg-slate-600 hover:bg-slate-500 font-bold rounded-lg transition text-sm">ไม่ (No)</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ฉากจบ v2: ผ่าน 9 ด่านแล้วเข้ารอบ Tournament (PvP จริงอยู่นอกขอบเขต v2) -->
     <div id="end-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 z-50">
         <div class="bg-slate-800 border border-amber-600/60 p-6 rounded-2xl max-w-md w-full text-center space-y-3">
@@ -979,7 +991,7 @@
         function goNextStage() {
             if (gameState.screen !== 'result') return;
             const p = gameState.player;
-            const evolving = gameState.subStage === gameState.maxSubStage && gameState.phase < gameState.maxPhase && p.evolutions < PROGRESSION.MAX_EVOLUTIONS;
+            const evolving = evolvingNext();
             const prepOpen = !document.getElementById('prep-modal').classList.contains('hidden');
             if (evolving && p.freePoints > 0 && !prepOpen) {
                 openPrep(`💡 ใส่แต้มอิสระ ${p.freePoints} แต้มก่อนวิวัฒนาการ (แต้มกำหนดร่างใหม่) แล้วกด "ไปด่านถัดไป"`);
@@ -1002,10 +1014,39 @@
             return true;
         }
 
+        // UX (เจ้านาย 2026-12-07): หน้าต่างยืนยัน Yes/No · confirmAnswer(true) ทำตามที่ขอ, false = ยกเลิก
+        function confirmDialog(message, onYes) {
+            gameState.confirm = { message, onYes };
+            document.getElementById('confirm-text').innerText = message;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            return true;
+        }
+        function confirmAnswer(yes) {
+            const c = gameState.confirm;
+            gameState.confirm = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+            if (yes && c && c.onYes) c.onYes();
+        }
+        // จบด่านนี้แล้วจะวิวัฒนาการหรือไม่ (แต้มที่ใส่เป็นตัวกำหนดร่างใหม่)
+        function evolvingNext() {
+            const p = gameState.player;
+            return gameState.subStage === gameState.maxSubStage && gameState.phase < gameState.maxPhase && p.evolutions < PROGRESSION.MAX_EVOLUTIONS;
+        }
+
         // ปุ่มใหญ่ในหน้าเตรียมตัว: ก่อนสู้ = เริ่มสู้ · หลังชนะ = ไปด่านถัดไป
+        // ถ้ายังมีแต้มอัปเกรดเหลือ (ก่อนสู้ หรือก่อนวิวัฒนาการ) ให้ถามยืนยันก่อน
         function prepMainAction() {
-            if (gameState.screen === 'result') { closePrep(); nextStage(); } // ปิดก่อน แล้ว setupStage จะเปิดหน้าด่านใหม่
-            else startBattle();
+            const p = gameState.player;
+            const won = gameState.screen === 'result';
+            const go = () => { if (won) { closePrep(); nextStage(); } else startBattle(); }; // ปิดก่อน แล้ว setupStage จะเปิดหน้าด่านใหม่
+            if (p && p.freePoints > 0 && (!won || evolvingNext())) {
+                const msg = won
+                    ? `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้\nแต้มที่ใส่จะเป็นตัวกำหนดร่างวิวัฒนาการใหม่ของคุณ\nต้องการวิวัฒนาการโดยไม่ใช้แต้มที่เหลือหรือไม่?`
+                    : `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้\nแต้มช่วยเพิ่ม ATK / HP / MP ให้แข็งแกร่งขึ้น\nต้องการเริ่มสู้โดยไม่ใช้แต้มที่เหลือหรือไม่?`;
+                confirmDialog(msg, go);
+                return;
+            }
+            go();
         }
 
         function closePrep() {
@@ -1194,15 +1235,35 @@
         }
 
         // ---- Q5: จัดลำดับสกิล ----
+        // แถวที่แสดงในรายการลำดับ = สกิล active ปกติเท่านั้น (ช่อง passive ที่อยู่ในลำดับจะไม่แสดง)
+        function orderRows() {
+            const p = gameState.player, s = getPlayerStats();
+            return p.skillOrder.map((slot, pos) => ({ slot, pos, sk: s.skills[slot] }))
+                .filter(r => r.sk && r.sk.mode === 'active' && r.sk.kind === 'normal');
+        }
+        // ปุ่มลูกศร: สลับกับสกิลที่แสดงอยู่ถัดไปในทิศนั้น (ข้ามช่อง passive ที่ซ่อนอยู่)
         function moveSkillOrder(pos, dir) {
             const p = gameState.player;
             if (!p || gameState.inBattle) return;
-            const j = pos + dir;
-            if (j < 0 || j >= p.skillOrder.length) return;
-            [p.skillOrder[pos], p.skillOrder[j]] = [p.skillOrder[j], p.skillOrder[pos]];
+            const rows = orderRows();
+            const i = rows.findIndex(r => r.pos === pos);
+            const target = rows[i + dir];
+            if (i < 0 || !target) return;
+            [p.skillOrder[pos], p.skillOrder[target.pos]] = [p.skillOrder[target.pos], p.skillOrder[pos]];
             updateUI();
         }
-
+        // UX (เจ้านาย 2026-12-07): ลากสกิลไปวางเพื่อจัดลำดับ · ลากลงวางที่แถวไหน สกิลจะไปอยู่ต่อจากแถวนั้น ลากขึ้นจะไปอยู่เหนือแถวนั้น
+        let skillDragPos = null;
+        function reorderSkill(fromPos, toPos) {
+            const p = gameState.player;
+            if (!p || gameState.inBattle) return false;
+            const n = p.skillOrder.length;
+            if (fromPos === toPos || fromPos < 0 || toPos < 0 || fromPos >= n || toPos >= n) return false;
+            const [moved] = p.skillOrder.splice(fromPos, 1);
+            p.skillOrder.splice(toPos, 0, moved);
+            updateUI();
+            return true;
+        }
         // UX (เจ้านาย 2026-12-07): สีตัวอักษรตาม rank ใช้กับสกิลและอุปกรณ์ C เขียว → B ฟ้า → A ม่วง → S ทอง
         const RANK_COLOR = { C: 'text-green-400', B: 'text-blue-400', A: 'text-purple-400', S: 'text-yellow-400' };
         function skillRank(id) { return (SHOP.ITEMS[id] || {}).rank || 'C'; }
@@ -1211,21 +1272,34 @@
 
         function updateSkillOrderUI(s) {
             const box = document.getElementById('skill-order');
-            const p = gameState.player;
-            const rows = p.skillOrder
-                .map((slot, pos) => ({ slot, pos, sk: s.skills[slot] }))
-                .filter(r => r.sk && r.sk.mode === 'active' && r.sk.kind === 'normal');
+            const rows = orderRows();
             if (rows.length === 0) { box.innerHTML = '- ยังไม่มีสกิล active -'; return; }
             box.innerHTML = '';
+            const dis = gameState.inBattle ? 'disabled' : '';
+            const arrow = (pos, dir, ch) => `<button ${dis} onclick="moveSkillOrder(${pos}, ${dir})" class="flex-1 py-1 text-center bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">${ch}</button>`;
             rows.forEach((r, n) => {
                 const el = document.createElement('div');
-                el.className = 'flex items-center justify-between gap-2 p-1 bg-slate-900/60 rounded border border-slate-800 text-slate-200';
-                const dis = gameState.inBattle ? 'disabled' : '';
-                el.innerHTML = `<span data-skill="${r.sk.id}">${n + 1}. <b class="${rankClass(skillRank(r.sk.id))}">${r.sk.name}</b> <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
-                    <span class="flex gap-1">
-                        <button ${dis} onclick="moveSkillOrder(${r.pos}, -1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▲</button>
-                        <button ${dis} onclick="moveSkillOrder(${r.pos}, 1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▼</button>
-                    </span>`;
+                el.className = 'flex items-center justify-between gap-2 p-1 bg-slate-900/60 rounded border border-slate-800 text-slate-200 cursor-grab';
+                // บนสุดมีแค่ลูกศรลง · ล่างสุดมีแค่ลูกศรขึ้น (ปุ่มเต็มความกว้างกลุ่มเดียวกัน) · ตรงกลางมีทั้งสองปุ่ม
+                const btns = (n > 0 ? arrow(r.pos, -1, '▲') : '') + (n < rows.length - 1 ? arrow(r.pos, 1, '▼') : '');
+                el.innerHTML = `<span data-skill="${r.sk.id}"><span class="text-slate-500">⠿</span> ${n + 1}. <b class="${rankClass(skillRank(r.sk.id))}">${r.sk.name}</b> <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
+                    <span class="flex w-16 gap-1">${btns}</span>`;
+                // ลากเพื่อจัดลำดับ (HTML5 drag and drop · บนจอสัมผัสใช้ปุ่มลูกศรแทน)
+                el.draggable = !gameState.inBattle;
+                el.ondragstart = e => {
+                    skillDragPos = r.pos;
+                    if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(r.pos)); }
+                    el.classList.add('opacity-50');
+                };
+                el.ondragend = () => { skillDragPos = null; el.classList.remove('opacity-50'); };
+                el.ondragover = e => { if (skillDragPos !== null) { if (e && e.preventDefault) e.preventDefault(); el.classList.add('border-sky-400'); } };
+                el.ondragleave = () => el.classList.remove('border-sky-400');
+                el.ondrop = e => {
+                    if (e && e.preventDefault) e.preventDefault();
+                    const from = skillDragPos;
+                    skillDragPos = null;
+                    if (from !== null) reorderSkill(from, r.pos);
+                };
                 box.appendChild(el);
             });
         }
@@ -1241,6 +1315,17 @@
         }
 
         // เรียนสกิลจากหนังสือลงช่องที่เลือก สกิลเดิมในช่องนั้นหายไป (Q6) เปลี่ยนได้เฉพาะนอกการต่อสู้
+        // UX (เจ้านาย 2026-12-07): เรียนทับช่องที่มีสกิลอยู่แล้ว ต้องกดยืนยันก่อน (สกิลเดิมจะหายไป) · ช่องว่างเรียนได้เลย
+        function askLearn(index, slot) {
+            const p = gameState.player;
+            const item = gameState.inventory[index];
+            if (!p || gameState.inBattle || !item || item.type !== 'book') return false;
+            const oldId = p.skills[slot];
+            if (!oldId) return learnSkill(index, slot);
+            const oldName = SKILL_DB[oldId].name, newName = SKILL_DB[item.skillId].name;
+            confirmDialog(`ช่อง ${SLOT_NAMES[slot]} มีสกิล [${oldName}] อยู่แล้ว\nถ้าเรียน [${newName}] ทับ สกิล [${oldName}] จะหายไปถาวร (ไม่กลับเข้ากระเป๋า)\nต้องการเรียนทับหรือไม่?`, () => learnSkill(index, slot));
+            return true;
+        }
         function learnSkill(index, slot) {
             const p = gameState.player;
             const item = gameState.inventory[index];
@@ -1416,7 +1501,7 @@
                 const rule = canLearnSkill(gameState.player, sk.id);
                 use = !rule.ok ? warnText(`เรียนไม่ได้: ${rule.reason}`)
                     : validSlots(sk).map(slot =>
-                        `<button ${dis} onclick="learnSkill(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`).join(' ');
+                        `<button ${dis} onclick="askLearn(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`).join(' ');
             }
             const toSkills = mode === 'char' && item.type === 'book' ? `<button onclick="prepTab('skills')" class="text-[10px] text-sky-300 underline">ไปแท็บสกิล</button>` : '';
             const sell = `<button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>`;
