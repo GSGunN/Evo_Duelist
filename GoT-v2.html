@@ -245,13 +245,14 @@
     <script id="battle-core">
         // กติกาการต่อสู้ บนนาฬิกาจำลอง
         // มีแล้ว: สูตรดาเมจ Q8, สกิลหลายช่อง + คูลดาวน์ + ลำดับที่ผู้เล่นเลือก (Q5)
-        // มี SPD แล้ว (D2: K ÷ SPD), เกจ Ultimate (D4) · ยังไม่มี: MP (D6), ตำแหน่ง (D5)
+        // มี SPD แล้ว (D2: K ÷ SPD), เกจ Ultimate (D4), MP (D6) · ยังไม่มี: ตำแหน่ง (D5)
         const BATTLE_RULES = {
             SPD_K: 10,             // D2 (01_Rules ตกลงแล้ว): ระยะห่างต่อ action = K ÷ SPD วินาทีจำลอง · ค่า K = 10 ⚠️ ASSUMPTION
             TURN_INTERVAL: 1,      // ใช้เมื่อไม่มีค่า SPD (เช่น หุ่นทดสอบ) = 1 วินาทีต่อ action แบบเดิม
             MAX_TIME: 300,         // เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ
             MIN_DMG: 1,            // ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง
             MAX_BASE_DEF_PCT: 90,  // ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ
+            MP_REGEN_RATE: 0.27,   // D6 (01_Rules ตกลงแล้ว): ฟื้น MP ต่อวินาที = MP สูงสุด × 0.27 (ค่าทดลอง) · เริ่มไฟต์ MP เต็ม
             REPLAY_MS_PER_SEC: 800 // ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)
         };
 
@@ -270,10 +271,10 @@
         // active: dmg (บวกกับ ATK), cd (วินาทีจำลอง) · passive: bonus ที่บวกเข้าสเตตัสตลอดเวลา
         // ⚠️ ASSUMPTION: ตัวเลข dmg/cd/bonus/price ทั้งหมดรอตาราง B3 (CD ของสกิลเริ่มต้นมาจาก 02_Classes_v2)
         const SKILL_DB = {
-            slash:        { id: 'slash',        name: 'Slash',        kind: 'normal',   mode: 'active',  dmg: 20, cd: 5, price: 30 },
-            fireball:     { id: 'fireball',     name: 'Fireball',     kind: 'normal',   mode: 'active',  dmg: 35, cd: 5, price: 30 },
-            quick_strike: { id: 'quick_strike', name: 'Quick Strike', kind: 'normal',   mode: 'active',  dmg: 22, cd: 4, price: 30 },
-            power_smash:  { id: 'power_smash',  name: 'Power Smash',  kind: 'normal',   mode: 'active',  dmg: 30, cd: 6, price: 30 },
+            slash:        { id: 'slash',        name: 'Slash',        kind: 'normal',   mode: 'active',  dmg: 20, cd: 5, mpUse: 7,  price: 30 },
+            fireball:     { id: 'fireball',     name: 'Fireball',     kind: 'normal',   mode: 'active',  dmg: 35, cd: 5, mpUse: 18, price: 30 },
+            quick_strike: { id: 'quick_strike', name: 'Quick Strike', kind: 'normal',   mode: 'active',  dmg: 22, cd: 4, mpUse: 12, price: 30 },
+            power_smash:  { id: 'power_smash',  name: 'Power Smash',  kind: 'normal',   mode: 'active',  dmg: 30, cd: 6, mpUse: 10, price: 30 }, // ⚠️ MP 10 (ชีทไม่มีค่า)
             sharp_edge:   { id: 'sharp_edge',   name: 'Sharp Edge',   kind: 'normal',   mode: 'passive', bonus: { atk: 5 },  price: 30 },
             iron_skin:    { id: 'iron_skin',    name: 'Iron Skin',    kind: 'normal',   mode: 'passive', bonus: { def: 5 },  price: 30 },
             // Ultimate active: gauge = ขนาดเกจ ต่างกันตามแต่ละ Ultimate (D4) ⚠️ ASSUMPTION รอ B3
@@ -612,6 +613,8 @@
                 // D4: Ultimate แบบ active ในช่อง Ultimate เท่านั้นที่มีเกจ (เกจเริ่มที่ 0 ทุกไฟต์)
                 ult: (playerStats.skills[ULT_SLOT] && playerStats.skills[ULT_SLOT].mode === 'active') ? playerStats.skills[ULT_SLOT] : null,
                 gauge: 0,
+                // D6: MP เริ่มเต็ม ใช้ตาม mpUse ของสกิล ฟื้นตามเวลา
+                maxMp: playerStats.mp || 0, mp: playerStats.mp || 0, mpAt: 0,
                 interval: actionInterval(playerStats.spd, rules), next: actionInterval(playerStats.spd, rules)
             };
             const ultRules = { ...ULT_RULES, ...(opts.ultRules || {}) };
@@ -637,7 +640,10 @@
                 if (actor === p) {
                     // D4: เกจเต็มแล้วใช้ Ultimate อัตโนมัติก่อนสกิลอื่น แล้วรีเซ็ตเกจ
                     // Q5: ไม่งั้นไล่ตามลำดับที่ผู้เล่นจัด ใช้สกิลแรกที่คูลดาวน์หมด ถ้าไม่มีให้โจมตีธรรมดา
-                    const slot = p.order.find(i => (p.cdReady[i] || 0) <= t);
+                    // D6: ฟื้น MP ตามเวลาที่ผ่านไปตั้งแต่ครั้งก่อน แล้วใช้ได้เฉพาะสกิลที่ MP พอ
+                    p.mp = Math.min(p.maxMp, p.mp + p.maxMp * rules.MP_REGEN_RATE * (t - p.mpAt));
+                    p.mpAt = t;
+                    const slot = p.order.find(i => (p.cdReady[i] || 0) <= t && p.mp >= (p.skills[i].mpUse || 0));
                     let power = p.atk;
                     if (p.ult && p.gauge >= p.ult.gauge) {
                         isUlt = true;
@@ -649,6 +655,7 @@
                         action = sk.name;
                         power = p.atk + sk.dmg;
                         p.cdReady[slot] = t + sk.cd;
+                        p.mp -= sk.mpUse || 0;
                     } else {
                         action = 'โจมตีธรรมดา';
                     }
@@ -664,7 +671,8 @@
                 if (keepEvents) {
                     events.push({ t, turn: turns, actor: actor.side, actorName: actor.name, targetName: target.name,
                                   action, dmg, targetHp: Math.max(0, target.hp), ult: isUlt,
-                                  gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null });
+                                  gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null,
+                                  mp: Math.floor(p.mp), maxMp: p.maxMp });
                 }
                 actor.next += actor.interval;
             }
@@ -927,7 +935,8 @@
                     if (ev.ult) {
                         log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
                     } else if (ev.actor === 'player') {
-                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
+                        const m = ev.maxMp ? ` [MP ${ev.mp}/${ev.maxMp}]` : '';
+                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}${m}`);
                     } else {
                         log(`Turn ${ev.turn}: ${ev.actorName} โจมตีกลับใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
                     }
@@ -1226,7 +1235,7 @@
                 rows.push(['พลังโจมตี', `ATK + ${sk.dmg} (หักเกราะตามสูตร Q8)`]);
                 if (sk.kind === 'ultimate') rows.push(['ใช้เมื่อ', `เกจเต็ม ${sk.gauge} (ได้ +${ULT_RULES.GAUGE_PER_HIT_DEALT} ต่อการตี, +${ULT_RULES.GAUGE_PER_HIT_TAKEN} ต่อการโดนตี) ใช้เองอัตโนมัติ`]);
                 else rows.push(['คูลดาวน์', `${sk.cd} วินาที (ใช้ตามลำดับที่จัดไว้)`]);
-                if (sk.mpUse) rows.push(['ใช้ MP', `${sk.mpUse} (ยังไม่มีผลจนกว่าจะทำ D6)`]);
+                if (sk.mpUse) rows.push(['ใช้ MP', `${sk.mpUse} (MP ไม่พอ = ข้ามไปสกิลถัดไปหรือโจมตีธรรมดา)`]);
             } else {
                 rows.push(['ผล', Object.entries(sk.bonus || {}).map(([k, v]) => `${k.toUpperCase()} +${v}`).join(', ') + ' ตลอดเวลาที่ติดตั้ง']);
             }
