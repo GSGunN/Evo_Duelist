@@ -53,9 +53,9 @@
                     <div class="flex justify-between"><span>HP Max (พลังชีวิต):</span><span id="stat-hp" class="font-bold text-amber-400">0</span></div>
                 </div>
 
-                <!-- Equipped Skills -->
+                <!-- Equipped Skills (Q6/Q7/Q11: ช่อง 1–2 สกิลปกติ active, ช่อง 3 active/passive, ช่อง Ultimate) -->
                 <div>
-                    <div class="text-xs font-semibold text-slate-400 mb-1">สกิลที่ติดตั้ง (สูงสุด 2 ทั่วไป + 1 สเปเชียล/Ult):</div>
+                    <div class="text-xs font-semibold text-slate-400 mb-1">สกิลที่ติดตั้ง (2 ทั่วไป + 1 active/passive + 1 Ultimate):</div>
                     <div class="space-y-1">
                         <div id="skill-1" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
                             <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 1</span>
@@ -63,10 +63,19 @@
                         <div id="skill-2" class="text-xs p-2 bg-slate-700/50 rounded border border-slate-600 flex justify-between">
                             <span>- ว่าง -</span><span class="text-slate-500">ทั่วไป 2</span>
                         </div>
+                        <div id="skill-3" class="text-xs p-2 bg-emerald-950/40 rounded border border-emerald-800/60 flex justify-between">
+                            <span>- ว่าง -</span><span class="text-emerald-400">ช่อง 3 (active/passive)</span>
+                        </div>
                         <div id="skill-ult" class="text-xs p-2 bg-purple-950/40 rounded border border-purple-800/60 flex justify-between">
                             <span>- ว่าง -</span><span class="text-purple-400 font-semibold">Ultimate</span>
                         </div>
                     </div>
+                </div>
+
+                <!-- Q5: ผู้เล่นจัดลำดับการใช้สกิลเอง (เปลี่ยนได้เฉพาะนอกการต่อสู้) -->
+                <div>
+                    <div class="text-xs font-semibold text-slate-400 mb-1">ลำดับการใช้สกิล (บนสุดใช้ก่อน ถ้าคูลดาวน์หมด):</div>
+                    <div id="skill-order" class="space-y-1 text-xs text-slate-500">- ยังไม่มีสกิล active -</div>
                 </div>
             </div>
 
@@ -117,7 +126,7 @@
 
         <!-- Inventory / Shop & Class Selection Modal -->
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-            <h3 class="text-sm font-bold text-slate-200 mb-2">ช่องเก็บของ & ร้านค้า (กระเป๋า / Skill Book)</h3>
+            <h3 class="text-sm font-bold text-slate-200 mb-2">ช่องเก็บของ & ร้านค้า (กระเป๋า / Skill Book) <span id="bag-count" class="text-xs text-slate-400 font-normal">0/6</span></h3>
             <div id="inventory-list" class="flex flex-wrap gap-2 min-h-[50px] p-2 bg-slate-900/80 rounded-lg border border-slate-800">
                 <span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>
             </div>
@@ -162,15 +171,72 @@
         ============================================================
     -->
     <script id="battle-core">
-        // กติกาการต่อสู้ปัจจุบัน (เหมือนเกมเดิมทุกอย่าง แค่ย้ายมาอยู่บนนาฬิกาจำลอง)
-        // ยังไม่ใช่กติกา v2: SPD/MP/สกิล 2/Ultimate/ตำแหน่ง จะเข้ามาในงาน D2–D6
+        // กติกาการต่อสู้ บนนาฬิกาจำลอง
+        // มีแล้ว: สูตรดาเมจ Q8, สกิลหลายช่อง + คูลดาวน์ + ลำดับที่ผู้เล่นเลือก (Q5)
+        // ยังไม่มี: SPD (D2), MP (D6), เกจ Ultimate (D4), ตำแหน่ง (D5)
         const BATTLE_RULES = {
             TURN_INTERVAL: 1,      // วินาทีจำลองต่อ action ของแต่ละฝ่าย (งาน D2 จะเปลี่ยนเป็น K ÷ SPD)
             MAX_TIME: 300,         // เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ
-            PLAYER_MIN_DMG: 3,     // ค่าเดิมในเกม: max(3, ATK + skill dmg − DEF ศัตรู)
-            ENEMY_MIN_DMG: 2,      // ค่าเดิมในเกม: max(2, ATK ศัตรู − DEF ผู้เล่น)
+            MIN_DMG: 1,            // ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง
+            MAX_BASE_DEF_PCT: 90,  // ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ
             REPLAY_MS_PER_SEC: 800 // ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)
         };
+
+        // ---- Q8 (คำตอบเจ้านาย): ดาเมจ = ATK รวม − DEF จากไอเทมรวม − ATK รวม × base DEF% ----
+        // ตัวอย่าง: ATK 100, DEF ไอเทม 35, base DEF 16 → 100 − 35 − 100 × 0.16 = 49
+        // "ATK รวม" ของการใช้สกิล = ATK + ดาเมจสกิล (⚠️ ASSUMPTION: เหมือนเกมเดิม)
+        // defender = { baseDefPct, equipDef }
+        function calcDamage(power, defender, rules = BATTLE_RULES) {
+            const pct = Math.min(rules.MAX_BASE_DEF_PCT, Math.max(0, defender.baseDefPct || 0));
+            const raw = power - (defender.equipDef || 0) - power * pct / 100;
+            return Math.max(rules.MIN_DMG, Math.round(raw));
+        }
+
+        // ---- Q6/Q7/Q11: ฐานข้อมูลสกิล ----
+        // kind: 'normal' | 'ultimate'  ·  mode: 'active' | 'passive'
+        // active: dmg (บวกกับ ATK), cd (วินาทีจำลอง) · passive: bonus ที่บวกเข้าสเตตัสตลอดเวลา
+        // ⚠️ ASSUMPTION: ตัวเลข dmg/cd/bonus/price ทั้งหมดรอตาราง B3 (CD ของสกิลเริ่มต้นมาจาก 02_Classes_v2)
+        const SKILL_DB = {
+            slash:        { id: 'slash',        name: 'Slash',        kind: 'normal',   mode: 'active',  dmg: 20, cd: 5, price: 30 },
+            fireball:     { id: 'fireball',     name: 'Fireball',     kind: 'normal',   mode: 'active',  dmg: 35, cd: 5, price: 30 },
+            quick_strike: { id: 'quick_strike', name: 'Quick Strike', kind: 'normal',   mode: 'active',  dmg: 22, cd: 4, price: 30 },
+            power_smash:  { id: 'power_smash',  name: 'Power Smash',  kind: 'normal',   mode: 'active',  dmg: 30, cd: 6, price: 30 },
+            sharp_edge:   { id: 'sharp_edge',   name: 'Sharp Edge',   kind: 'normal',   mode: 'passive', bonus: { atk: 5 },  price: 30 },
+            iron_skin:    { id: 'iron_skin',    name: 'Iron Skin',    kind: 'normal',   mode: 'passive', bonus: { def: 5 },  price: 30 },
+            omega_buster: { id: 'omega_buster', name: 'Omega Buster', kind: 'ultimate', mode: 'active',  dmg: 70, cd: 0, price: 60 },
+            last_stand:   { id: 'last_stand',   name: 'Last Stand',   kind: 'ultimate', mode: 'passive', bonus: { hp: 30 }, price: 60 }
+        };
+
+        // ช่องสกิล: 0–1 = สกิลปกติ active, 2 = สกิลปกติ active หรือ passive (passive ลงได้ช่องนี้ช่องเดียว), 3 = Ultimate
+        const SLOT_NAMES = ['ทั่วไป 1', 'ทั่วไป 2', 'ช่อง 3', 'Ultimate'];
+        const ULT_SLOT = 3;
+        function canLearnInSlot(skill, slot) {
+            if (!skill) return false;
+            if (skill.kind === 'ultimate') return slot === ULT_SLOT;
+            if (skill.mode === 'passive') return slot === 2;
+            return slot === 0 || slot === 1 || slot === 2;
+        }
+        function validSlots(skill) { return [0, 1, 2, 3].filter(i => canLearnInSlot(skill, i)); }
+
+        // Q6: กระเป๋าเริ่ม 6 ช่อง +3 ต่อการวิวัฒนาการแต่ละครั้ง
+        const BAG = { START_SLOTS: 6, SLOTS_PER_EVOLUTION: 3 };
+        function bagCapacity(player) { return BAG.START_SLOTS + BAG.SLOTS_PER_EVOLUTION * (player.evolutions || 0); }
+
+        // Q7: ดรอปจากมอนสเตอร์สุ่มจากสกิลทั้งหมดในเกม (rng ส่งเข้ามาได้ เพื่อให้ทดสอบซ้ำได้)
+        function makeSkillBook(skillId) {
+            const sk = SKILL_DB[skillId];
+            const label = sk.kind === 'ultimate' ? 'Ultimate Book' : 'Skill Book';
+            return { type: 'book', skillId, name: `${label}: ${sk.name} (${sk.mode})`, price: sk.price };
+        }
+        function randomSkillBook(rng = Math.random) {
+            const ids = Object.keys(SKILL_DB);
+            return makeSkillBook(ids[Math.floor(rng() * ids.length)]);
+        }
+
+        // ⚠️ ASSUMPTION (Q12: v2 ผู้เล่นต้องชนะได้): ตัวคูณสเตตัสศัตรูชั่วคราว จนกว่าจะมีตาราง B1
+        // ค่าที่เลือก: จำลองทั้ง 3 Class เล่นครบ 9 ด่านโดยไม่เรียนสกิลเพิ่ม ชนะครบทุกด่าน และบอส Phase 3 ยังสูสี
+        //   (ค่าเดิม 1/1/1 ทุก Class แพ้ที่ด่าน 2-2 หลังเปลี่ยนเป็นสูตรดาเมจ Q8 + คูลดาวน์)
+        const ENEMY_SCALE = { hp: 1, atk: 0.2, def: 1 }; // ลด ATK อย่างเดียว ไฟต์บอสยาว ~8 วินาที สกิลได้ใช้ซ้ำตามคูลดาวน์
 
         // ⚠️ ASSUMPTION (waiting on task B1): ใช้เกณฑ์ 100 EXP ต่อเลเวลตามที่หน้าจอเดิมแสดง
         // ยังไม่มีแต้มสเตตัสตอนเลเวลอัพ (รอ Q3 / งาน C3)
@@ -178,7 +244,8 @@
             EXP_PER_WIN: 40,
             EXP_PER_LEVEL: 100,
             ULT_UNLOCK_TOTAL_EXP: 80, // กติกาเดิม: ปลดล็อก Ultimate เมื่อ EXP สะสม ≥ 80
-            MAX_EVOLUTIONS: 1         // งาน A6: วิวัฒนาการได้ครั้งเดียว (Lv1 → Lv2) จนกว่า Q10 จะตอบ
+            MAX_EVOLUTIONS: 2         // Q10 (เจ้านายเลือก): วิวัฒนาการทุก Phase = จบ Phase 1 → ร่าง 2, จบ Phase 2 → ร่าง 3
+                                      // (ไม่วิวัฒนาการตอนจบ Phase สุดท้ายก่อน Tournament ตามงาน A6)
         };
 
         // งาน C2 (บางส่วน): เพิ่ม EXP แล้วเลเวลอัพเมื่อครบเกณฑ์ คืนจำนวนเลเวลที่ขึ้น
@@ -195,30 +262,40 @@
         }
 
         const CLASS_DATA = {
-            Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, skill: { name: 'Slash', dmg: 20, type: 'norm' } },
-            Mage: { name: 'Mage Apprentice', avatar: '🧙‍♂️', atk: 22, def: 3, spd: 6, hp: 80, skill: { name: 'Fireball', dmg: 35, type: 'norm' } },
-            Rogue: { name: 'Novice Thief', avatar: '🥷', atk: 18, def: 4, spd: 10, hp: 90, skill: { name: 'Quick Strike', dmg: 22, type: 'norm' } }
+            Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, skill: 'slash' },
+            Mage: { name: 'Mage Apprentice', avatar: '🧙‍♂️', atk: 22, def: 3, spd: 6, hp: 80, skill: 'fireball' },
+            Rogue: { name: 'Novice Thief', avatar: '🥷', atk: 18, def: 4, spd: 10, hp: 90, skill: 'quick_strike' }
         };
 
         // ---- งาน A4: ที่คำนวณสเตตัสผู้เล่นที่เดียว ----
         // player.base = ค่าที่แก้ได้ (จาก Class + วิวัฒนาการ, ภายหลังรวมแต้มที่ใส่ในงาน C3)
-        // สเตตัสรวม = base + ไอเทมสวมใส่ (งาน C4 จะเปลี่ยนแหล่งไอเทมเป็นช่องสวมใส่)
+        // สเตตัสรวม = base + passive ที่ติดตั้ง + ไอเทมสวมใส่ (งาน C4 จะเปลี่ยนแหล่งไอเทมเป็นช่องสวมใส่)
+        // Q8: DEF แยกเป็น 2 ส่วน: base DEF (คิดเป็น %) และ DEF จากไอเทม (หักตรงๆ)
         const STAT_KEYS = ['atk', 'def', 'spd', 'hp'];
 
         function computeStats(player, inventory) {
-            const items = { atk: 0, def: 0, spd: 0, hp: 0 };
+            const zero = () => ({ atk: 0, def: 0, spd: 0, hp: 0 });
+            const items = zero(), passive = zero();
             (inventory || []).forEach(i => {
                 if (i.type === 'equip') STAT_KEYS.forEach(k => { items[k] += i[k] || 0; });
             });
+            const skills = player.skills.map(id => (id ? SKILL_DB[id] : null));
+            skills.forEach(sk => {
+                if (sk && sk.mode === 'passive') STAT_KEYS.forEach(k => { passive[k] += (sk.bonus && sk.bonus[k]) || 0; });
+            });
             const total = {};
-            STAT_KEYS.forEach(k => { total[k] = player.base[k] + items[k]; });
+            STAT_KEYS.forEach(k => { total[k] = player.base[k] + passive[k] + items[k]; });
             return {
                 name: player.name,
                 avatar: player.avatar,
                 ...total,
+                baseDefPct: player.base.def + passive.def, // ส่วนที่เป็น %
+                equipDef: items.def,                       // ส่วนที่หักตรงๆ
                 base: { ...player.base },
                 items,
-                skills: player.skills.slice()
+                passive,
+                skills,
+                skillOrder: (player.skillOrder || []).slice()
             };
         }
 
@@ -228,9 +305,9 @@
             return {
                 name: isBoss ? `Boss Phase ${phase}` : `Mob ${phase}-${subStage}`,
                 avatar: isBoss ? '👹' : '👾',
-                hp: (40 + subStage * 25) * phase,
-                atk: (8 + subStage * 4) * phase,
-                def: (2 + subStage * 2) * phase,
+                hp: Math.round((40 + subStage * 25) * phase * ENEMY_SCALE.hp),
+                atk: Math.round((8 + subStage * 4) * phase * ENEMY_SCALE.atk),
+                def: Math.round((2 + subStage * 2) * phase * ENEMY_SCALE.def), // ใช้เป็น base DEF% ตามสูตร Q8
                 spd: 0 // ยังไม่มีผล (รอ D2 และ Q12)
             };
         }
@@ -244,12 +321,20 @@
             const keepEvents = opts.events !== false;
 
             const p = {
-                side: 'player', name: playerStats.name, atk: playerStats.atk, def: playerStats.def,
-                maxHp: playerStats.hp, hp: playerStats.hp, skill: playerStats.skills[0],
+                side: 'player', name: playerStats.name, atk: playerStats.atk,
+                baseDefPct: playerStats.baseDefPct, equipDef: playerStats.equipDef,
+                maxHp: playerStats.hp, hp: playerStats.hp,
+                // Q5: ลำดับสกิลที่ผู้เล่นเลือก (เลขช่อง) เฉพาะสกิล active ที่ไม่ใช่ Ultimate
+                order: (playerStats.skillOrder || []).filter(i => {
+                    const sk = playerStats.skills[i];
+                    return sk && sk.mode === 'active' && sk.kind === 'normal';
+                }),
+                skills: playerStats.skills, cdReady: {},
                 interval: rules.TURN_INTERVAL, next: rules.TURN_INTERVAL
             };
             const e = {
-                side: 'enemy', name: enemyStats.name, atk: enemyStats.atk, def: enemyStats.def,
+                side: 'enemy', name: enemyStats.name, atk: enemyStats.atk,
+                baseDefPct: enemyStats.def, equipDef: enemyStats.equipDef || 0,
                 maxHp: enemyStats.hp, hp: enemyStats.hp,
                 interval: rules.TURN_INTERVAL, next: rules.TURN_INTERVAL
             };
@@ -266,13 +351,22 @@
 
                 let dmg, action;
                 if (actor === p) {
-                    // AI เดิม: ใช้สกิล 1 ทุกครั้ง (งาน D3 จะเปลี่ยน)
-                    action = p.skill.name;
-                    dmg = Math.max(rules.PLAYER_MIN_DMG, (p.atk + p.skill.dmg) - e.def);
+                    // Q5: ไล่ตามลำดับที่ผู้เล่นจัด ใช้สกิลแรกที่คูลดาวน์หมด ถ้าไม่มีให้โจมตีธรรมดา
+                    const slot = p.order.find(i => (p.cdReady[i] || 0) <= t);
+                    let power = p.atk;
+                    if (slot !== undefined) {
+                        const sk = p.skills[slot];
+                        action = sk.name;
+                        power = p.atk + sk.dmg;
+                        p.cdReady[slot] = t + sk.cd;
+                    } else {
+                        action = 'โจมตีธรรมดา';
+                    }
+                    dmg = calcDamage(power, e, rules);
                     turns++;
                 } else {
                     action = 'attack';
-                    dmg = Math.max(rules.ENEMY_MIN_DMG, e.atk - p.def);
+                    dmg = calcDamage(e.atk, p, rules);
                 }
                 target.hp -= dmg;
                 if (keepEvents) {
@@ -328,7 +422,7 @@
             return { stage: `${phase}-${sub}`, winner: r.winner, time: r.time, turns: r.turns, playerHp: r.playerHp, enemyHp: r.enemyHp };
         }
 
-        window.EvoCore = { BATTLE_RULES, PROGRESSION, addExp, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
+        window.EvoCore = { BATTLE_RULES, PROGRESSION, addExp, SKILL_DB, calcDamage, validSlots, bagCapacity, ENEMY_SCALE, learnSkill, moveSkillOrder, addToBag, CLASS_DATA, computeStats, makeEnemy, simulateBattle, getPlayerStats, setStat, simulateStage, gameState };
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
@@ -340,12 +434,14 @@
                 exp: 0,
                 totalExp: 0,
                 evolutions: 0, // งาน A6
+                line: null,    // สายวิวัฒนาการ (Berserker/Paladin/Shadow ตามกติกาเดิม)
                 base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp },
-                skills: [c.skill, null, null] // [Skill1, Skill2, Ult]
+                skills: [c.skill, null, null, null], // เก็บเป็น id: [ทั่วไป 1, ทั่วไป 2, ช่อง 3, Ultimate]
+                skillOrder: [0, 1, 2]                // Q5: ลำดับการใช้ (เลขช่อง) ผู้เล่นจัดเองได้
             };
 
             document.getElementById('class-modal').classList.add('hidden');
-            log(`เลือก Class ${className} สำเร็จ! ได้รับสกิลเริ่มต้น: [${c.skill.name}]`);
+            log(`เลือก Class ${className} สำเร็จ! ได้รับสกิลเริ่มต้น: [${SKILL_DB[c.skill].name}]`);
             setupStage();
         }
 
@@ -378,14 +474,18 @@
 
             // แสดงสเตตัสรวม และวงเล็บคือส่วนที่มาจากไอเทม
             document.getElementById('stat-atk').innerText = `${s.atk} (+${s.items.atk})`;
-            document.getElementById('stat-def').innerText = `${s.def} (+${s.items.def})`;
+            // Q8: DEF = base DEF% + DEF จากไอเทม (หักตรง)
+            document.getElementById('stat-def').innerText = `${s.baseDefPct}% (+${s.equipDef})`;
             document.getElementById('stat-spd').innerText = s.spd;
             document.getElementById('stat-hp').innerText = `${s.hp} (+${s.items.hp})`;
 
             // Skills UI
-            document.getElementById('skill-1').children[0].innerText = s.skills[0] ? s.skills[0].name : '- ว่าง -';
-            document.getElementById('skill-2').children[0].innerText = s.skills[1] ? s.skills[1].name : '- ว่าง -';
-            document.getElementById('skill-ult').children[0].innerText = s.skills[2] ? s.skills[2].name : '- ว่าง -';
+            const skillLabel = sk => !sk ? '- ว่าง -'
+                : sk.mode === 'passive' ? `${sk.name} (passive)` : `${sk.name}${sk.cd ? ` · CD ${sk.cd}s` : ''}`;
+            ['skill-1', 'skill-2', 'skill-3', 'skill-ult'].forEach((id, i) => {
+                document.getElementById(id).children[0].innerText = skillLabel(s.skills[i]);
+            });
+            updateSkillOrderUI(s);
 
             updateInventoryUI();
             updateBoard();
@@ -444,6 +544,62 @@
             setTimeout(done, (result.time + 1) * ms);
         }
 
+        // ---- Q5: จัดลำดับสกิล ----
+        function moveSkillOrder(pos, dir) {
+            const p = gameState.player;
+            if (!p || gameState.inBattle) return;
+            const j = pos + dir;
+            if (j < 0 || j >= p.skillOrder.length) return;
+            [p.skillOrder[pos], p.skillOrder[j]] = [p.skillOrder[j], p.skillOrder[pos]];
+            updateUI();
+        }
+
+        function updateSkillOrderUI(s) {
+            const box = document.getElementById('skill-order');
+            const p = gameState.player;
+            const rows = p.skillOrder
+                .map((slot, pos) => ({ slot, pos, sk: s.skills[slot] }))
+                .filter(r => r.sk && r.sk.mode === 'active' && r.sk.kind === 'normal');
+            if (rows.length === 0) { box.innerHTML = '- ยังไม่มีสกิล active -'; return; }
+            box.innerHTML = '';
+            rows.forEach((r, n) => {
+                const el = document.createElement('div');
+                el.className = 'flex items-center justify-between gap-2 p-1 bg-slate-900/60 rounded border border-slate-800 text-slate-200';
+                const dis = gameState.inBattle ? 'disabled' : '';
+                el.innerHTML = `<span>${n + 1}. ${r.sk.name} <span class="text-slate-500">(${SLOT_NAMES[r.slot]})</span></span>
+                    <span class="flex gap-1">
+                        <button ${dis} onclick="moveSkillOrder(${r.pos}, -1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▲</button>
+                        <button ${dis} onclick="moveSkillOrder(${r.pos}, 1)" class="px-1.5 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">▼</button>
+                    </span>`;
+                box.appendChild(el);
+            });
+        }
+
+        // ---- Q6: กระเป๋าและการเรียนสกิล ----
+        function addToBag(item) {
+            if (gameState.inventory.length >= bagCapacity(gameState.player)) {
+                log(`🎒 กระเป๋าเต็ม (${gameState.inventory.length}/${bagCapacity(gameState.player)}) [${item.name}] หายไป`);
+                return false;
+            }
+            gameState.inventory.push(item);
+            return true;
+        }
+
+        // เรียนสกิลจากหนังสือลงช่องที่เลือก สกิลเดิมในช่องนั้นหายไป (Q6) เปลี่ยนได้เฉพาะนอกการต่อสู้
+        function learnSkill(index, slot) {
+            const p = gameState.player;
+            const item = gameState.inventory[index];
+            if (!p || gameState.inBattle || !item || item.type !== 'book') return false;
+            const sk = SKILL_DB[item.skillId];
+            if (!canLearnInSlot(sk, slot)) { log(`❌ [${sk.name}] ลงช่อง ${SLOT_NAMES[slot]} ไม่ได้`); return false; }
+            const old = p.skills[slot] ? SKILL_DB[p.skills[slot]].name : null;
+            p.skills[slot] = sk.id;
+            gameState.inventory.splice(index, 1);
+            log(`📘 เรียน [${sk.name}] ลงช่อง ${SLOT_NAMES[slot]}${old ? ` แทน [${old}] (สกิลเดิมหายไป)` : ''}`);
+            updateUI();
+            return true;
+        }
+
         function endBattle(result) {
             gameState.inBattle = false;
             if(result.win) {
@@ -453,14 +609,15 @@
                 if (lvUp > 0) log(`⬆️ เลเวลอัพ! ตอนนี้ LV ${gameState.player.lvl}`);
 
                 // Ult unlock: กติกาเดิม ใช้ EXP สะสม (ไม่ใช่ EXP ในหลอด) เพื่อให้จังหวะปลดล็อกเหมือนเดิม — แก้ในงาน D4
-                if(gameState.player.totalExp >= PROGRESSION.ULT_UNLOCK_TOTAL_EXP && !gameState.player.skills[2]) {
-                    gameState.player.skills[2] = { name: 'Omega Buster', dmg: 70, type: 'ult' };
+                // (ยังไม่ถูกใช้ในการต่อสู้: รอเกจ Ultimate งาน D4)
+                if(gameState.player.totalExp >= PROGRESSION.ULT_UNLOCK_TOTAL_EXP && !gameState.player.skills[ULT_SLOT]) {
+                    gameState.player.skills[ULT_SLOT] = 'omega_buster';
                     log(`✨ สกิล Ultimate ปลดล็อคแล้ว! ได้รับ [Omega Buster]`);
                 }
 
-                const dropBook = { id: Date.now(), name: `Skill Book: Power Smash`, price: 30, type: 'book' };
-                gameState.inventory.push(dropBook);
-                log(`📦 มอนสเตอร์ดรอปไอเทม: [${dropBook.name}]`);
+                // Q7: ดรอปสุ่มจากสกิลทั้งหมดในเกม
+                const dropBook = randomSkillBook();
+                if (addToBag(dropBook)) log(`📦 มอนสเตอร์ดรอปไอเทม: [${dropBook.name}]`);
 
                 document.getElementById('btn-next-stage').disabled = false;
                 document.getElementById('battle-status').innerText = 'ชนะการต่อสู้';
@@ -494,29 +651,31 @@
         function triggerEvolution() {
             const p = gameState.player;
             if (p.evolutions >= PROGRESSION.MAX_EVOLUTIONS) {
-                log(`🌟 จบ Phase ${gameState.phase}! (${p.name} วิวัฒนาการไปแล้ว — การวิวัฒนาการรอบถัดไปรอกติกา Q10)`);
+                log(`🌟 จบ Phase ${gameState.phase}! (${p.name} วิวัฒนาการครบแล้ว)`);
                 return;
             }
             log(`🌟 จบ Phase ${gameState.phase}! ระบบเริ่มคำนวณวิวัฒนาการร่าง...`);
 
             // กติกาเดิม (งาน C5 จะแทนด้วย 9 อาชีพ) — อ่าน/แก้ผ่าน p.base ที่เดียว
+            // ร่าง 2: เลือกสายตามสเตตัส · ร่าง 3: ⚠️ ASSUMPTION ชั่วคราว อยู่สายเดิมและได้โบนัสเดิมอีกครั้ง
+            //         จนกว่า Planner จะทำตารางอาชีพร่าง 3 (Q10: เจ้านายเลือกวิวัฒนาการทุก Phase)
             const b = p.base;
-            if(b.atk > b.def && b.atk > b.spd) {
-                p.name = `${p.classGroup} Berserker (ร่าง 2)`;
-                p.avatar = '👹';
-                b.atk += 20;
-            } else if(b.def >= b.atk) {
-                p.name = `${p.classGroup} Paladin (ร่าง 2)`;
-                p.avatar = '🛡️';
-                b.def += 15;
-            } else {
-                p.name = `${p.classGroup} Shadow (ร่าง 2)`;
-                p.avatar = '⚡';
-                b.spd += 10;
+            if (!p.line) {
+                if(b.atk > b.def && b.atk > b.spd) p.line = 'Berserker';
+                else if(b.def >= b.atk) p.line = 'Paladin';
+                else p.line = 'Shadow';
             }
-
+            const LINES = {
+                Berserker: { avatar: '👹', apply: () => { b.atk += 20; } },
+                Paladin:   { avatar: '🛡️', apply: () => { b.def += 15; } },
+                Shadow:    { avatar: '⚡', apply: () => { b.spd += 10; } }
+            };
+            LINES[p.line].apply();
             p.evolutions++;
-            log(`✨ ร่างใหม่ของคุณคือ: [${p.name}] !! โบนัสสเตตัสเพิ่มขึ้นมหาศาล`);
+            const form = p.evolutions + 1;
+            p.name = `${p.classGroup} ${p.line} (ร่าง ${form})`;
+            p.avatar = LINES[p.line].avatar;
+            log(`✨ ร่างใหม่ของคุณคือ: [${p.name}] !! โบนัสสเตตัสเพิ่มขึ้นมหาศาล · กระเป๋าขยายเป็น ${bagCapacity(p)} ช่อง`);
         }
 
         function triggerTournament() {
@@ -530,6 +689,7 @@
 
         function updateInventoryUI() {
             const container = document.getElementById('inventory-list');
+            document.getElementById('bag-count').innerText = `${gameState.inventory.length}/${bagCapacity(gameState.player)}`;
             if(gameState.inventory.length === 0) {
                 container.innerHTML = `<span class="text-xs text-slate-500 self-center">ไม่มีไอเทมหรือ Skill Book ในกระเป๋า</span>`;
                 return;
@@ -539,9 +699,15 @@
             gameState.inventory.forEach((item, index) => {
                 const el = document.createElement('div');
                 el.className = 'text-xs p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2';
+                const sk = item.type === 'book' ? SKILL_DB[item.skillId] : null;
+                const dis = gameState.inBattle ? 'disabled' : '';
+                const learnBtns = sk ? validSlots(sk).map(slot =>
+                    `<button ${dis} onclick="learnSkill(${index}, ${slot})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน → ${SLOT_NAMES[slot]}</button>`
+                ).join('') : '';
                 el.innerHTML = `
-                    <span>📖 ${item.name}</span>
-                    <button onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px]">ขาย (${item.price}G)</button>
+                    <span>${sk && sk.kind === 'ultimate' ? '📕' : '📖'} ${item.name}</span>
+                    ${learnBtns}
+                    <button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>
                 `;
                 container.appendChild(el);
             });
