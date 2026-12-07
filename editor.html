@@ -30,6 +30,7 @@
     <div class="flex-1"></div>
     <button onclick="runSim()" class="bg-purple-600 hover:bg-purple-500 px-3 py-1.5 rounded font-bold">⚔️ จำลองการสู้</button>
     <button onclick="saveGameData()" class="bg-sky-600 hover:bg-sky-500 px-3 py-1.5 rounded font-bold" title="บันทึกตัวเลขทั้งหมดเป็นไฟล์ data/game-data.js ที่เกมอ่าน">💾 บันทึก game-data.js</button>
+    <button onclick="openGh()" class="bg-gray-100 hover:bg-white text-slate-900 px-3 py-1.5 rounded font-bold" title="บันทึก data/game-data.js ขึ้น GitHub โดยตรง">⬆️ บันทึกขึ้น GitHub</button>
     <button onclick="playtest()" class="bg-green-600 hover:bg-green-500 px-3 py-1.5 rounded font-bold">▶ ลองเล่นด้วยค่านี้</button>
     <button onclick="downloadCsv(current)" class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded">📥 CSV ตารางนี้</button>
     <button onclick="downloadAllCsv()" class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded">📦 CSV ทุกตาราง</button>
@@ -73,6 +74,35 @@
     </main>
 </div>
 
+<div id="gh-modal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-600 rounded-lg p-4 w-full max-w-xl max-h-full overflow-y-auto">
+        <div class="flex items-center mb-2"><h3 class="font-bold text-lg flex-1">⬆️ บันทึกขึ้น GitHub</h3><button onclick="closeGh()" class="text-xl px-2">✕</button></div>
+        <p class="text-xs text-slate-300 mb-2">บันทึกไฟล์ <code>data/game-data.js</code> ลง GitHub โดยตรง ถ้าบันทึกลง <b>main</b> เกมบน GitHub Pages จะใช้ค่าใหม่ภายในราว 1–2 นาที</p>
+        <details class="mb-3 text-xs text-slate-300 bg-slate-900 rounded p-2"><summary class="cursor-pointer font-bold">ครั้งแรก: สร้าง token (ทำครั้งเดียว)</summary>
+            <ol class="list-decimal pl-5 mt-1 space-y-1">
+                <li>เปิด <a class="text-sky-400 underline" target="_blank" href="https://github.com/settings/personal-access-tokens/new">GitHub › Fine-grained token ใหม่</a></li>
+                <li>ตั้งชื่อ เช่น "Evo Data Editor" และเลือกวันหมดอายุ</li>
+                <li>Repository access: เลือก <b>Only select repositories</b> แล้วเลือก <b>Evo_Duelist</b> เท่านั้น</li>
+                <li>Permissions › Repository permissions › <b>Contents: Read and write</b> (อย่างอื่นไม่ต้องเปิด)</li>
+                <li>กด Generate token แล้วคัดลอกมาวางด้านล่าง</li>
+            </ol>
+            <p class="mt-1 text-amber-300">token เก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งไปที่อื่นนอกจาก GitHub · ถ้าใช้เครื่องร่วมกับคนอื่น อย่าติ๊ก "จำ token"</p>
+        </details>
+        <label class="block text-xs mb-1">Token <input id="gh-token" type="password" autocomplete="off" class="w-full bg-slate-900 rounded px-2 py-1 mt-0.5 font-mono"></label>
+        <label class="text-xs flex items-center gap-1 mb-2"><input id="gh-remember" type="checkbox"> จำ token ไว้ในเบราว์เซอร์นี้</label>
+        <div class="flex gap-2 mb-2">
+            <label class="text-xs flex-1">Repository <input id="gh-repo" class="w-full bg-slate-900 rounded px-2 py-1 mt-0.5 font-mono"></label>
+            <label class="text-xs w-32">Branch <input id="gh-branch" class="w-full bg-slate-900 rounded px-2 py-1 mt-0.5 font-mono"></label>
+        </div>
+        <label class="block text-xs mb-3">ข้อความบันทึก (commit message) <textarea id="gh-msg" rows="4" class="w-full bg-slate-900 rounded px-2 py-1 mt-0.5 text-xs"></textarea></label>
+        <div class="flex items-center gap-2">
+            <button id="gh-go" onclick="pushToGitHub()" class="bg-green-600 hover:bg-green-500 px-3 py-1.5 rounded font-bold">บันทึกขึ้น GitHub</button>
+            <button onclick="forgetToken()" class="bg-slate-700 hover:bg-slate-600 px-2 py-1.5 rounded text-xs">ลืม token</button>
+            <span id="gh-status" class="text-xs text-slate-300"></span>
+        </div>
+    </div>
+</div>
+
 <div id="toast" class="hidden fixed bottom-4 right-4 bg-slate-700 border border-slate-500 px-4 py-2 rounded shadow-lg max-w-md"></div>
 
 <script>
@@ -107,6 +137,7 @@ const TABLES = [
 ];
 const byPath = Object.fromEntries(TABLES.map(t => [t.path, t]));
 const DRAFT_KEY = 'evoEditorDraft';
+let loadedDataText = null, highlight = null, lastIssues = [];
 let gameHtml = '', dataFrame = null, current = TABLES[0].path, gameNotes = {};
 
 // ---------- แปลงตาราง ↔ แถวข้อความ ----------
@@ -251,7 +282,10 @@ async function boot() {
         try {
             const r = await fetch(url, { cache: 'no-store' });
             const html = r.ok ? await r.text() : '';
-            if (html.includes('id="dev-data"')) return startWith(html);
+            if (html.includes('id="dev-data"')) {
+                try { const d = await fetch('data/game-data.js', { cache: 'no-store' }); if (d.ok) loadedDataText = await d.text(); } catch (e) { /* ไม่เป็นไร */ }
+                return startWith(html);
+            }
         } catch (e) { /* file:// อ่านไม่ได้ ให้เลือกไฟล์เอง */ }
     }
     setStatus('เลือกไฟล์เกมด้านล่าง');
@@ -308,7 +342,8 @@ function renderTable() {
     m.rows.forEach((r, i) => {
         const keyCell = t.kind === 'settings' ? `<td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${esc(r.key)}</td>`
             : `<td class="px-1"><input class="cell font-mono ${keyClass(m, r, i)}" value="${esc(r.key)}" onchange="editKey(${i}, this.value)"></td>`;
-        html += `<tr class="border-t border-slate-800 ${r.orig ? '' : 'added'}">${keyCell}${cols.map(c => {
+        const hl = highlight && highlight.path === current && highlight.key === r.key;
+        html += `<tr class="border-t border-slate-800 ${r.orig ? '' : 'added'} ${hl ? 'hl outline outline-2 outline-green-400' : ''}">${keyCell}${cols.map(c => {
             const col = colOf(m, t, r, c.name), v = r.cells[c.name] ?? '';
             const bad = !parseCell(v, col).ok, ch = !r.orig || v !== r.orig[c.name];
             const hint = col.types.has('array') ? 'รายการ คั่นด้วย |' : col.types.has('number') ? 'ตัวเลข' : col.types.has('boolean') ? 'true / false' : 'ข้อความ';
@@ -362,18 +397,27 @@ function issues() {
     TABLES.forEach(t => { if (valueOf(t.path) === null) out.push({ bad: true, msg: `${t.title} (${t.path}): มีช่องสีแดง (ค่าผิดรูปแบบ ช่องจำเป็นว่าง หรือ key ซ้ำ/ว่าง)` }); });
     const v = Object.fromEntries(TABLES.map(t => [t.path, valueOf(t.path) || original[t.path]]));
     const skills = v.SKILL_DB, ranks = v['SHOP.RANKS'];
-    const need = (cond, msg) => { if (!cond) out.push({ bad: false, msg }); };
-    Object.entries(v.CLASS_DATA).forEach(([k, c]) => need(skills[c.skill], `CLASS_DATA.${k}: ไม่มีสกิล "${c.skill}" ใน SKILL_DB`));
+    // fix = ปุ่มเพิ่มแถวที่ขาดในอีกตาราง (คัดลอกค่าจากแถวตัวอย่าง from แล้วแก้ set)
+    const need = (cond, msg, fix) => { if (!cond) out.push({ bad: false, msg, fix }); };
+    const firstKey = (obj, pred = () => true) => Object.keys(obj || {}).find(k => pred(obj[k])) || Object.keys(obj || {})[0];
+    const skillFix = id => id && { label: `เพิ่มสกิล ${id} ใน SKILL_DB`, path: 'SKILL_DB', key: id,
+        from: firstKey(skills, s => s.kind === 'normal' && s.mode === 'active'), set: { name: id } };
+    Object.entries(v.CLASS_DATA).forEach(([k, c]) => need(skills[c.skill], `CLASS_DATA.${k}: ไม่มีสกิล "${c.skill}" ใน SKILL_DB`, skillFix(c.skill)));
     Object.entries(v.CLASS_LV2).forEach(([k, c]) => {
-        need(skills[c.skill], `CLASS_LV2.${k}: ไม่มีสกิล "${c.skill}" ใน SKILL_DB`);
-        need(v.CLASS_DATA[c.line], `CLASS_LV2.${k}: ไม่มีสาย "${c.line}" ใน CLASS_DATA`);
+        need(skills[c.skill], `CLASS_LV2.${k}: ไม่มีสกิล "${c.skill}" ใน SKILL_DB`, skillFix(c.skill));
+        need(v.CLASS_DATA[c.line], `CLASS_LV2.${k}: ไม่มีสาย "${c.line}" ใน CLASS_DATA`,
+            c.line && { label: `เพิ่มสาย ${c.line} ใน CLASS_DATA`, path: 'CLASS_DATA', key: c.line, from: firstKey(v.CLASS_DATA), set: { name: c.line } });
     });
-    Object.entries(v.EVOLUTION.TABLE || {}).forEach(([line, m]) => Object.entries(m).forEach(([s, cls]) => need(v.CLASS_LV2[cls], `EVOLUTION.TABLE.${line}.${s}: ไม่มีอาชีพ "${cls}" ใน CLASS_LV2`)));
+    Object.entries(v.EVOLUTION.TABLE || {}).forEach(([line, m]) => Object.entries(m).forEach(([s, cls]) => need(v.CLASS_LV2[cls], `EVOLUTION.TABLE.${line}.${s}: ไม่มีอาชีพ "${cls}" ใน CLASS_LV2`,
+        cls && { label: `เพิ่มอาชีพ ${cls} ใน CLASS_LV2`, path: 'CLASS_LV2', key: cls, from: firstKey(v.CLASS_LV2, c => c.line === line), set: { line } })));
     Object.entries(v['SHOP.ITEMS']).forEach(([k, it]) => {
-        need(skills[k], `SHOP.ITEMS.${k}: ไม่มีสกิลนี้ใน SKILL_DB`);
-        need(ranks[it.rank], `SHOP.ITEMS.${k}: ไม่มี rank "${it.rank}" ใน SHOP.RANKS`);
+        need(skills[k], `SHOP.ITEMS.${k}: ไม่มีสกิลนี้ใน SKILL_DB`, skillFix(k));
+        need(ranks[it.rank], `SHOP.ITEMS.${k}: ไม่มี rank "${it.rank}" ใน SHOP.RANKS`,
+            it.rank && { label: `เพิ่ม rank ${it.rank} ใน SHOP.RANKS`, path: 'SHOP.RANKS', key: it.rank, from: Object.keys(ranks).pop() });
     });
-    Object.keys(v.SKILL_LEARN).forEach(k => need(skills[k], `SKILL_LEARN.${k}: ไม่มีสกิลนี้ใน SKILL_DB`));
+    Object.keys(v.SKILL_LEARN).forEach(k => need(skills[k], `SKILL_LEARN.${k}: ไม่มีสกิลนี้ใน SKILL_DB`, skillFix(k)));
+    if (v.SUMMON_DB) Object.entries(skills).forEach(([k, sk]) => { if (sk.summon) need(v.SUMMON_DB[sk.summon], `SKILL_DB.${k}: ไม่มีตัวช่วย "${sk.summon}" ใน SUMMON_DB`,
+        { label: `เพิ่ม ${sk.summon} ใน SUMMON_DB`, path: 'SUMMON_DB', key: sk.summon, from: firstKey(v.SUMMON_DB), set: { name: sk.summon } }); });
     Object.entries(skills).forEach(([k, s]) => {
         need(['normal', 'ultimate'].includes(s.kind), `SKILL_DB.${k}: kind ต้องเป็น normal หรือ ultimate`);
         need(['active', 'passive'].includes(s.mode), `SKILL_DB.${k}: mode ต้องเป็น active หรือ passive`);
@@ -382,22 +426,45 @@ function issues() {
         if (s.mode === 'active' && s.kind === 'ultimate') need(typeof s.gauge === 'number', `SKILL_DB.${k}: Ultimate active ต้องมี gauge`);
         if (s.mode === 'passive') need(isObj(s.bonus), `SKILL_DB.${k}: passive ต้องมี bonus.* อย่างน้อย 1 ค่า`);
         need(typeof s.price === 'number', `SKILL_DB.${k}: ต้องมี price`);
-        need(v['SHOP.ITEMS'][k], `SKILL_DB.${k}: ยังไม่อยู่ใน SHOP.ITEMS (ร้านไม่ขาย · ดรอปนับเป็น rank C)`);
+        need(v['SHOP.ITEMS'][k], `SKILL_DB.${k}: ยังไม่อยู่ใน SHOP.ITEMS (ร้านไม่ขาย · ดรอปนับเป็น rank C)`,
+            { label: `เพิ่ม ${k} ในร้าน (SHOP.ITEMS, rank C)`, path: 'SHOP.ITEMS', key: k, from: null, set: { rank: 'C' } });
     });
     const slots = ['weapon', 'body', 'hands', 'shoes', 'ring', 'necklace'];
     Object.entries(v.EQUIP_DB).forEach(([k, e]) => {
         need(slots.includes(e.slot), `EQUIP_DB.${k}: slot ต้องเป็น ${slots.join('/')}`);
         need(isObj(e.stats), `EQUIP_DB.${k}: ต้องมี stats.* อย่างน้อย 1 ค่า`);
     });
-    for (let p = 1; p <= 3; p++) for (let s = 1; s <= 3; s++) need(v.ENEMY_TABLE[`${p}-${s}`], `ENEMY_TABLE: ขาดด่าน ${p}-${s} (เกมมี 3 Phase × 3 ด่าน)`);
+    for (let p = 1; p <= 3; p++) for (let s = 1; s <= 3; s++) need(v.ENEMY_TABLE[`${p}-${s}`], `ENEMY_TABLE: ขาดด่าน ${p}-${s} (เกมมี 3 Phase × 3 ด่าน)`,
+        { label: `เพิ่มด่าน ${p}-${s}`, path: 'ENEMY_TABLE', key: `${p}-${s}`, from: Object.keys(v.ENEMY_TABLE).filter(k => k < `${p}-${s}`).pop() || firstKey(v.ENEMY_TABLE) });
     Object.keys(v.ENEMY_TABLE).forEach(k => need(/^[1-3]-[1-3]$/.test(k), `ENEMY_TABLE.${k}: เกมไม่ใช้ด่านนี้ (ใช้ 1-1 ถึง 3-3)`));
     return out;
 }
 function renderIssues() {
-    const list = issues();
+    const list = lastIssues = issues();
     document.getElementById('issues').innerHTML = list.length
-        ? `<div class="p-2 rounded bg-slate-800 border border-slate-700"><div class="font-bold mb-1">⚠️ ตรวจข้อมูล (${list.length})</div>${list.map(x => `<div class="${x.bad ? 'text-red-400' : 'text-yellow-300'}">• ${esc(x.msg)}</div>`).join('')}</div>`
+        ? `<div class="p-2 rounded bg-slate-800 border border-slate-700"><div class="font-bold mb-1">⚠️ ตรวจข้อมูล (${list.length})</div>${list.map((x, i) => `<div class="${x.bad ? 'text-red-400' : 'text-yellow-300'} flex flex-wrap items-center gap-2 py-0.5">• ${esc(x.msg)}${x.fix
+            ? ` <button onclick="applyFix(${i})" class="bg-green-700 hover:bg-green-600 text-white text-[11px] px-2 py-0.5 rounded" title="เพิ่มแถวโดยคัดลอกค่าจาก ${esc(x.fix.from || '(ว่าง)')} แล้วไปแก้ต่อที่ตารางนั้น">➕ ${esc(x.fix.label)}</button>` : ''}</div>`).join('')}</div>`
         : '<div class="text-green-400 text-xs">✔ ข้อมูลอ้างอิงครบ</div>';
+}
+// เพิ่มแถวที่ขาด: คัดลอกค่าจากแถวตัวอย่าง (fix.from) แล้วเปิดตารางนั้นให้แก้ต่อ (แถวใหม่มีกรอบเขียว)
+function applyFix(i) {
+    const f = lastIssues[i] && lastIssues[i].fix;
+    if (!f || !model[f.path]) return;
+    const m = model[f.path];
+    if (!m.rows.some(r => r.key === f.key)) {
+        const src = m.rows.find(r => r.key === f.from);
+        const cells = {}; m.cols.forEach(c => { cells[c.name] = src ? (src.cells[c.name] ?? '') : ''; });
+        Object.entries(f.set || {}).forEach(([c, val]) => { if (c in cells) cells[c] = String(val); });
+        const row = { key: f.key, cells, orig: null };
+        // ด่านศัตรูเรียงตามลำดับ (วางต่อจากด่านก่อนหน้า) · ตารางอื่นต่อท้าย
+        const at = f.path === 'ENEMY_TABLE' ? m.rows.findIndex(r => r.key > f.key) : -1;
+        if (at < 0) m.rows.push(row); else m.rows.splice(at, 0, row);
+        syncId(m, row);
+    }
+    current = f.path; highlight = { path: f.path, key: f.key };
+    changed();
+    toast(`เพิ่ม ${f.key} ใน ${f.path} แล้ว${f.from ? ` (คัดลอกค่าจาก ${f.from})` : ''} · แก้ค่าในแถวกรอบเขียวได้เลย`);
+    const el = document.querySelector('tr.hl'); if (el) el.scrollIntoView({ block: 'center' });
 }
 
 // ---------- รายการแก้ไข ----------
@@ -527,6 +594,78 @@ async function saveGameData() {
         }
         toast('บันทึกแล้ว: วางทับ data/game-data.js ในโฟลเดอร์เกม (หรืออัปโหลดขึ้น GitHub) เกมจะใช้ค่าใหม่ทันที');
     } catch (e) { if (e.name !== 'AbortError') toast('บันทึกไม่สำเร็จ: ' + e.message); }
+}
+
+// ---------- บันทึกขึ้น GitHub (GitHub REST API + fine-grained token ที่ผู้ใช้วางเอง) ----------
+// token เก็บใน localStorage (ถ้าติ๊กจำ) หรือ sessionStorage (ปิดแท็บแล้วหาย) · ส่งไปที่ api.github.com เท่านั้น
+const GH = { TOKEN_KEY: 'evoGhToken', CONF_KEY: 'evoGhConf', FILE: 'data/game-data.js', DEFAULT_REPO: 'GSGunN/Evo_Duelist', DEFAULT_BRANCH: 'main' };
+const b64encode = t => btoa(unescape(encodeURIComponent(t)));
+const b64decode = b => decodeURIComponent(escape(atob(String(b).replace(/\s/g, ''))));
+function openGh() {
+    if (issues().some(x => x.bad)) return toast('ยังมีช่องสีแดง แก้ก่อนบันทึก');
+    const conf = JSON.parse(localStorage.getItem(GH.CONF_KEY) || '{}');
+    const saved = localStorage.getItem(GH.TOKEN_KEY);
+    document.getElementById('gh-token').value = saved || sessionStorage.getItem(GH.TOKEN_KEY) || '';
+    document.getElementById('gh-remember').checked = !!saved;
+    document.getElementById('gh-repo').value = conf.repo || GH.DEFAULT_REPO;
+    document.getElementById('gh-branch').value = conf.branch || GH.DEFAULT_BRANCH;
+    const lines = changeLines();
+    document.getElementById('gh-msg').value = `Data Editor: ${lines.length ? lines.length + ' changes' : 'save game data'}\n\n${lines.map(l => '- ' + l).join('\n')}`;
+    document.getElementById('gh-status').innerText = lines.length ? '' : 'ยังไม่มีการแก้ไข';
+    document.getElementById('gh-modal').classList.remove('hidden');
+}
+function closeGh() { document.getElementById('gh-modal').classList.add('hidden'); }
+function forgetToken() {
+    localStorage.removeItem(GH.TOKEN_KEY); sessionStorage.removeItem(GH.TOKEN_KEY);
+    document.getElementById('gh-token').value = ''; document.getElementById('gh-remember').checked = false;
+    toast('ลบ token ออกจากเบราว์เซอร์นี้แล้ว');
+}
+async function ghApi(token, url, opts = {}) {
+    const r = await fetch('https://api.github.com' + url, { ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) {
+        const why = { 401: 'token ไม่ถูกต้องหรือหมดอายุ', 403: 'token ไม่มีสิทธิ์เขียน (ต้องเปิด Contents: Read and write)', 404: 'ไม่พบ repository / branch / ไฟล์ หรือ token ไม่ได้เลือก repository นี้', 409: 'ไฟล์บน GitHub ถูกแก้พร้อมกัน ลองใหม่อีกครั้ง', 422: 'ข้อมูลไม่ถูกต้อง (branch อาจไม่มีอยู่)' }[r.status];
+        throw new Error(`${why || 'GitHub ตอบ ' + r.status}${body.message ? ' · ' + body.message : ''}`);
+    }
+    return body;
+}
+async function pushToGitHub() {
+    const st = document.getElementById('gh-status'), btn = document.getElementById('gh-go');
+    const token = document.getElementById('gh-token').value.trim();
+    const repo = document.getElementById('gh-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, '');
+    const branch = document.getElementById('gh-branch').value.trim() || GH.DEFAULT_BRANCH;
+    const message = document.getElementById('gh-msg').value.trim() || 'Data Editor: save game data';
+    if (!token) return (st.innerText = 'ใส่ token ก่อน');
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return (st.innerText = 'Repository ต้องเป็นแบบ owner/name');
+    if (document.getElementById('gh-remember').checked) localStorage.setItem(GH.TOKEN_KEY, token);
+    else { localStorage.removeItem(GH.TOKEN_KEY); sessionStorage.setItem(GH.TOKEN_KEY, token); }
+    localStorage.setItem(GH.CONF_KEY, JSON.stringify({ repo, branch }));
+    btn.disabled = true;
+    try {
+        st.innerText = 'กำลังอ่านไฟล์บน GitHub...';
+        const path = `/repos/${repo}/contents/${GH.FILE}`;
+        const cur = await ghApi(token, `${path}?ref=${encodeURIComponent(branch)}`);
+        const remote = b64decode(cur.content);
+        const text = await gameDataText();
+        if (remote === text) { st.innerText = 'ไฟล์บน GitHub ตรงกับค่านี้อยู่แล้ว ไม่ต้องบันทึก'; return; }
+        // มีคนแก้ไฟล์บน GitHub หลังจากเปิดหน้านี้ → ถามก่อนเขียนทับ
+        if (loadedDataText !== null && remote !== loadedDataText &&
+            !confirm('ไฟล์ data/game-data.js บน GitHub ถูกแก้หลังจากคุณเปิดหน้านี้\nถ้าบันทึกต่อ ค่าที่คนอื่นแก้จะถูกเขียนทับ\n\nบันทึกทับเลยไหม? (ยกเลิก = ไม่บันทึก แล้วรีเฟรชหน้าเพื่อโหลดค่าล่าสุด)')) { st.innerText = 'ยกเลิกแล้ว'; return; }
+        st.innerText = 'กำลังบันทึก...';
+        const res = await ghApi(token, path, { method: 'PUT', body: JSON.stringify({ message, content: b64encode(text), sha: cur.sha, branch }) });
+        loadedDataText = text;
+        // ค่าที่บันทึกแล้วกลายเป็น "ค่าเดิม" ใหม่ของหน้านี้
+        dataFrame.contentWindow.EvoDevData.apply({ entries: entries() });
+        TABLES.forEach(t => { original[t.path] = JSON.parse(JSON.stringify(dataFrame.contentWindow.EvoDevData.resolve(t.path))); model[t.path] = buildModel(t.path, original[t.path]); });
+        localStorage.removeItem(DRAFT_KEY);
+        Object.keys(baseCache).forEach(k => delete baseCache[k]);
+        renderAll();
+        const url = res.commit && res.commit.html_url;
+        st.innerHTML = `✔ บันทึกแล้ว${url ? ` · <a class="text-sky-400 underline" target="_blank" href="${esc(url)}">ดู commit</a>` : ''}${branch === 'main' ? ' · เกมบน Pages จะอัปเดตในราว 1–2 นาที' : ''}`;
+        toast('บันทึกขึ้น GitHub แล้ว');
+    } catch (err) {
+        st.innerText = '✖ ' + err.message;
+    } finally { btn.disabled = false; }
 }
 
 // ---------- ลองเล่น ----------
