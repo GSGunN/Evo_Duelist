@@ -78,17 +78,17 @@ window.EVO_GAME_DATA = {
     "fireball": {"classes": ["Mage"]},
     "quick_strike": {"weapons": ["dagger"]},
     "power_smash": {"weapons": ["sword"]},
-    "sharp_edge": {"weapons": ["dagger"]},
-    "iron_skin": {"classes": ["Warrior"]},
+    "sharp_edge": {},
+    "iron_skin": {},
     "omega_buster": {},
-    "meteor_fall": {"classes": ["Mage"]},
-    "last_stand": {"classes": ["Warrior"]},
-    "power_slash": {"weapons": ["sword", "dagger"]},
-    "holy_strike": {"classes": ["Paladin"]},
-    "sword_qi": {"classes": ["WuxiaHero"]},
-    "fire_tornado": {"classes": ["Archmage"]},
-    "guardian_bolt": {"classes": ["Warden"]},
-    "curse_bolt": {"classes": ["Warlock"]},
+    "meteor_fall": {},
+    "last_stand": {},
+    "power_slash": {"weapons": ["sword"]},
+    "holy_strike": {"weapons": ["sword"]},
+    "sword_qi": {"weapons": ["sword"]},
+    "fire_tornado": {"classes": ["Mage"]},
+    "guardian_bolt": {"classes": ["Mage"]},
+    "curse_bolt": {"classes": ["Mage"]},
     "shadow_strike": {"weapons": ["dagger"]},
     "execute": {"weapons": ["dagger"]},
     "riposte_thrust": {"weapons": ["sword", "dagger"]}
@@ -132,28 +132,23 @@ window.EVO_GAME_DATA = {
   },
   "MONSTER_DB": {
     "slime": {"name": "Slime", "avatar": "🟢", "tier": "weak", "hpMult": 0.4, "atkMult": 0.4, "defMult": 0.5, "spdMult": 0.8, "reward": 0.5},
-    "goblin": {"name": "Goblin", "avatar": "👺", "tier": "weak", "hpMult": 0.35, "atkMult": 0.5, "defMult": 0.6, "spdMult": 1.0, "reward": 0.5},
+    "goblin": {"name": "Goblin", "avatar": "👺", "tier": "weak", "hpMult": 0.35, "atkMult": 0.5, "defMult": 0.6, "spdMult": 1, "reward": 0.5},
     "bat": {"name": "Bat", "avatar": "🦇", "tier": "weak", "hpMult": 0.3, "atkMult": 0.4, "defMult": 0.3, "spdMult": 1.4, "reward": 0.5},
-    "orc": {"name": "Orc", "avatar": "👹", "tier": "medium", "hpMult": 0.8, "atkMult": 0.8, "defMult": 1.0, "spdMult": 0.9, "reward": 1},
-    "skeleton": {"name": "Skeleton", "avatar": "💀", "tier": "medium", "hpMult": 0.7, "atkMult": 0.9, "defMult": 0.9, "spdMult": 1.0, "reward": 1, "status": {"id": "poison", "chance": 0.2}}
+    "orc": {"name": "Orc", "avatar": "👹", "tier": "medium", "hpMult": 0.8, "atkMult": 0.8, "defMult": 1, "spdMult": 0.9, "reward": 1},
+    "skeleton": {"name": "Skeleton", "avatar": "💀", "tier": "medium", "hpMult": 0.5, "atkMult": 0.9, "defMult": 0.6, "spdMult": 1, "reward": 1, "status": {"id": "poison", "chance": 0.2}},
+    "dragon": {"name": "Dragon", "avatar": "🐉", "tier": "medium", "hpMult": 0.6, "atkMult": 1.2, "defMult": 1, "spdMult": 0.7, "reward": 1.2, "status": {"id": "burn", "chance": 0.3}}
   },
   "ENCOUNTERS": {
     "1": {"weakMin": 1, "weakMax": 2, "mediumMin": 0, "mediumMax": 0},
     "2": {"weakMin": 1, "weakMax": 1, "mediumMin": 1, "mediumMax": 1},
-    "3": {"weakMin": 1, "weakMax": 2, "mediumMin": 1, "mediumMax": 1}
+    "3": {"weakMin": 1, "weakMax": 1, "mediumMin": 1, "mediumMax": 2}
   },
   "SUMMON_DB": {
     "stone_golem": {"name": "Stone Golem", "avatar": "🗿", "hp": 80, "atk": 8, "def": 10, "spd": 2, "provoke": 80, "duration": 15},
     "fire_spirit": {"name": "Fire Spirit", "avatar": "🔥", "hp": 40, "atk": 14, "def": 0, "spd": 4, "provoke": 20, "duration": 12, "status": {"id": "burn", "chance": 0.3}}
   },
   "STATUS": {
-    "DB": {
-      "sleep": {"name": "Sleep", "icon": "💤", "duration": 3},
-      "poison": {"name": "Poison", "icon": "☠️", "duration": 6, "tick": 1, "pctMaxHp": 0.02},
-      "burn": {"name": "Burn", "icon": "🔥", "duration": 4, "tick": 1, "atkPct": 0.25},
-      "frost": {"name": "Frost", "icon": "❄️", "duration": 5, "slow": 0.4},
-      "death": {"name": "Death", "icon": "💀", "stacksToKill": 2}
-    },
+    "DB": {"sleep": {"name": "Sleep", "icon": "💤", "duration": 3}, "poison": {"name": "Poison", "icon": "☠️", "duration": 6, "tick": 1, "pctMaxHp": 0.02}, "burn": {"name": "Burn", "icon": "🔥", "duration": 4, "tick": 1, "atkPct": 0.25}, "frost": {"name": "Frost", "icon": "❄️", "duration": 5, "tick": 1, "atkPct": 0.1, "slow": 0.4}, "death": {"name": "Death", "icon": "💀", "duration": 5, "stacksToKill": 2}},
     "BOSS_IMMUNE": ["death"]
   },
   "BAG": {"START_SLOTS": 6, "SLOTS_PER_EVOLUTION": 3},
