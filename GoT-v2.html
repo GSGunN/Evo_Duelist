@@ -235,9 +235,17 @@
             <div id="prep-shop" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800">
                     <!-- E1: ร้านค้า (สินค้าสุ่มใหม่ทุกด่าน แยกตาม Class สุ่มตาม rank) -->
+                    <div class="flex gap-1 mb-2 text-xs"><button id="shop-sub-normal" onclick="shopSub('normal')" class="px-3 py-1 rounded bg-slate-700 text-amber-300 font-bold">🛒 ร้านทั่วไป</button><button id="shop-sub-secret" onclick="shopSub('secret')" class="px-3 py-1 rounded bg-slate-900/60 text-slate-400 hover:text-slate-200">🎲 Secret Item</button></div>
+                    <div id="shop-normal">
                     <div class="flex items-center justify-between gap-2 mb-2"><h3 class="text-sm font-bold text-slate-200">🛒 ซื้อ <span class="text-xs text-slate-400 font-normal">(สุ่มใหม่ทุกด่าน · 🔒 ล็อกไว้ไม่เปลี่ยน)</span></h3><button id="btn-reroll" onclick="rerollShop()" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] font-bold disabled:opacity-40">🔄 รีโรล</button></div>
                     <div id="shop-list" class="flex flex-col gap-1 min-h-[40px]">
                         <span class="text-xs text-slate-500 self-center">เลือก Class ก่อน</span>
+                    </div>
+                    </div>
+                    <div id="shop-secret" class="hidden space-y-2 text-xs">
+                        <div class="text-slate-300">🎲 สุ่มไอเทมลับ 1 ชิ้น ได้ของระดับ Rare ขึ้นไปเสมอ (rank B / A / S) จากทั้งเกม ไม่จำกัดอาชีพ <span class="text-slate-500">(ไม่การันตีว่าอาชีพคุณจะใช้ได้)</span></div>
+                        <button id="btn-secret-roll" onclick="rollSecret()" class="fx-bounce w-full py-2 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded disabled:opacity-40">🎲 สุ่ม Secret Item</button>
+                        <div id="secret-last" class="p-2 bg-slate-800 border border-slate-700 rounded text-slate-500">ยังไม่ได้สุ่ม</div>
                     </div>
                 </div>
                 <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800">
@@ -602,6 +610,8 @@
         const SHOP = {
             SLOTS: 3,                                   // จำนวน Skill Book ต่อด่าน
             EQUIP_SLOTS: 3,                             // C4: จำนวนอุปกรณ์ต่อด่าน ⚠️
+            SECRET_COST: 200,                           // Secret Item ต่อการสุ่ม 1 ครั้ง (เจ้านาย)
+            SECRET_RANKS: { B: 60, A: 30, S: 10 },      // "Rare ขึ้นไป" ⚠️ ASSUMPTION: Rare = rank B ขึ้นไป · น้ำหนักสุ่ม 60/30/10 (สกิลไม่มี rank S จึงได้ B/A)
             REROLL_COST: 20,                            // ราคารีโรลร้าน (เจ้านายไม่ได้ระบุ ⚠️ ASSUMPTION · ตั้ง 0 = ฟรี)
             RANKS: {
                 C: { weight: 60, price: 30 },           // โอกาสสัมพัทธ์ 60 : 30 : 10
@@ -684,6 +694,42 @@
             gameState.shop = refreshShop(p.classGroup, gameState.shop);
             log(`🔄 รีโรลร้านค้า -${SHOP.REROLL_COST}G (ของที่ล็อกไว้ ${gameState.shop.filter(i => i.locked).length} ชิ้นไม่เปลี่ยน)`);
             updateUI();
+            return true;
+        }
+        // Secret Item (เจ้านาย 2026-12-07): 200G ต่อครั้ง ได้ของสุ่ม 1 ชิ้นเข้ากระเป๋า (สกิลหรืออุปกรณ์ 50/50 ⚠️)
+        // ไม่จำกัดอาชีพ และไม่การันตีว่าใช้ได้ (อุปกรณ์ผูกอาชีพของมันตามเดิม · อุปกรณ์ "ทุกอาชีพ" rank B ขึ้นไปผูกกับอาชีพผู้สุ่ม)
+        function rollSecretItem(owner, rng = Math.random) {
+            if (rng() < 0.5) {
+                const byRank = {};
+                Object.keys(SKILL_DB).forEach(id => { const rk = (SHOP.ITEMS[id] || {}).rank || 'C'; if (SHOP.SECRET_RANKS[rk]) (byRank[rk] = byRank[rk] || []).push(id); });
+                const w = {}; Object.keys(SHOP.SECRET_RANKS).forEach(rk => { if (byRank[rk]) w[rk] = SHOP.SECRET_RANKS[rk]; });
+                const ids = byRank[pickWeighted(w, rng)];
+                return makeSkillBook(ids[Math.floor(rng() * ids.length)]);
+            }
+            const ids = Object.keys(EQUIP_DB);
+            return makeEquip(ids[Math.floor(rng() * ids.length)], pickWeighted(SHOP.SECRET_RANKS, rng), owner);
+        }
+        function rollSecret() {
+            const p = gameState.player;
+            if (!p || gameState.inBattle) return false;
+            if (gameState.gold < SHOP.SECRET_COST) { log(`❌ ทองไม่พอสุ่ม Secret Item (${gameState.gold}/${SHOP.SECRET_COST}G)`); return false; }
+            if (gameState.inventory.length >= bagCapacity(p)) { log('❌ กระเป๋าเต็ม สุ่ม Secret Item ไม่ได้'); return false; }
+            gameState.gold -= SHOP.SECRET_COST;
+            const item = rollSecretItem(p.classGroup);
+            gameState.inventory.push(item);
+            gameState.secretLast = item;
+            log(`🎲 Secret Item! ได้ [${item.name}] (-${SHOP.SECRET_COST}G)`);
+            updateUI();
+            return true;
+        }
+        function shopSub(name) {
+            if (name !== 'normal' && name !== 'secret') return false;
+            gameState.shopSub = name;
+            document.getElementById('shop-normal').classList[name === 'normal' ? 'remove' : 'add']('hidden');
+            document.getElementById('shop-secret').classList[name === 'secret' ? 'remove' : 'add']('hidden');
+            const cls = on => `px-3 py-1 rounded ${on ? 'bg-slate-700 text-amber-300 font-bold' : 'bg-slate-900/60 text-slate-400 hover:text-slate-200'}`;
+            document.getElementById('shop-sub-normal').className = cls(name === 'normal');
+            document.getElementById('shop-sub-secret').className = cls(name === 'secret');
             return true;
         }
         function toggleLock(index) {
@@ -1394,6 +1440,13 @@
         function updateShopUI() {
             const box = document.getElementById('shop-list');
             const stock = gameState.shop || [];
+            const sb = document.getElementById('btn-secret-roll');
+            if (sb) {
+                sb.innerText = `🎲 สุ่ม Secret Item (${SHOP.SECRET_COST}G)`;
+                sb.disabled = !gameState.player || gameState.inBattle || gameState.gold < SHOP.SECRET_COST || gameState.inventory.length >= bagCapacity(gameState.player);
+                const last = gameState.secretLast, box = document.getElementById('secret-last');
+                if (last && box) box.innerHTML = `ล่าสุด: <b class="${itemRankClass(last)}">[${last.rank || skillRank(last.skillId)}] ${last.name}</b>${last.type === 'equip' ? ` <span class="text-slate-400">${equipStatText(last)}</span>` : ''}`;
+            }
             const rr = document.getElementById('btn-reroll');
             if (rr) { rr.innerText = SHOP.REROLL_COST ? `🔄 รีโรล (${SHOP.REROLL_COST}G)` : '🔄 รีโรล (ฟรี)'; rr.disabled = !gameState.player || gameState.inBattle || gameState.gold < SHOP.REROLL_COST; }
             if (stock.length === 0) { box.innerHTML = `<span class="text-xs text-slate-500 self-center">ของหมดแล้ว รอด่านถัดไป</span>`; return; }
@@ -1734,7 +1787,7 @@
 
         function restartGame() {
             Object.assign(gameState, { gold: 50, phase: 1, subStage: 1, playerPos: 7, player: null, enemy: null,
-                inventory: [], shop: [], inBattle: false, screen: 'class', runStats: null });
+                inventory: [], shop: [], secretLast: null, inBattle: false, screen: 'class', runStats: null });
             document.getElementById('end-modal').classList.add('hidden');
             closePrep();
             document.getElementById('combat-log').innerHTML = '';

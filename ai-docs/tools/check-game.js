@@ -567,4 +567,21 @@ run('gameState.gold = 500; buyItem(' + run('gameState.shop.findIndex(i => i.lock
 check('Shop lock: buying a locked item leaves no lock flag in the bag', run('gameState.inventory.every(i => !i.locked)'));
 }
 
+// ---------- Secret Item tab (boss 2026-12-07) ----------
+{
+newGame('Mage');
+const hidS = id => !els[id] || els[id].classList.contains('hidden');
+run('shopSub("secret")');
+check('Secret: sub-tab switches shop view', hidS('shop-normal') && !hidS('shop-secret') && run('gameState.shopSub') === 'secret');
+run('shopSub("normal")'); check('Secret: and back', !hidS('shop-normal') && hidS('shop-secret'));
+const ranksOk = (() => { let all = true, seen = new Set(); for (let n = 0; n < 400; n++) { const it = run('rollSecretItem("Mage")'); const rk = it.type === 'equip' ? it.rank : run(`skillRank('${it.skillId}')`); seen.add(rk); if (!['B', 'A', 'S'].includes(rk)) all = false; } return all && seen.has('B') && seen.has('A') && seen.has('S'); })();
+check('Secret: 400 rolls are always rank B or higher (B, A and S all appear)', ranksOk);
+check('Secret: rolls cover other classes\' items too (not class-filtered)', (() => { let other = false; for (let n = 0; n < 600 && !other; n++) { const it = run('rollSecretItem("Mage")'); if (it.type === 'equip' && it.classes && !it.classes.includes('Mage')) other = true; if (it.type === 'book' && !run(`canLearnSkill({classGroup:'Mage'}, '${it.skillId}').ok`)) other = true; } return other; })());
+run('gameState.gold = 250; gameState.inventory = []');
+check('Secret: costs 200 G and puts one item in the bag', run('rollSecret()') === true && run('gameState.gold') === 50 && run('gameState.inventory.length') === 1 && els['secret-last'].innerHTML.includes('ล่าสุด'));
+check('Secret: not enough gold -> refused', run('rollSecret()') === false && run('gameState.inventory.length') === 1);
+run('gameState.gold = 500; gameState.inventory = Array.from({length: bagCapacity(gameState.player)}, () => makeEquip("ring","C"))');
+check('Secret: full bag -> refused, no gold lost', run('rollSecret()') === false && run('gameState.gold') === 500);
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
