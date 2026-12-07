@@ -166,6 +166,15 @@ Rules for the curve:
 - Stone Golem: 80 × 8 = 640 vs Warden 180 × 32 = 5,760 → 11%, but Provoke 80 draws most enemy hits for 15 s. Tanking counts double, so treat it as about 22%.
 - Fire Spirit: 40 × 14 = 560 vs Archmage 48 × 175 = 8,400 → 7% plus burn.
 
+## 6a. AOE, support and monster skills (2026-12-07, ⚠️ ASSUMPTION)
+
+- **AOE budget:** per-target power = (ATK + dmg) × `AOE_DMG_MULT` (0.6). Against 1 foe an AOE skill is worse than a single-target skill of the same dmg; against 2 it is about 1.2×, against 3 about 1.8×. Keep AOE dmg ≤ the line's single-target skill of the same rank and CD ≥ 6 s.
+- **Support budget:** a buff's value over its CD should stay under about 15% of the caster's DPS (e.g. War Cry: +20% ATK for 6 s every 12 s ≈ +10%). Team buffs count once per ally. A support skill uses a skill slot and MP, so it is only worth it in long fights.
+- **Monster skills:** a monster skill hits `atkMult` × ATK every `cd` s. With monster SPD 2.5–5 (one action every 2–4 s), a 10 s CD means about every third action is a skill. Basic skills ≤ 1.3×, medium ≤ 1.2× (AOE ≤ 1.0×), unique ≤ 1.6× AOE.
+- **Undead revive** adds 20% / 50% / 100% of the monster's HP once. A 100% boss revive doubles the boss fight: give a boss `undead` only with lower HP.
+- Runner, 100 runs, shop bots (atk / hp / spd / mp): before this change Warrior 75/43/95/38 · Mage 51/50/97/50 · Rogue 61/62/96/54. Monster skills + escorts alone: 3–96%. Tried: Phase 2–3 ATK × 0.85 (31–100%), more stages per phase with the same table (no help: each extra stage is one more chance to lose), and **monster levels + 4 stages per phase** (chosen): Warrior 96/75/100/41 · Mage 78/74/100/52 · Rogue 90/92/100/90 (`data/runs/2026-12-07_monster-level-4stages.csv`). Watch: Wuxia Hero mp (41%) and Warlock mp (52%) under the 60% floor; all-SPD bots win 100% (SPD per point is strong, section 3a).
+- **Monster level tuning:** `GROWTH.atk` is the most sensitive knob: 1.17 → 1.18 drops the mp bots by about 20 points. Tune `LEVEL_PER_STAGE` to set how much the farm stages ramp (0.67 = the boss is the same level as with 3 stages, so the extra stage is pure farming).
+
 ## 7. Economy
 
 - Gold income over a full run ≈ 50 start + 375 from boss and mob rows, multiplied by the mob teams' summed `reward` (≈ 400–500 G in total).

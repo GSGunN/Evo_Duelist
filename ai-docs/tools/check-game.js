@@ -25,6 +25,8 @@ const newGame = cls => { timers = []; els = {}; run(`Object.assign(gameState,{ph
 // Mechanics checks use a fixed, easy enemy table (the B1 draft from before the 2026-12-07 balance pass), so flows such as
 // evolution, bag growth and the prep screen can be walked with a hero that has no gear. Difficulty is checked by runner.js
 // against ai-docs/balance-rules.md, not here.
+// flows below assume 3 stages per phase and the ENEMY_TABLE numbers; monster levels + 4 stages are checked on their own at the end
+run('PROGRESSION.STAGES_PER_PHASE = 3; gameState.maxSubStage = 3; MONSTER_LEVEL.ENABLED = false');
 const EASY_ENEMIES = { '1-1': [90, 5], '1-2': [120, 7], '1-3': [170, 9], '2-1': [200, 10], '2-2': [250, 12], '2-3': [330, 14], '3-1': [320, 14], '3-2': [380, 16], '3-3': [480, 18] };
 run(`Object.entries(${JSON.stringify(EASY_ENEMIES)}).forEach(([k, [hp, atk]]) => Object.assign(ENEMY_TABLE[k], { hp, atk }))`);
 const win = () => { run('startBattle()'); flush(); return els['battle-status'].innerText === 'ชนะการต่อสู้'; };
@@ -304,7 +306,7 @@ check('Learn: Mage cannot learn a melee-weapon skill (Riposte Thrust), book stay
 run('updateUI()');
 check('Learn: bag shows why it cannot be learned', els['skill-bag-list'].kids[0].innerHTML.includes('เรียนไม่ได้'));
 check('Learn: all-class skill (Omega Buster) is learnable by Mage', run('learnSkill(1, 3)') === true);
-check('Learn: Lv2 class skill (Fire Tornado, Archmage only) learnable by Archmage, not by a Lv1 Mage or a Warden', run('canLearnSkill({classGroup:"Mage", line:"Archmage"}, "fire_tornado").ok') && !run('canLearnSkill({classGroup:"Mage"}, "fire_tornado").ok') && !run('canLearnSkill({classGroup:"Mage", line:"Warden"}, "fire_tornado").ok'));
+check('Learn: Lv2 class skill (Crimson Rage, Berserker only) learnable by Berserker, not by a Lv1 Warrior or a Paladin', run('canLearnSkill({classGroup:"Warrior", line:"Berserker"}, "crimson_rage").ok') && !run('canLearnSkill({classGroup:"Warrior"}, "crimson_rage").ok') && !run('canLearnSkill({classGroup:"Warrior", line:"Paladin"}, "crimson_rage").ok'));
 check('Learn: class rule also accepts the Lv2 class name', run('(SKILL_LEARN.__t = { classes: ["Paladin"] }, canLearnSkill({classGroup:"Warrior", line:"Paladin"}, "__t").ok && !canLearnSkill({classGroup:"Warrior", line:"Berserker"}, "__t").ok)'));
 check('Learn: shop never offers a skill the class cannot learn', ['Warrior','Mage','Rogue'].every(c => run(`shopPool('${c}')`).every(id => run(`canLearnSkill({classGroup:'${c}'}, '${id}').ok`))));
 check('Learn: full skill detail says who can learn it', run(`skillFull(SKILL_DB.riposte_thrust).some(r => r[0] === 'ใครเรียนได้' && r[1].includes('ดาบ'))`));
@@ -789,7 +791,7 @@ for (let sd = 1; sd <= 60; sd++) {
   sizes.add(a.monsters.length);
 }
 check('Monster zone: Phase 1 = only weak (1-2), Phase 2 = 1 medium + 1 weak, Phase 3 = 1 medium + 1-2 weak (never more than 3)', okP1 && okP2 && okP3 && sizes.has(1) && sizes.has(2));
-check('Monster zone: same rng seed -> same team; boss stage stays a single ENEMY_TABLE boss', JSON.stringify(team(2, 2, 5)) === JSON.stringify(team(2, 2, 5)) && !run(`makeEnemy(1, 3, 3, { rng: Math.random }).monsters`) && run('makeEnemy(1,3).hp') === run('ENEMY_TABLE["1-3"].hp'));
+check('Monster zone: same rng seed -> same team; Phase 1 boss stage stays a single ENEMY_TABLE boss (Phase 2-3 bosses get escorts, checked below)', JSON.stringify(team(2, 2, 5)) === JSON.stringify(team(2, 2, 5)) && !run(`makeEnemy(1, 3, 3, { rng: Math.random }).monsters`) && run('makeEnemy(1,3).hp') === run('ENEMY_TABLE["1-3"].hp'));
 check('Monster zone: monster stats = stage row x multipliers; exp/gold = row x sum of rewards', (() => { const t = team(2, 1, 3), m = t.monsters[0], r = run('ENEMY_TABLE["2-1"]'), d = run(`MONSTER_DB.${m.id}`); return m.hp === Math.round(r.hp * d.hpMult) && t.hp === t.monsters.reduce((a, x) => a + x.hp, 0) && t.exp === Math.round(r.exp * t.monsters.reduce((a, x) => a + x.reward, 0)); })());
 const t3 = { name: 'Trio', avatar: 'X', hp: 90, atk: 5, def: 0, spd: 5, monsters: [{ name: 'A', avatar: 'a', hp: 30, atk: 5, def: 0, spd: 5 }, { name: 'B', avatar: 'b', hp: 30, atk: 5, def: 0, spd: 5 }, { name: 'C', avatar: 'c', hp: 30, atk: 5, def: 0, spd: 5 }] };
 const rt = run(`simulateBattle(getPlayerStats(), ${JSON.stringify(t3)}, { seed: 1 })`);
@@ -863,5 +865,56 @@ check('Prep timer: ⏸ turns it off (no countdown, no auto start)', run('toggleP
 flush();
 check('Prep timer: off -> still on the prep screen after waiting', run('gameState.screen') === 'prep' && run('gameState.runStats.fights') === 0);
 run('togglePrepTimer()'); run('BATTLE_RULES.PREP_TIMER_SEC = 0'); timers = [];
+
+// ---------- AOE + support skills + boss escort (boss, 2026-12-07) ----------
+newGame('Warrior'); hideModals(); timers = [];
+const team3 = `{ name: 'T', hp: 300, monsters: [0,1,2].map(i => ({ name: 'M' + i, avatar: 'x', hp: 100, atk: 1, def: 0, spd: 1 })) }`;
+const statsWith = (id, slot = 1) => `(() => { const s = getPlayerStats(); s.skills = s.skills.slice(); s.skills[${slot}] = SKILL_DB['${id}']; s.skillOrder = [${slot}]; s.mp = 999; return s; })()`;
+const aoe = run(`(() => { const r = simulateBattle(${statsWith('whirlwind')}, ${team3}); return r.events.filter(e => e.action === 'Whirlwind'); })()`);
+const firstT = aoe.length && aoe[0].t, sameT = aoe.filter(e => e.t === firstT);
+check('AOE: one cast hits every living foe', sameT.length === 3 && new Set(sameT.map(e => e.targetSide)).size === 3, sameT.map(e => e.targetSide).join(','));
+const single = run(`calcDamage(getPlayerStats().atk + SKILL_DB.whirlwind.dmg, { baseDefPct: 0, equipDef: 0 })`);
+check('AOE: damage per target is less than the same skill single-target (× AOE_DMG_MULT)', sameT.length && sameT[0].dmg < single && sameT[0].dmg === run(`calcDamage((getPlayerStats().atk + SKILL_DB.whirlwind.dmg) * BATTLE_RULES.AOE_DMG_MULT, { baseDefPct: 0, equipDef: 0 })`), `${sameT[0] && sameT[0].dmg} < ${single}`);
+const sup = run(`(() => { const r = simulateBattle(${statsWith('war_cry')}, ${team3}); return { s: r.events.find(e => e.kind === 'support'), hits: r.events.filter(e => e.action === 'War Cry' && !e.kind).length, basics: r.events.filter(e => e.actor === 'player' && e.action === 'โจมตีธรรมดา').map(e => [e.t, e.dmg]), end: r.events.find(e => e.kind === 'buff-end') }; })()`);
+check('Support: War Cry buffs (event), does not hit (dmg 0), buff ends after its duration', sup.s && sup.hits === 0 && sup.end && Math.abs(sup.end.t - sup.s.t - 6) < 1.01, sup.s && `${sup.s.t} -> ${sup.end && sup.end.t}`);
+const inBuff = sup.basics.find(([t]) => t > sup.s.t && t < sup.s.t + 6), afterBuff = sup.basics.find(([t]) => t >= sup.end.t);
+check('Support: ATK buff raises basic-attack damage only while it lasts', inBuff && afterBuff && inBuff[1] > afterBuff[1], `${inBuff && inBuff[1]} vs ${afterBuff && afterBuff[1]}`);
+const sh = run(`(() => { const r = simulateBattle(${statsWith('stone_skin')}, { name: 'Big', avatar: 'x', hp: 5000, atk: 40, def: 0, spd: 5 }); return r.events.filter(e => e.absorbed).length; })()`);
+check('Support: Stone Skin shield absorbs enemy hits', sh > 0, `${sh} hits absorbed`);
+const med = run(`(() => { const s = ${statsWith('meditate')}; s.hp = 1000; const r = simulateBattle(s, { name: 'Big', avatar: 'x', hp: 3000, atk: 60, def: 0, spd: 5 }, { events: false }); const s2 = getPlayerStats(); s2.hp = 1000; const r2 = simulateBattle(s2, { name: 'Big', avatar: 'x', hp: 3000, atk: 60, def: 0, spd: 5 }, { events: false }); return [r.time, r2.time]; })()`);
+check('Support: Meditate HP regen keeps the hero alive longer', med[0] > med[1], med.join(' vs '));
+run('BATTLE_RULES.RANDOM_MONSTERS = true');
+const esc = run(`(() => { let n = 0; for (let i = 0; i < 20; i++) { const e = makeEnemy(2, 3, 3, { rng: Math.random }); if (e.monsters && e.monsters.length >= 2 && e.monsters[0].tier === 'boss' && e.monsters[0].immune.includes('death')) n++; } return [n, makeEnemy(1, 3, 3, { rng: Math.random }).monsters ? 1 : 0]; })()`);
+check('Boss escort: Phase 2 boss comes with weak escorts (boss stays immune to death), Phase 1 boss alone', esc[0] === 20 && esc[1] === 0, esc.join(' / '));
+run('BATTLE_RULES.RANDOM_MONSTERS = false');
+
+// ---------- Monster skills + undead revive (boss, 2026-12-07) ----------
+run('BATTLE_RULES.RANDOM_MONSTERS = true');
+const ms = run(`(() => { const t = makeEnemy(3, 1, 3, { rng: Math.random }), b = makeEnemy(2, 3, 3, { rng: Math.random }); const tierOf = id => MONSTER_SKILL_DB[id].tier;
+  return { team: t.monsters.map(m => [m.tier, m.skills.map(tierOf).join('|')]), boss: b.monsters[0].skills.map(tierOf), bossFirst: b.monsters[0].skills[0] }; })()`);
+const rule = run('MONSTER_SKILL_RULES');
+check('Monster skills: weak = 1 basic, medium = 2 basic (MONSTER_SKILL_RULES)', ms.team.every(([tier, sk]) => sk.split('|').filter(Boolean).length === (rule[tier].basic + rule[tier].medium + rule[tier].basicOrMedium) && sk.split('|').every(x => x === 'basic')), JSON.stringify(ms.team));
+check('Monster skills: boss = its unique skill + 2 basic/medium', ms.bossFirst === run(`ENEMY_TABLE['2-3'].unique`) && ms.boss.length === 3 && ms.boss.slice(1).every(x => x === 'basic' || x === 'medium'), ms.boss.join(','));
+const used = run(`(() => { const e = { name: 'Orc', avatar: 'x', hp: 5000, atk: 10, def: 0, spd: 5, skills: ['heavy_hit'] }; const r = simulateBattle(getPlayerStats(), e); return r.events.filter(x => x.action === 'Heavy Hit').map(x => x.dmg); })()`);
+check('Monster skills: a monster uses its skill in battle (Heavy Hit hits harder than its basic attack)', used.length > 1, used.slice(0, 3).join(','));
+const rv = run(`(() => { const e = { name: 'Zombie', avatar: 'x', hp: 40, atk: 1, def: 0, spd: 1, revivePct: 0.5 }; const r = simulateBattle(getPlayerStats(), e); return [r.win, r.events.filter(x => x.kind === 'revive').map(x => x.targetHp)]; })()`);
+check('Undead: revives once at revivePct of max HP, then can be beaten', rv[0] === true && rv[1].length === 1 && rv[1][0] === 20, JSON.stringify(rv));
+const und = run(`(() => { let z; for (let i = 0; i < 40 && !z; i++) { const t = makeEnemy(1, 1, 3, { rng: Math.random }); z = (t.monsters || []).find(m => m.id === 'zombie'); } return z && z.revivePct; })()`);
+check('Undead: Zombie (weak) gets 20% revive from MONSTER_SKILL_RULES', und === rule.weak.revivePct, und);
+run('BATTLE_RULES.RANDOM_MONSTERS = false');
+
+// ---------- Stages per phase + monster level (boss, 2026-12-07) ----------
+run('MONSTER_LEVEL.ENABLED = true');
+const lvRows = run(`[1, 2, 3, 4].map(s => enemyRow(2, s, 4))`);
+check('Monster level: stage level grows with the stage, boss is the last stage and stronger', lvRows.every((r, i) => i === 0 || r.level >= lvRows[i - 1].level) && lvRows[3].hp > lvRows[2].hp && lvRows[3].unique === run(`ENEMY_TABLE['2-3'].unique`), lvRows.map(r => `L${r.level} hp${r.hp} atk${r.atk}`).join(' / '));
+check('Monster level: stats follow START × GROWTH^(level − 1)', lvRows[0].atk === run(`Math.round(MONSTER_LEVEL.START.atk * Math.pow(MONSTER_LEVEL.GROWTH.atk, stageLevel(2, 1) - 1))`));
+run('BATTLE_RULES.RANDOM_MONSTERS = true');
+check('Monster level: monster names show the level', run(`makeEnemy(2, 1, 4, { rng: Math.random }).monsters[0].name`).includes(' Lv'), run(`makeEnemy(2, 1, 4, { rng: Math.random }).monsters[0].name`));
+run('MONSTER_LEVEL.ENABLED = false; BATTLE_RULES.RANDOM_MONSTERS = false');
+check('Extra stages (levels off): stage 3 of 4 is a mob a bit stronger than stage 2, stage 4 is the ENEMY_TABLE boss', run(`enemyRow(1, 3, 4).hp > ENEMY_TABLE['1-2'].hp && enemyRow(1, 4, 4).hp === ENEMY_TABLE['1-3'].hp`));
+newGame('Warrior'); hideModals(); timers = [];
+run('PROGRESSION.STAGES_PER_PHASE = 4; restartGame(); selectClass("Warrior")');
+check('Stages per phase: restart picks up STAGES_PER_PHASE (4); stage 3 is not a boss', run('gameState.maxSubStage') === 4 && !run('makeEnemy(1, 3, gameState.maxSubStage).name').startsWith('Boss'));
+run('PROGRESSION.STAGES_PER_PHASE = 3; restartGame()');
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

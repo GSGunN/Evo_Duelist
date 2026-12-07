@@ -81,13 +81,14 @@ function playRun(cls, bot) {
   const base = bot.replace('+shop', ''), shop = bot.endsWith('+shop');
   els = {};
   run(`Object.assign(gameState, { phase: 1, subStage: 1, gold: 50, inventory: [], shop: [], inBattle: false, screen: 'class', player: null, enemy: null }); selectClass('${cls}')`);
-  const st = { mix: 0 }, out = { cls, bot, cleared: 0, lostAt: '', bossHp: [], learned: 0 };
-  for (let i = 0; i < 9; i++) {
+  const st = { mix: 0 }, out = { cls, bot, total: 0, cleared: 0, lostAt: '', bossHp: [], learned: 0 };
+  const total = out.total = run('gameState.maxPhase * gameState.maxSubStage');
+  for (let i = 0; i < total; i++) {
     spendPoints(base, st);
     if (shop) shopAndLearn();
     const stage = `${run('gameState.phase')}-${run('gameState.subStage')}`;
     const r = run(`(() => { gameState.screen = 'battle'; const r = simulateBattle(getPlayerStats(), gameState.enemy, { events: false }); endBattle(r); return r; })()`);
-    if (stage.endsWith('-3')) out.bossHp.push(r.win ? Math.round(100 * r.playerHp / r.playerMaxHp) : 0);
+    if (stage.endsWith('-' + run('gameState.maxSubStage'))) out.bossHp.push(r.win ? Math.round(100 * r.playerHp / r.playerMaxHp) : 0);
     if (!r.win) { out.lostAt = stage; break; }
     out.cleared++;
     spendPoints(base, st); // points from the level-up on this win (matters before evolution)
@@ -113,13 +114,13 @@ console.log(`Evo Duelist runner · ${file} · ${RUNS} runs per class × bot · $
 console.log('class    bot          clear%  avgStages  loses most at   P3 boss HP% left  end LV  forms');
 for (const cls of CLASSES) for (const bot of BOTS) {
   const g = rows.filter(r => r.cls === cls && r.bot === bot);
-  const won = g.filter(r => r.cleared === 9);
+  const won = g.filter(r => r.cleared === r.total);
   const lost = mode(g.filter(r => r.lostAt).map(r => r.lostAt));
   const forms = Object.entries(g.reduce((c, r) => (c[r.form.replace(/ \(ร่าง \d\)/, '')] = (c[r.form.replace(/ \(ร่าง \d\)/, '')] || 0) + 1, c), {}))
     .map(([f, n]) => `${f} ${pct(n, g.length)}%`).join(', ');
   console.log(`${cls.padEnd(8)} ${bot.padEnd(12)} ${String(pct(won.length, g.length)).padStart(5)}%  ${(g.reduce((s, r) => s + r.cleared, 0) / g.length).toFixed(1).padStart(9)}  ${(lost[1] ? `${lost[0]} (${pct(lost[1], g.length)}%)` : '-').padEnd(14)}  ${String(avg(won.map(r => r.bossHp[2]))).padStart(16)}  ${String(avg(g.map(r => r.lvl))).padStart(6)}  ${forms}`);
 }
-const byClass = CLASSES.map(c => pct(rows.filter(r => r.cls === c && r.cleared === 9).length, rows.filter(r => r.cls === c).length));
+const byClass = CLASSES.map(c => pct(rows.filter(r => r.cls === c && r.cleared === r.total).length, rows.filter(r => r.cls === c).length));
 console.log(`\nClear % per class (all bots): ${CLASSES.map((c, i) => `${c} ${byClass[i]}%`).join(' · ')} · gap ${Math.max(...byClass) - Math.min(...byClass)} pts (draft target ≤ 15)`);
 
 if (csvOut) {
