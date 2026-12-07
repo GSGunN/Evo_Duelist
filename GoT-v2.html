@@ -308,7 +308,7 @@
         <div class="bg-slate-800 border border-amber-600/60 p-6 rounded-2xl max-w-md w-full text-center space-y-3">
             <div class="text-5xl">🏆</div>
             <h2 class="text-xl font-bold text-amber-400">ผ่านเข้ารอบ Tournament!</h2>
-            <p class="text-xs text-slate-300">คุณชนะครบทั้ง 3 Phase (9 ด่าน) แล้ว รอบ PvP แพ้คัดออกจริงจะมาในเวอร์ชันถัดไป</p>
+            <p class="text-xs text-slate-300">คุณชนะครบทั้ง 3 Phase แล้ว รอบ PvP แพ้คัดออกจริงจะมาในเวอร์ชันถัดไป</p>
             <div id="end-summary" class="text-left text-xs bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-1"></div>
             <button id="btn-restart" onclick="restartGame()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">🔄 เล่นใหม่</button>
         </div>
@@ -699,6 +699,7 @@
         // ⚠️ ASSUMPTION (waiting on task B1): ใช้เกณฑ์ 100 EXP ต่อเลเวลตามที่หน้าจอเดิมแสดง
         // ยังไม่มีแต้มสเตตัสตอนเลเวลอัพ (รอ Q3 / งาน C3)
         const PROGRESSION = EVO_GAME_DATA.PROGRESSION;
+        const MONSTER_LEVEL = EVO_GAME_DATA.MONSTER_LEVEL || { ENABLED: false };
 
         // ---- C2/C3 (Q9 คำตอบเจ้านาย): ทุกเลเวลอัพ key stat +3 แต้ม และได้แต้มอิสระ 3 แต้ม ----
         // ผู้เล่นใส่แต้มได้เฉพาะ ATK, HP, MP (01_Rules ตกลงแล้ว) DEF/SPD ใช้ base ของอาชีพ
@@ -806,14 +807,46 @@
 
         // งาน D1: ศัตรูตามตาราง B1 (ด่านที่ไม่มีในตาราง ใช้สูตรเดิมจาก 08_Current_Data)
         // opts.rng ใส่มา = ด่านธรรมดาสุ่มทีมมอนสเตอร์จาก MONSTER_DB ตาม ENCOUNTERS (เจ้านาย 2026-12-07) · ไม่ใส่/บอส = ศัตรูตัวเดียวตาม ENEMY_TABLE
+        // แถวศัตรูของด่าน (เจ้านาย 2026-12-07: เพิ่มด่านต่อ Phase ให้ฟาร์มทอง/ของได้มากขึ้น)
+        // ตาราง ENEMY_TABLE มีด่าน 1–3 ต่อ Phase (ด่าน 3 = บอส) · PROGRESSION.STAGES_PER_PHASE > 3 = มีด่านมอนสเตอร์เพิ่มก่อนบอส
+        // ด่านเพิ่ม (ด่าน 3 ถึง N−1) = แถวด่าน 2 × (1 + EXTRA_STAGE_STEP × ลำดับที่เพิ่ม) สำหรับ hp/atk/def/exp/gold · บอส = แถวด่าน 3 เสมอ
+        // เลเวลมอนสเตอร์ (เจ้านาย 2026-12-07: ใช้เลเวลแทนการคูณค่าราย Phase) · MONSTER_LEVEL.ENABLED = true → ค่าของด่านคำนวณจากเลเวล ไม่ใช้ตัวเลขใน ENEMY_TABLE
+        // เลเวลด่าน = PHASE_START[phase] + (ด่าน − 1) × LEVEL_PER_STAGE · ค่า = START × GROWTH^(เลเวล − 1) (hp/atk/exp/gold) · def/spd บวก *_PER_LEVEL ต่อเลเวล · บอส × BOSS
+        // ENEMY_TABLE ยังใช้สำหรับ unique / undead / status / immune ของด่าน (แถว p-3 = บอส)
+        function stageLevel(phase, subStage) {
+            const L = MONSTER_LEVEL;
+            return Math.round(((L.PHASE_START || {})[phase] || 1) + (subStage - 1) * (L.LEVEL_PER_STAGE != null ? L.LEVEL_PER_STAGE : 1));
+        }
+        function levelRow(phase, subStage, maxSubStage) {
+            const L = MONSTER_LEVEL, lv = stageLevel(phase, subStage), boss = subStage >= maxSubStage;
+            const extra = ENEMY_TABLE[`${phase}-${boss ? 3 : Math.min(subStage, 2)}`] || {}, B = boss ? (L.BOSS || {}) : {};
+            const r = { ...extra, level: lv };
+            ['hp', 'atk', 'exp', 'gold'].forEach(k => { r[k] = Math.max(1, Math.round((L.START[k] || 1) * Math.pow(L.GROWTH[k] || 1, lv - 1) * (B[k] || 1))); });
+            r.def = Math.round(((L.START.def || 0) + (L.DEF_PER_LEVEL || 0) * (lv - 1)) * (B.def || 1) * 10) / 10;
+            r.spd = Math.round(((L.START.spd || 0) + (L.SPD_PER_LEVEL || 0) * (lv - 1)) * (B.spd || 1) * 10) / 10;
+            return r;
+        }
+        function enemyRow(phase, subStage, maxSubStage = 3) {
+            if (MONSTER_LEVEL.ENABLED) return levelRow(phase, subStage, maxSubStage);
+            const T = ENEMY_TABLE;
+            if (maxSubStage <= 3) return T[`${phase}-${subStage}`];
+            if (subStage >= maxSubStage) return T[`${phase}-3`];
+            if (subStage <= 2) return T[`${phase}-${subStage}`];
+            const base = T[`${phase}-2`]; if (!base) return null;
+            const m = 1 + (PROGRESSION.EXTRA_STAGE_STEP || 0) * (subStage - 2), r = { ...base };
+            ['hp', 'atk', 'exp', 'gold'].forEach(k => { if (typeof base[k] === 'number') r[k] = Math.round(base[k] * m); });
+            if (typeof base.def === 'number') r.def = Math.round(base.def * m * 10) / 10;
+            return r;
+        }
+        function stagesPerPhase() { return Math.max(3, (PROGRESSION.STAGES_PER_PHASE | 0) || 3); }
         function makeEnemy(phase, subStage, maxSubStage = 3, opts = {}) {
             const isBoss = subStage === maxSubStage;
-            if (opts.rng && BATTLE_RULES.RANDOM_MONSTERS !== false && !isBoss && Object.keys(MONSTER_DB).length) { const t = makeMonsterTeam(phase, subStage, opts.rng); if (t) return t; }
-            const row = ENEMY_TABLE[`${phase}-${subStage}`] || {
+            if (opts.rng && BATTLE_RULES.RANDOM_MONSTERS !== false && !isBoss && Object.keys(MONSTER_DB).length) { const t = makeMonsterTeam(phase, subStage, opts.rng, maxSubStage); if (t) return t; }
+            const row = enemyRow(phase, subStage, maxSubStage) || {
                 hp: (40 + subStage * 25) * phase, atk: (8 + subStage * 4) * phase, def: (2 + subStage * 2) * phase, exp: 40, gold: 25
             };
             const one = {
-                name: isBoss ? `Boss Phase ${phase}` : `Mob ${phase}-${subStage}`,
+                name: (isBoss ? `Boss Phase ${phase}` : `Mob ${phase}-${subStage}`) + (row.level ? ` Lv${row.level}` : ''), level: row.level || null,
                 avatar: isBoss ? '👹' : '👾',
                 hp: row.hp,
                 atk: row.atk,
@@ -826,7 +859,7 @@
                 immune: [...(isBoss ? STATUS.BOSS_IMMUNE || [] : []), ...(row.immune || [])]
             };
             if (isBoss && opts.rng) giveMonsterSkills(one, 'boss', opts.rng, row.unique, row.undead);
-            if (isBoss && opts.rng && BATTLE_RULES.RANDOM_MONSTERS !== false && Object.keys(MONSTER_DB).length) return addBossEscort(one, phase, subStage, opts.rng);
+            if (isBoss && opts.rng && BATTLE_RULES.RANDOM_MONSTERS !== false && Object.keys(MONSTER_DB).length) return addBossEscort(one, phase, subStage, opts.rng, maxSubStage);
             return one;
         }
 
@@ -847,18 +880,18 @@
         // มอนสเตอร์ 1 ตัว = แถวของด่าน × ตัวคูณใน MONSTER_DB
         function monsterFrom(id, row) {
             const m = MONSTER_DB[id];
-            return { id, name: m.name, avatar: m.avatar, tier: m.tier,
+            return { id, name: m.name + (row.level ? ` Lv${row.level}` : ''), level: row.level || null, avatar: m.avatar, tier: m.tier,
                 hp: Math.max(1, Math.round(row.hp * (m.hpMult != null ? m.hpMult : 1))), atk: Math.max(1, Math.round(row.atk * (m.atkMult != null ? m.atkMult : 1))),
                 def: Math.round(row.def * (m.defMult != null ? m.defMult : 1)), equipDef: 0, spd: Math.max(1, Math.round((row.spd || 5) * (m.spdMult != null ? m.spdMult : 1))),
                 status: m.status || null, immune: (m.immune || []).slice(), reward: m.reward != null ? m.reward : 1, undead: !!m.undead };
         }
         // ลูกน้องบอส (เจ้านาย 2026-12-07: ตั้งแต่ Phase 2 มอนสเตอร์มากกว่า 1 ตัว): ENCOUNTERS[phase].bossEscortMin/Max ตัว tier weak
         // ค่าของลูกน้อง = แถวด่านก่อนบอส (เช่น 2-2) × ตัวคูณ · รางวัลบวกเพิ่มตาม reward ของลูกน้อง · ⚠️ ASSUMPTION: จำนวน 1 ตัวใน Phase 2–3
-        function addBossEscort(boss, phase, subStage, rng) {
+        function addBossEscort(boss, phase, subStage, rng, maxSubStage = 3) {
             const enc = ENCOUNTERS[phase] || {}, weak = Object.keys(MONSTER_DB).filter(id => MONSTER_DB[id].tier === 'weak');
             const lo = enc.bossEscortMin | 0, hi = Math.max(lo, enc.bossEscortMax | 0);
             let n = Math.min(lo + Math.floor(rng() * (hi - lo + 1)), (BATTLE_RULES.MONSTER_TEAM_MAX || 3) - 1);
-            const row = ENEMY_TABLE[`${phase}-${subStage - 1}`] || ENEMY_TABLE[`${phase}-${subStage}`];
+            const row = enemyRow(phase, subStage - 1, maxSubStage) || enemyRow(phase, subStage, maxSubStage);
             if (n <= 0 || !weak.length || !row) return boss;
             const escorts = [];
             for (let i = 0; i < n; i++) { const id = weak[Math.floor(rng() * weak.length)]; escorts.push(giveMonsterSkills(monsterFrom(id, row), 'weak', rng, null, MONSTER_DB[id].undead)); }
@@ -870,8 +903,8 @@
                 exp: boss.exp + Math.round(row.exp * rw), gold: boss.gold + Math.round(row.gold * rw), monsters };
         }
         // ทีมมอนสเตอร์สุ่ม: ค่าของมอนสเตอร์ = แถวของด่านใน ENEMY_TABLE × ตัวคูณใน MONSTER_DB · จำนวนต่อ tier จาก ENCOUNTERS[phase] · รวมไม่เกิน BATTLE_RULES.MONSTER_TEAM_MAX
-        function makeMonsterTeam(phase, subStage, rng) {
-            const row = ENEMY_TABLE[`${phase}-${subStage}`], enc = ENCOUNTERS[phase];
+        function makeMonsterTeam(phase, subStage, rng, maxSubStage = 3) {
+            const row = enemyRow(phase, subStage, maxSubStage), enc = ENCOUNTERS[phase];
             if (!row || !enc) return null;
             const pool = tier => Object.keys(MONSTER_DB).filter(id => MONSTER_DB[id].tier === tier);
             const between = (a, b) => { a = a | 0; b = Math.max(a, b | 0); return a + Math.floor(rng() * (b - a + 1)); };
@@ -1222,7 +1255,7 @@
             phase: 1,
             maxPhase: 3,
             subStage: 1,
-            maxSubStage: 3, // 3 stages per phase in this demo
+            maxSubStage: stagesPerPhase(), // ด่านต่อ Phase (PROGRESSION.STAGES_PER_PHASE, ด่านสุดท้าย = บอส)
             playerPos: 7, // Default bottom center
             player: null,
             companions: [], // Companion (ช่องฮีโร่เพิ่ม สูงสุด 2 คน) ตายแล้วอยู่ในลิสต์แต่ dead = true จนกว่าจะชุบ
@@ -2347,7 +2380,7 @@
         }
 
         function restartGame() {
-            Object.assign(gameState, { gold: 50, phase: 1, subStage: 1, playerPos: 7, player: null, enemy: null,
+            Object.assign(gameState, { gold: 50, phase: 1, subStage: 1, maxSubStage: stagesPerPhase(), playerPos: 7, player: null, enemy: null,
                 inventory: [], shop: [], secretLast: null, companions: [], inBattle: false, screen: 'class', runStats: null });
             document.getElementById('end-modal').classList.add('hidden');
             closePrep();
@@ -2483,7 +2516,7 @@
         // ⚠️ จุดเด่นของคลาสอ่านจากตัวเลขสเตตัสที่ยังเป็นค่าสมมติ (ยังไม่อนุมัติ) ถ้าตัวเลขเปลี่ยน ให้ทบทวนข้อความด้านล่างด้วย
         // ตัวเลขสเตตัสที่โชว์ดึงจาก CLASS_DATA / CLASS_LV2 โดยตรง จึงไม่คลาดเคลื่อน
         const HELP_STEPS = [
-            ['⚔️ เป้าหมาย', 'ชนะ 9 ด่าน (3 Phase × 3 ด่าน) ด่านสุดท้ายของแต่ละ Phase คือบอส ชนะครบแล้วเข้ารอบ Tournament'],
+            ['⚔️ เป้าหมาย', `ชนะ ${3 * stagesPerPhase()} ด่าน (3 Phase × ${stagesPerPhase()} ด่าน) ด่านสุดท้ายของแต่ละ Phase คือบอส ชนะครบแล้วเข้ารอบ Tournament`],
             ['🛠️ หน้าเตรียมตัว', 'ขึ้นก่อนทุกด่าน การต่อสู้เป็นแบบอัตโนมัติ และเปลี่ยนอะไรระหว่างสู้ไม่ได้ จึงต้องจัดให้พร้อมก่อนกด "เริ่มสู้"'],
             ['👤 แท็บตัวละคร', 'ดูสเตตัส เลือกแต้มอัปเกรด (ATK / HP / SPD / MP) แล้วกด "ยืนยัน" ใส่หรือถอดอุปกรณ์ 6 ช่อง และดูว่าจะวิวัฒนาการเป็นคลาสอะไร'],
             ['📘 แท็บสกิล', 'เรียนสกิลจาก Skill Book (สกิลเดิมในช่องนั้นจะหาย) จัดลำดับการใช้สกิลด้วยลูกศรหรือลากวาง ชี้ที่ชื่อสกิลเพื่อดูรายละเอียด'],
@@ -2610,7 +2643,7 @@
         (function () {
             const ROOTS = { CLASS_DATA, CLASS_LV2, EVOLUTION, LEVEL_UP, PROGRESSION, PROVOKE_BASE, ENEMY_TABLE,
                             SKILL_DB, SKILL_LEARN, CLASS_WEAPON, EQUIP_DB, EQUIP_RANKS, MERGE, DROP, SHOP, BAG,
-                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS, SUMMON_DB, MONSTER_DB, ENCOUNTERS, MONSTER_SKILL_DB, MONSTER_SKILL_RULES };
+                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS, SUMMON_DB, MONSTER_DB, ENCOUNTERS, MONSTER_SKILL_DB, MONSTER_SKILL_RULES, MONSTER_LEVEL };
             const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
             // 'SHOP.ITEMS' → SHOP.ITEMS (เฉพาะชื่อใน ROOTS ไม่ eval ข้อความ)
             function resolve(path) {

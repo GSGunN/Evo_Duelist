@@ -25,6 +25,8 @@ const newGame = cls => { timers = []; els = {}; run(`Object.assign(gameState,{ph
 // Mechanics checks use a fixed, easy enemy table (the B1 draft from before the 2026-12-07 balance pass), so flows such as
 // evolution, bag growth and the prep screen can be walked with a hero that has no gear. Difficulty is checked by runner.js
 // against ai-docs/balance-rules.md, not here.
+// flows below assume 3 stages per phase and the ENEMY_TABLE numbers; monster levels + 4 stages are checked on their own at the end
+run('PROGRESSION.STAGES_PER_PHASE = 3; gameState.maxSubStage = 3; MONSTER_LEVEL.ENABLED = false');
 const EASY_ENEMIES = { '1-1': [90, 5], '1-2': [120, 7], '1-3': [170, 9], '2-1': [200, 10], '2-2': [250, 12], '2-3': [330, 14], '3-1': [320, 14], '3-2': [380, 16], '3-3': [480, 18] };
 run(`Object.entries(${JSON.stringify(EASY_ENEMIES)}).forEach(([k, [hp, atk]]) => Object.assign(ENEMY_TABLE[k], { hp, atk }))`);
 const win = () => { run('startBattle()'); flush(); return els['battle-status'].innerText === 'ชนะการต่อสู้'; };
@@ -900,5 +902,19 @@ check('Undead: revives once at revivePct of max HP, then can be beaten', rv[0] =
 const und = run(`(() => { let z; for (let i = 0; i < 40 && !z; i++) { const t = makeEnemy(1, 1, 3, { rng: Math.random }); z = (t.monsters || []).find(m => m.id === 'zombie'); } return z && z.revivePct; })()`);
 check('Undead: Zombie (weak) gets 20% revive from MONSTER_SKILL_RULES', und === rule.weak.revivePct, und);
 run('BATTLE_RULES.RANDOM_MONSTERS = false');
+
+// ---------- Stages per phase + monster level (boss, 2026-12-07) ----------
+run('MONSTER_LEVEL.ENABLED = true');
+const lvRows = run(`[1, 2, 3, 4].map(s => enemyRow(2, s, 4))`);
+check('Monster level: stage level grows with the stage, boss is the last stage and stronger', lvRows.every((r, i) => i === 0 || r.level >= lvRows[i - 1].level) && lvRows[3].hp > lvRows[2].hp && lvRows[3].unique === run(`ENEMY_TABLE['2-3'].unique`), lvRows.map(r => `L${r.level} hp${r.hp} atk${r.atk}`).join(' / '));
+check('Monster level: stats follow START × GROWTH^(level − 1)', lvRows[0].atk === run(`Math.round(MONSTER_LEVEL.START.atk * Math.pow(MONSTER_LEVEL.GROWTH.atk, stageLevel(2, 1) - 1))`));
+run('BATTLE_RULES.RANDOM_MONSTERS = true');
+check('Monster level: monster names show the level', run(`makeEnemy(2, 1, 4, { rng: Math.random }).monsters[0].name`).includes(' Lv'), run(`makeEnemy(2, 1, 4, { rng: Math.random }).monsters[0].name`));
+run('MONSTER_LEVEL.ENABLED = false; BATTLE_RULES.RANDOM_MONSTERS = false');
+check('Extra stages (levels off): stage 3 of 4 is a mob a bit stronger than stage 2, stage 4 is the ENEMY_TABLE boss', run(`enemyRow(1, 3, 4).hp > ENEMY_TABLE['1-2'].hp && enemyRow(1, 4, 4).hp === ENEMY_TABLE['1-3'].hp`));
+newGame('Warrior'); hideModals(); timers = [];
+run('PROGRESSION.STAGES_PER_PHASE = 4; restartGame(); selectClass("Warrior")');
+check('Stages per phase: restart picks up STAGES_PER_PHASE (4); stage 3 is not a boss', run('gameState.maxSubStage') === 4 && !run('makeEnemy(1, 3, gameState.maxSubStage).name').startsWith('Boss'));
+run('PROGRESSION.STAGES_PER_PHASE = 3; restartGame()');
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
