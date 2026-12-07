@@ -235,7 +235,7 @@
             <div id="prep-shop" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-800">
                     <!-- E1: ร้านค้า (สินค้าสุ่มใหม่ทุกด่าน แยกตาม Class สุ่มตาม rank) -->
-                    <h3 class="text-sm font-bold text-slate-200 mb-2">🛒 ซื้อ <span class="text-xs text-slate-400 font-normal">(สุ่มสินค้าใหม่ทุกด่าน)</span></h3>
+                    <div class="flex items-center justify-between gap-2 mb-2"><h3 class="text-sm font-bold text-slate-200">🛒 ซื้อ <span class="text-xs text-slate-400 font-normal">(สุ่มใหม่ทุกด่าน · 🔒 ล็อกไว้ไม่เปลี่ยน)</span></h3><button id="btn-reroll" onclick="rerollShop()" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] font-bold disabled:opacity-40">🔄 รีโรล</button></div>
                     <div id="shop-list" class="flex flex-col gap-1 min-h-[40px]">
                         <span class="text-xs text-slate-500 self-center">เลือก Class ก่อน</span>
                     </div>
@@ -602,6 +602,7 @@
         const SHOP = {
             SLOTS: 3,                                   // จำนวน Skill Book ต่อด่าน
             EQUIP_SLOTS: 3,                             // C4: จำนวนอุปกรณ์ต่อด่าน ⚠️
+            REROLL_COST: 20,                            // ราคารีโรลร้าน (เจ้านายไม่ได้ระบุ ⚠️ ASSUMPTION · ตั้ง 0 = ฟรี)
             RANKS: {
                 C: { weight: 60, price: 30 },           // โอกาสสัมพัทธ์ 60 : 30 : 10
                 B: { weight: 30, price: 60 },
@@ -662,6 +663,35 @@
             }
             // UX (เจ้านาย 2026-12-07): เรียงสินค้าจากราคาสูงไปต่ำ (ราคาเท่ากันคงลำดับเดิม)
             return stock.sort((a, b) => b.buyPrice - a.buyPrice);
+        }
+
+        // ล็อกสินค้า + รีโรล (เจ้านาย 2026-12-07): สินค้าที่ล็อก (item.locked) ไม่เปลี่ยนเมื่อร้านรีเฟรช (ขึ้นด่านใหม่ หรือกดรีโรล)
+        // ช่องอื่นทั้งหมดสุ่มใหม่ (รวมช่องที่ซื้อไปแล้ว) โดยคงจำนวน Skill Book / อุปกรณ์ต่อร้านเท่าเดิม
+        function stockKey(it) { return it.type === 'equip' ? `e:${it.equipId}:${it.rank}` : `b:${it.skillId}`; }
+        function refreshShop(classGroup, old = [], rng = Math.random) {
+            const locked = (old || []).filter(i => i.locked);
+            const keys = new Set(locked.map(stockKey));
+            const fresh = rollShop(classGroup, rng).filter(i => !keys.has(stockKey(i)));
+            const need = { book: SHOP.SLOTS - locked.filter(i => i.type !== 'equip').length, equip: (SHOP.EQUIP_SLOTS || 0) - locked.filter(i => i.type === 'equip').length };
+            const pick = (kind, n) => fresh.filter(i => (i.type === 'equip') === (kind === 'equip')).slice(0, Math.max(0, n));
+            return [...locked, ...pick('book', need.book), ...pick('equip', need.equip)].sort((a, b) => b.buyPrice - a.buyPrice);
+        }
+        function rerollShop() {
+            const p = gameState.player;
+            if (!p || gameState.inBattle) return false;
+            if (gameState.gold < SHOP.REROLL_COST) { log(`❌ ทองไม่พอรีโรล (${gameState.gold}/${SHOP.REROLL_COST}G)`); return false; }
+            gameState.gold -= SHOP.REROLL_COST;
+            gameState.shop = refreshShop(p.classGroup, gameState.shop);
+            log(`🔄 รีโรลร้านค้า -${SHOP.REROLL_COST}G (ของที่ล็อกไว้ ${gameState.shop.filter(i => i.locked).length} ชิ้นไม่เปลี่ยน)`);
+            updateUI();
+            return true;
+        }
+        function toggleLock(index) {
+            const it = (gameState.shop || [])[index];
+            if (!it || gameState.inBattle) return false;
+            it.locked = !it.locked;
+            updateShopUI();
+            return true;
         }
 
         // ---- งาน B1 / D1: ตารางศัตรู 9 ด่าน + รางวัลต่อด่าน ----
@@ -1293,7 +1323,7 @@
             gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage);
             gameState.hpView = null; // ด่านใหม่ เลือดเต็ม
             clearPending();          // แต้มที่เลือกไว้แต่ไม่ได้ยืนยัน ไม่ข้ามด่าน
-            gameState.shop = rollShop(gameState.player.classGroup); // E1: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
+            gameState.shop = refreshShop(gameState.player.classGroup, gameState.shop); // E1 + ล็อกสินค้า: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
 
             log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
             document.getElementById('btn-start-battle').disabled = false;
@@ -1352,6 +1382,7 @@
             if (gameState.inventory.length >= bagCapacity(p)) { log(`❌ กระเป๋าเต็ม ซื้อ [${item.name}] ไม่ได้`); return false; }
             gameState.gold -= item.buyPrice;
             const { buyPrice, ...rest } = item;
+            delete rest.locked;
             if (rest.type !== 'equip') delete rest.rank; // Skill Book ในกระเป๋าไม่ต้องมี rank (อุปกรณ์ต้องมี)
             gameState.inventory.push(rest);
             gameState.shop.splice(index, 1);
@@ -1363,6 +1394,8 @@
         function updateShopUI() {
             const box = document.getElementById('shop-list');
             const stock = gameState.shop || [];
+            const rr = document.getElementById('btn-reroll');
+            if (rr) { rr.innerText = SHOP.REROLL_COST ? `🔄 รีโรล (${SHOP.REROLL_COST}G)` : '🔄 รีโรล (ฟรี)'; rr.disabled = !gameState.player || gameState.inBattle || gameState.gold < SHOP.REROLL_COST; }
             if (stock.length === 0) { box.innerHTML = `<span class="text-xs text-slate-500 self-center">ของหมดแล้ว รอด่านถัดไป</span>`; return; }
             box.innerHTML = '';
             stock.forEach((item, index) => {
@@ -1373,7 +1406,8 @@
                 const use = item.type === 'equip' ? canEquip(gameState.player, item) : canLearnSkill(gameState.player, item.skillId);
                 const mark = use.ok ? '' : ` <span class="text-red-400 font-bold" title="${use.reason}">✕</span>`;
                 const buyCls = use.ok ? 'bg-emerald-700 hover:bg-emerald-600' : 'bg-red-700 hover:bg-red-600';
-                const buyBtn = `<button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 ${buyCls} text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button>`;
+                const lockBtn = `<button ${gameState.inBattle ? 'disabled' : ''} onclick="toggleLock(${index})" title="${item.locked ? 'ปลดล็อก' : 'ล็อกไว้ ไม่ให้เปลี่ยนตอนร้านรีเฟรช'}" class="px-1.5 py-0.5 ${item.locked ? 'bg-amber-500 text-slate-900' : 'bg-slate-600 hover:bg-slate-500 text-white'} rounded text-[10px] disabled:opacity-40">${item.locked ? '🔒' : '🔓'}</button>`;
+                const buyBtn = `<span class="flex items-center gap-1">${lockBtn}<button ${dis} onclick="buyItem(${index})" class="px-2 py-0.5 ${buyCls} text-white rounded text-[10px] disabled:opacity-40">ซื้อ (${item.buyPrice}G)</button></span>`;
                 el.innerHTML = item.type === 'equip'
                     ? `<span title="${equipStatText(item)}" class="${itemRankClass(item)}"><b>[${item.rank}]</b> 🛡️ ${item.name} <span class="text-slate-400">${equipStatText(item)} · ${EQUIP_SLOT_NAMES[item.slot]}</span>${mark}</span>${buyBtn}`
                     : `<span data-skill="${item.skillId}" class="cursor-help underline decoration-dotted ${itemRankClass(item)}"><b>[${item.rank}]</b> ${item.name}${mark}</span>${buyBtn}`;

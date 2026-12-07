@@ -543,4 +543,28 @@ check('Bounce: disabled buttons do not bounce, hover stops it, reduced-motion tu
 check('Bounce: merge-all button bounces, class cards lift on hover', html.includes('class="fx-bounce px-2 py-0.5 bg-emerald-600') && (html.match(/fx-lift/g) || []).length >= 3);
 }
 
+// ---------- Shop lock + reroll (boss 2026-12-07) ----------
+{
+newGame('Warrior');
+const keyOf = i => run(`stockKey(gameState.shop[${i}])`);
+run('gameState.gold = 500');
+const before = run('gameState.shop.length');
+run('toggleLock(0); toggleLock(2)');
+const lk = [keyOf(0), keyOf(2)];
+check('Shop lock: lock button toggles item.locked', run('gameState.shop[0].locked') === true && run('gameState.shop[1].locked') !== true);
+check('Shop lock: row shows 🔒 / 🔓', els['shop-list'].kids[0].innerHTML.includes('🔒') && els['shop-list'].kids[1].innerHTML.includes('🔓'));
+const g0 = run('gameState.gold');
+check('Shop reroll: costs gold, keeps locked items, refills the other slots', run('rerollShop()') === true && run('gameState.gold') === g0 - run('SHOP.REROLL_COST') && run('gameState.shop.filter(i => i.locked).length') === 2 && lk.every(k => run('gameState.shop.map(stockKey)').includes(k)) && run('gameState.shop.length') === before);
+let changed = false; for (let n = 0; n < 8 && !changed; n++) { const a = run('gameState.shop.filter(i => !i.locked).map(stockKey).join()'); run('rerollShop()'); changed = a !== run('gameState.shop.filter(i => !i.locked).map(stockKey).join()'); }
+check('Shop reroll: unlocked slots really change', changed);
+run('gameState.gold = 0');
+check('Shop reroll: not enough gold -> refused, nothing changes; button disabled', run('rerollShop()') === false && ((run('updateShopUI()'), els['btn-reroll'].disabled)) === true);
+run('gameState.gold = 500; gameState.shop[0].locked = true');
+const lockedKey = keyOf(0);
+run('setupStage()');
+check('Shop lock: a locked item survives moving to a new stage', run('gameState.shop.map(stockKey)').includes(lockedKey));
+run('gameState.gold = 500; buyItem(' + run('gameState.shop.findIndex(i => i.locked)') + ')');
+check('Shop lock: buying a locked item leaves no lock flag in the bag', run('gameState.inventory.every(i => !i.locked)'));
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
