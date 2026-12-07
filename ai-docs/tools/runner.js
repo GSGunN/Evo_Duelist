@@ -21,6 +21,8 @@ const RUNS = +(process.argv[3] || 100);
 const csvOut = process.argv[4] || '';
 const html = fs.readFileSync(file, 'utf8');
 const scripts = [...html.matchAll(/<script(?: id="[^"]*")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+// the game's numbers live in data/game-data.js next to the game file (loaded first, like <script src> in the page)
+scripts.unshift(require('fs').readFileSync(require('path').join(require('path').dirname(file), 'data/game-data.js'), 'utf8'));
 
 // minimal DOM stub (same idea as check-game.js)
 let els = {};

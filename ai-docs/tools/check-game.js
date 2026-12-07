@@ -4,6 +4,8 @@
 const fs = require('fs'), vm = require('vm');
 const html = fs.readFileSync(process.argv[2] || 'GoT-v2.html', 'utf8');
 const scripts = [...html.matchAll(/<script(?: id="[^"]*")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+// the game's numbers live in data/game-data.js next to the game file (loaded first, like <script src> in the page)
+scripts.unshift(require('fs').readFileSync(require('path').join(require('path').dirname(process.argv[2] || 'GoT-v2.html'), 'data/game-data.js'), 'utf8'));
 let els = {};
 const mk = () => { let h = ''; const e = { innerText: '', disabled: false, scrollTop: 0, scrollHeight: 0, kids: [],
   cls: new Set(), get classList() { const c = this.cls; return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x) }; }, appendChild(c){ this.kids.push(c); },

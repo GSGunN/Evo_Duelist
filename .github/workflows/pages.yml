@@ -1,5 +1,5 @@
 # Publishes the latest GoT-v2.html as the site's index.html on every push to main,
-# plus the Data Editor (editor.html), which reads the game's tables from GoT-v2.html.
+# plus the Data Editor (editor.html) and data/game-data.js (all the game's numbers, loaded by the game).
 # Needs GitHub Pages turned on (Settings > Pages > Source: GitHub Actions).
 # A private repository needs a paid plan (e.g. GitHub Pro) for Pages; a public one does not.
 name: Deploy game to GitHub Pages
@@ -33,6 +33,8 @@ jobs:
           cp GoT.html _site/GoT.html
           cp GoT-v2.html _site/GoT-v2.html
           cp editor.html _site/editor.html
+          mkdir -p _site/data
+          cp data/game-data.js _site/data/game-data.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evo Duelist - Prototype (v2: A2-A6)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ตัวเลขทั้งหมดของเกมอยู่ในไฟล์นี้ (แก้ด้วย editor.html) ต้องอยู่โฟลเดอร์ data/ ข้างไฟล์เกม -->
+    <script src="data/game-data.js"></script>
     <style>
         .grid-cell { aspect-ratio: 1; position: relative; }
         [data-skill]:not([data-skill='']) { cursor: help; }
@@ -352,19 +354,7 @@
         // กติกาการต่อสู้ บนนาฬิกาจำลอง
         // มีแล้ว: สูตรดาเมจ Q8, สกิลหลายช่อง + คูลดาวน์ + ลำดับที่ผู้เล่นเลือก (Q5)
         // มี SPD แล้ว (D2: K ÷ SPD), เกจ Ultimate (D4), MP (D6) · ยังไม่มี: ตำแหน่ง (D5)
-        const BATTLE_RULES = {
-            SPD_K: 10,             // D2 (01_Rules ตกลงแล้ว): ระยะห่างต่อ action = K ÷ SPD วินาทีจำลอง · ค่า K = 10 ⚠️ ASSUMPTION
-            TURN_INTERVAL: 1,      // ใช้เมื่อไม่มีค่า SPD (เช่น หุ่นทดสอบ) = 1 วินาทีต่อ action แบบเดิม
-            MAX_TIME: 300,         // เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ
-            MIN_DMG: 1,            // ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง
-            MAX_BASE_DEF_PCT: 90,  // ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ
-            MP_REGEN_RATE: 0.27,   // D6 (01_Rules ตกลงแล้ว): ฟื้น MP ต่อวินาที = MP สูงสุด × 0.27 (ค่าทดลอง) · เริ่มไฟต์ MP เต็ม
-            // ศัตรูเลือกเป้าหมายในทีมฮีโร่ (เจ้านาย 2026-12-07: ใช้ค่า Provoke Rate) ⚠️ ASSUMPTION รอเจ้านายยืนยันวิธี
-            //   'weighted' = สุ่มถ่วงน้ำหนักตาม Provoke (ผลรวมไม่ต้อง 100% ระบบคิดสัดส่วนเอง) · 'highest' = ตีคนที่ Provoke สูงสุดเสมอ
-            //   'alternate' = วนทีละคน · 'hero' = ตีฮีโร่คนเดียว
-            ENEMY_TARGET: 'weighted',
-            REPLAY_MS_PER_SEC: 800 // ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)
-        };
+        const BATTLE_RULES = EVO_GAME_DATA.BATTLE_RULES;
 
         // ---- Q8 (คำตอบเจ้านาย): ดาเมจ = ATK รวม − DEF จากไอเทมรวม − ATK รวม × base DEF% ----
         // ตัวอย่าง: ATK 100, DEF ไอเทม 35, base DEF 16 → 100 − 35 − 100 × 0.16 = 49
@@ -380,28 +370,7 @@
         // kind: 'normal' | 'ultimate'  ·  mode: 'active' | 'passive'
         // active: dmg (บวกกับ ATK), cd (วินาทีจำลอง) · passive: bonus ที่บวกเข้าสเตตัสตลอดเวลา
         // ⚠️ ASSUMPTION: ตัวเลข dmg/cd/bonus/price ทั้งหมดรอตาราง B3 (CD ของสกิลเริ่มต้นมาจาก 02_Classes_v2)
-        const SKILL_DB = {
-            slash:        { id: 'slash',        name: 'Slash',        kind: 'normal',   mode: 'active',  dmg: 20, cd: 5, mpUse: 7,  price: 30 },
-            fireball:     { id: 'fireball',     name: 'Fireball',     kind: 'normal',   mode: 'active',  dmg: 35, cd: 5, mpUse: 18, price: 30 },
-            quick_strike: { id: 'quick_strike', name: 'Quick Strike', kind: 'normal',   mode: 'active',  dmg: 22, cd: 4, mpUse: 12, price: 30 },
-            power_smash:  { id: 'power_smash',  name: 'Power Smash',  kind: 'normal',   mode: 'active',  dmg: 30, cd: 6, mpUse: 10, price: 30 }, // ⚠️ MP 10 (ชีทไม่มีค่า)
-            sharp_edge:   { id: 'sharp_edge',   name: 'Sharp Edge',   kind: 'normal',   mode: 'passive', bonus: { atk: 5 },  price: 30 },
-            iron_skin:    { id: 'iron_skin',    name: 'Iron Skin',    kind: 'normal',   mode: 'passive', bonus: { def: 5 },  price: 30 },
-            // Ultimate active: gauge = ขนาดเกจ ต่างกันตามแต่ละ Ultimate (D4) ⚠️ ASSUMPTION รอ B3
-            omega_buster: { id: 'omega_buster', name: 'Omega Buster', kind: 'ultimate', mode: 'active',  dmg: 70,  gauge: 100, price: 60 },
-            meteor_fall:  { id: 'meteor_fall',  name: 'Meteor Fall',  kind: 'ultimate', mode: 'active',  dmg: 120, gauge: 160, price: 60 },
-            last_stand:   { id: 'last_stand',   name: 'Last Stand',   kind: 'ultimate', mode: 'passive', bonus: { hp: 30 }, price: 60 },
-            // C5: สกิลเริ่มต้นของ 9 อาชีพ Lv2 (dmg, MP use, CD จาก 02_Classes_v2; CD เป็นสมมติฐานในชีท) ⚠️ ราคา 30
-            power_slash:    { id: 'power_slash',    name: 'Power Slash',    kind: 'normal', mode: 'active', dmg: 50, cd: 6, mpUse: 14, price: 30 },
-            holy_strike:    { id: 'holy_strike',    name: 'Holy Strike',    kind: 'normal', mode: 'active', dmg: 62, cd: 5, mpUse: 15, price: 30 },
-            sword_qi:       { id: 'sword_qi',       name: 'Sword Qi',       kind: 'normal', mode: 'active', dmg: 62, cd: 5, mpUse: 18, price: 30 },
-            fire_tornado:   { id: 'fire_tornado',   name: 'Fire Tornado',   kind: 'normal', mode: 'active', dmg: 70, cd: 6, mpUse: 28, price: 30 },
-            guardian_bolt:  { id: 'guardian_bolt',  name: 'Guardian Bolt',  kind: 'normal', mode: 'active', dmg: 60, cd: 5, mpUse: 20, price: 30 },
-            curse_bolt:     { id: 'curse_bolt',     name: 'Curse Bolt',     kind: 'normal', mode: 'active', dmg: 66, cd: 5, mpUse: 22, price: 30 },
-            shadow_strike:  { id: 'shadow_strike',  name: 'Shadow Strike',  kind: 'normal', mode: 'active', dmg: 50, cd: 6, mpUse: 14, price: 30 },
-            execute:        { id: 'execute',        name: 'Execute',        kind: 'normal', mode: 'active', dmg: 70, cd: 8, mpUse: 20, price: 30 },
-            riposte_thrust: { id: 'riposte_thrust', name: 'Riposte Thrust', kind: 'normal', mode: 'active', dmg: 50, cd: 6, mpUse: 16, price: 30 }
-        };
+        const SKILL_DB = EVO_GAME_DATA.SKILL_DB;
 
         // ---- ใครเรียนสกิลไหนได้ (เจ้านาย 2026-12-07: บางสกิลทุกอาชีพ บางสกิลต้องใช้อาวุธเฉพาะ บางสกิลต้องเป็นอาชีพเฉพาะ) ----
         // ⚠️ ASSUMPTION: ค่าในตารางนี้ผมใส่ไว้ชั่วคราว เจ้านายจะกำหนดเอง (แก้ที่นี่ที่เดียว)
@@ -409,28 +378,9 @@
         //   weapons: [...] = ต้องใช้อาวุธชนิดใดชนิดหนึ่งในรายการ
         //   classes: [...] = ต้องเป็นอาชีพในรายการ (ใส่ได้ทั้งสาย Lv1 เช่น 'Mage' และอาชีพ Lv2 เช่น 'Paladin')
         //   ใส่ทั้ง weapons และ classes = ต้องผ่านทั้งสองข้อ
-        const CLASS_WEAPON = { Warrior: 'sword', Mage: 'staff', Rogue: 'dagger' }; // ⚠️ อาวุธของแต่ละสาย (ยังไม่มีระบบเปลี่ยนอาวุธ)
+        const CLASS_WEAPON = EVO_GAME_DATA.CLASS_WEAPON; // ⚠️ อาวุธของแต่ละสาย (ยังไม่มีระบบเปลี่ยนอาวุธ)
         const WEAPON_NAMES = { sword: 'ดาบ', staff: 'คทา', dagger: 'มีดสั้น' };
-        const SKILL_LEARN = {
-            slash:          { weapons: ['sword'] },
-            fireball:       { classes: ['Mage'] },
-            quick_strike:   { weapons: ['dagger'] },
-            power_smash:    { weapons: ['sword'] },
-            sharp_edge:     {},
-            iron_skin:      {},
-            omega_buster:   {},
-            meteor_fall:    {},
-            last_stand:     {},
-            power_slash:    { weapons: ['sword'] },
-            holy_strike:    { weapons: ['sword'] },
-            sword_qi:       { weapons: ['sword'] },
-            fire_tornado:   { classes: ['Mage'] },
-            guardian_bolt:  { classes: ['Mage'] },
-            curse_bolt:     { classes: ['Mage'] },
-            shadow_strike:  { weapons: ['dagger'] },
-            execute:        { weapons: ['dagger'] },
-            riposte_thrust: { weapons: ['sword', 'dagger'] } // ท่าแทง = อาวุธระยะประชิด
-        };
+        const SKILL_LEARN = EVO_GAME_DATA.SKILL_LEARN;
         // คืน { ok, reason } · who = { classGroup, line } (line = อาชีพ Lv2 ถ้าวิวัฒนาการแล้ว)
         function canLearnSkill(who, skillId) {
             const rule = SKILL_LEARN[skillId] || {};
@@ -458,31 +408,14 @@
         // ⚠️ ASSUMPTION: ค่าสเตตัส ตัวคูณ rank ราคา และอาชีพที่ใส่ได้ (ร่าง Planner รอเจ้านายอนุมัติ)
         const EQUIP_SLOTS = ['weapon', 'body', 'hands', 'shoes', 'ring', 'necklace'];
         const EQUIP_SLOT_NAMES = { weapon: 'อาวุธ', body: 'ชุด', hands: 'มือ', shoes: 'รองเท้า', ring: 'แหวน', necklace: 'สร้อยคอ' };
-        const EQUIP_RANKS = {           // stats = ค่า rank C × mult · price = ราคาซื้อ (ขายได้ครึ่งหนึ่ง)
-            C: { mult: 1,   price: 30 },
-            B: { mult: 1.5, price: 60 },
-            A: { mult: 2.5, price: 120 },
-            S: { mult: 4,   price: 240 }
-        };
+        const EQUIP_RANKS = EVO_GAME_DATA.EQUIP_RANKS;
         // classes: สายที่ใส่ได้ · null = ทุกอาชีพ แต่เฉพาะ rank C (rank B ขึ้นไปผูกกับอาชีพของคนที่ได้ไอเทม)
         // weapon: ชนิดอาวุธ ใช้กับกติกาเรียนสกิลแบบ "ต้องใช้อาวุธ"
-        const EQUIP_DB = {
-            sword:     { name: 'Sword',     slot: 'weapon',   classes: ['Warrior'], weapon: 'sword',  stats: { atk: 8 } },
-            wand:      { name: 'Wand',      slot: 'weapon',   classes: ['Mage'],    weapon: 'staff',  stats: { atk: 6, mp: 15 } },
-            dagger:    { name: 'Dagger',    slot: 'weapon',   classes: ['Rogue'],   weapon: 'dagger', stats: { atk: 5, spd: 2 } },
-            chainmail: { name: 'Chainmail', slot: 'body',     classes: ['Warrior'], stats: { def: 6, hp: 20, spd: -1 } },
-            robe:      { name: 'Robe',      slot: 'body',     classes: ['Mage'],    stats: { def: 2, mp: 20 } },
-            cloth:     { name: 'Cloth',     slot: 'body',     classes: null,        stats: { def: 3, hp: 10 } },
-            glove:     { name: 'Glove',     slot: 'hands',    classes: null,        stats: { atk: 2, def: 1 } },
-            sandals:   { name: 'Sandals',   slot: 'shoes',    classes: null,        stats: { spd: 1 } },
-            sock:      { name: 'Sock',      slot: 'shoes',    classes: null,        stats: { hp: 10 } },
-            ring:      { name: 'Ring',      slot: 'ring',     classes: null,        stats: { atk: 3 } },
-            necklet:   { name: 'Necklet',   slot: 'necklace', classes: null,        stats: { hp: 20 } }
-        };
+        const EQUIP_DB = EVO_GAME_DATA.EQUIP_DB;
         // สร้างไอเทม 1 ชิ้น · owner = สาย Lv1 ของผู้ได้รับ (ใช้ผูกไอเทม "ทุกอาชีพ" ที่ rank B ขึ้นไป)
         // รวมของ (เจ้านาย 2026-12-07): ของชนิดเดียวกัน 2 ชิ้นรวมเป็น 1 ชิ้น สเตตัสและราคา × 1.2 ต่อการรวม 1 ครั้ง (ทบกัน)
         // ⚠️ ASSUMPTION: ระดับหลังรวม = ระดับที่สูงกว่า + 1 · ไม่มีเพดานการรวม · ปัดเศษทุกค่า
-        const MERGE = { MULT: 1.2 };
+        const MERGE = EVO_GAME_DATA.MERGE;
         function mergeMult(n) { return Math.pow(MERGE.MULT, n || 0); }
         function makeEquip(equipId, rank, owner, merge = 0) {
             const b = EQUIP_DB[equipId], r = EQUIP_RANKS[rank], m = mergeMult(merge);
@@ -562,7 +495,7 @@
 
         // ---- Q16: ดรอปจากมอนสเตอร์ 1 ชิ้นต่อมอนสเตอร์ ----
         // ⚠️ อัตราจะเปลี่ยนในอนาคต (เจ้านาย): สุ่มก่อนว่าเป็นสกิลหรืออุปกรณ์ แล้วสุ่ม rank
-        const DROP = { SKILL: 35, EQUIP: 65, RANKS: { C: 50, B: 30, A: 15, S: 5 } };
+        const DROP = EVO_GAME_DATA.DROP;
         function pickWeighted(weights, rng) {
             const keys = Object.keys(weights);
             let r = rng() * keys.reduce((a, k) => a + weights[k], 0);
@@ -596,7 +529,7 @@
         function validSlots(skill) { return [0, 1, 2, 3].filter(i => canLearnInSlot(skill, i)); }
 
         // Q6: กระเป๋าเริ่ม 6 ช่อง +3 ต่อการวิวัฒนาการแต่ละครั้ง
-        const BAG = { START_SLOTS: 6, SLOTS_PER_EVOLUTION: 3 };
+        const BAG = EVO_GAME_DATA.BAG;
         function bagCapacity(player) { return BAG.START_SLOTS + BAG.SLOTS_PER_EVOLUTION * (player.evolutions || 0); }
 
         // Q7: ดรอปจากมอนสเตอร์สุ่มจากสกิลทั้งหมดในเกม (rng ส่งเข้ามาได้ เพื่อให้ทดสอบซ้ำได้)
@@ -612,43 +545,11 @@
 
         // ---- D4: เกจ Ultimate (01_Rules ตกลงแล้ว: สะสมเมื่อตีโดนและโดนตี เต็มแล้วใช้อัตโนมัติ) ----
         // ⚠️ ASSUMPTION: แต้มเกจต่อครั้ง รอตาราง B3 (ขนาดเกจอยู่ในแต่ละ Ultimate ใน SKILL_DB)
-        const ULT_RULES = { GAUGE_PER_HIT_DEALT: 15, GAUGE_PER_HIT_TAKEN: 15 };
+        const ULT_RULES = EVO_GAME_DATA.ULT_RULES;
 
         // ---- E1 (Q7 คำตอบเจ้านาย): ร้านค้าแสดงสกิลตาม Class และมี rank ที่กำหนดโอกาสปรากฏ ----
         // ⚠️ ASSUMPTION ทั้งหมด รอตาราง B5: ชื่อ rank, โอกาส, ราคา, จำนวนสินค้า, ใครซื้อได้
-        const SHOP = {
-            SLOTS: 3,                                   // จำนวน Skill Book ต่อด่าน
-            EQUIP_SLOTS: 3,                             // C4: จำนวนอุปกรณ์ต่อด่าน ⚠️
-            SECRET_COST: 200,                           // Secret Item ต่อการสุ่ม 1 ครั้ง (เจ้านาย)
-            SECRET_RANKS: { B: 60, A: 30, S: 10 },      // "Rare ขึ้นไป" ⚠️ ASSUMPTION: Rare = rank B ขึ้นไป · น้ำหนักสุ่ม 60/30/10 (สกิลไม่มี rank S จึงได้ B/A)
-            REROLL_COST: 20,                            // ราคารีโรลร้าน (เจ้านายไม่ได้ระบุ ⚠️ ASSUMPTION · ตั้ง 0 = ฟรี)
-            RANKS: {
-                C: { weight: 60, price: 30 },           // โอกาสสัมพัทธ์ 60 : 30 : 10
-                B: { weight: 30, price: 60 },
-                A: { weight: 10, price: 120 }
-            },
-            // rank ของแต่ละสกิล และ Class (สาย Lv1) ที่เห็นสกิลนี้ในร้าน · ไม่ระบุ classes = ทุก Class
-            ITEMS: {
-                slash:          { rank: 'C', classes: ['Warrior'] },
-                fireball:       { rank: 'C', classes: ['Mage'] },
-                quick_strike:   { rank: 'C', classes: ['Rogue'] },
-                power_smash:    { rank: 'C' },
-                sharp_edge:     { rank: 'B' },
-                iron_skin:      { rank: 'B' },
-                power_slash:    { rank: 'B', classes: ['Warrior'] },
-                holy_strike:    { rank: 'B', classes: ['Warrior'] },
-                sword_qi:       { rank: 'B', classes: ['Warrior'] },
-                fire_tornado:   { rank: 'B', classes: ['Mage'] },
-                guardian_bolt:  { rank: 'B', classes: ['Mage'] },
-                curse_bolt:     { rank: 'B', classes: ['Mage'] },
-                shadow_strike:  { rank: 'B', classes: ['Rogue'] },
-                execute:        { rank: 'B', classes: ['Rogue'] },
-                riposte_thrust: { rank: 'B', classes: ['Rogue'] },
-                omega_buster:   { rank: 'A' },
-                meteor_fall:    { rank: 'A' },
-                last_stand:     { rank: 'A' }
-            }
-        };
+        const SHOP = EVO_GAME_DATA.SHOP;
 
         function shopPool(classGroup) {
             return Object.keys(SHOP.ITEMS).filter(id => {
@@ -756,37 +657,16 @@
         //   ผลจาก runner หลัง D2 (20 รอบ × 3 Class × 8 บอท): ชนะ 100% ทุกแบบ · บอส 3-3 เหลือ HP ~29–72%
         //   (ก่อน D2: ~10–72%, Rogue อ่อนสุด) · ควรปรับอีกครั้งหลัง D6 (MP)
         // exp / gold = รางวัลเมื่อชนะ (บอสให้มากกว่า)
-        const ENEMY_TABLE = {
-            '1-1': { hp:  90, atk:  5, def:  4, spd:  5, exp: 40, gold: 25 },
-            '1-2': { hp: 120, atk:  7, def:  6, spd:  5, exp: 40, gold: 25 },
-            '1-3': { hp: 170, atk:  9, def:  8, spd:  6, exp: 60, gold: 40 }, // บอส
-            '2-1': { hp: 200, atk: 10, def: 10, spd:  7, exp: 50, gold: 35 },
-            '2-2': { hp: 250, atk: 12, def: 12, spd:  7, exp: 50, gold: 35 },
-            '2-3': { hp: 330, atk: 14, def: 14, spd:  9, exp: 70, gold: 55 }, // บอส
-            '3-1': { hp: 320, atk: 14, def: 14, spd:  8, exp: 60, gold: 45 },
-            '3-2': { hp: 380, atk: 16, def: 16, spd:  8, exp: 60, gold: 45 },
-            '3-3': { hp: 480, atk: 18, def: 18, spd: 10, exp: 80, gold: 70 }  // บอส
-        };
+        const ENEMY_TABLE = EVO_GAME_DATA.ENEMY_TABLE;
 
         // ⚠️ ASSUMPTION (waiting on task B1): ใช้เกณฑ์ 100 EXP ต่อเลเวลตามที่หน้าจอเดิมแสดง
         // ยังไม่มีแต้มสเตตัสตอนเลเวลอัพ (รอ Q3 / งาน C3)
-        const PROGRESSION = {
-            EXP_PER_LEVEL: 100,
-            ULT_UNLOCK_TOTAL_EXP: 80, // กติกาเดิม: ปลดล็อก Ultimate เมื่อ EXP สะสม ≥ 80
-            MAX_EVOLUTIONS: 2         // Q10 (เจ้านายเลือก): วิวัฒนาการทุก Phase = จบ Phase 1 → ร่าง 2, จบ Phase 2 → ร่าง 3
-                                      // (ไม่วิวัฒนาการตอนจบ Phase สุดท้ายก่อน Tournament ตามงาน A6)
-        };
+        const PROGRESSION = EVO_GAME_DATA.PROGRESSION;
 
         // ---- C2/C3 (Q9 คำตอบเจ้านาย): ทุกเลเวลอัพ key stat +3 แต้ม และได้แต้มอิสระ 3 แต้ม ----
         // ผู้เล่นใส่แต้มได้เฉพาะ ATK, HP, MP (01_Rules ตกลงแล้ว) DEF/SPD ใช้ base ของอาชีพ
         // ⚠️ ASSUMPTION: key stat ของแต่ละ Class และอัตราแปลงแต้มเป็นสเตตัส รอตาราง B1
-        const LEVEL_UP = {
-            KEY_STAT_POINTS: 3,
-            FREE_POINTS: 3,
-            POINT_STATS: ['atk', 'hp', 'mp'],
-            POINT_VALUE: { atk: 1, hp: 5, mp: 3 },              // ⚠️ 1 แต้ม = +1 ATK / +5 HP / +3 MP
-            KEY_STAT: { Warrior: 'hp', Mage: 'atk', Rogue: 'atk' } // ⚠️ Warrior = ความอึด, Mage/Rogue = โจมตี
-        };
+        const LEVEL_UP = EVO_GAME_DATA.LEVEL_UP;
 
         // งาน C2: เพิ่ม EXP แล้วเลเวลอัพเมื่อครบเกณฑ์ คืนจำนวนเลเวลที่ขึ้น
         function addExp(player, amount, rules = PROGRESSION, lv = LEVEL_UP) {
@@ -808,37 +688,12 @@
 
         // Provoke Rate: ค่าที่บอกว่าใครถูกมอนสเตอร์เลือกตี (สูง = โดนบ่อย) · เจ้านายจะกำหนดเอง
         // ⚠️ ASSUMPTION: ค่าเริ่มต้นต่อสาย (Warrior ตัวหน้ารับดาเมจ) แก้ได้ที่ตารางนี้ที่เดียว
-        const PROVOKE_BASE = { Warrior: 50, Mage: 20, Rogue: 30 };
-        const CLASS_DATA = {
-            // mp = ค่า Lv1 จาก 02_Classes_v2 (งาน C3: เพิ่ม MP เป็นสเตตัส ยังไม่มีผลในการต่อสู้จนกว่างาน D6)
-            Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, mp: 20, skill: 'slash' },
-            Mage: { name: 'Mage Apprentice', avatar: '🧙‍♂️', atk: 22, def: 3, spd: 6, hp: 80, mp: 50, skill: 'fireball' },
-            Rogue: { name: 'Novice Thief', avatar: '🥷', atk: 18, def: 4, spd: 10, hp: 90, mp: 25, skill: 'quick_strike' }
-        };
+        const PROVOKE_BASE = EVO_GAME_DATA.PROVOKE_BASE;
+        const CLASS_DATA = EVO_GAME_DATA.CLASS_DATA;
 
         // ---- C5: 9 อาชีพ Lv2 (02_Classes_v2, ค่า base ยังรออนุมัติ B4) และกติกาวิวัฒนาการ (03_Evolution) ----
-        const CLASS_LV2 = {
-            Berserker: { line: 'Warrior', avatar: '🪓', atk: 33, def: 15, spd: 11, hp: 194, mp: 30, skill: 'power_slash' },
-            Paladin:   { line: 'Warrior', avatar: '🛡️', atk: 30, def: 20, spd: 9,  hp: 230, mp: 30, skill: 'holy_strike' },
-            WuxiaHero: { line: 'Warrior', avatar: '🗡️', atk: 34, def: 12, spd: 9,  hp: 190, mp: 40, skill: 'sword_qi', name: 'Wuxia Hero' },
-            Archmage:  { line: 'Mage',    avatar: '🔥', atk: 40, def: 5,  spd: 8,  hp: 130, mp: 70, skill: 'fire_tornado' },
-            Warden:    { line: 'Mage',    avatar: '🔰', atk: 30, def: 14, spd: 9,  hp: 190, mp: 60, skill: 'guardian_bolt' },
-            Warlock:   { line: 'Mage',    avatar: '🕯️', atk: 34, def: 6,  spd: 8,  hp: 140, mp: 90, skill: 'curse_bolt' },
-            Shadow:    { line: 'Rogue',   avatar: '🌑', atk: 24, def: 8,  spd: 15, hp: 130, mp: 45, skill: 'shadow_strike' },
-            Assassin:  { line: 'Rogue',   avatar: '🥷', atk: 30, def: 5,  spd: 12, hp: 110, mp: 35, skill: 'execute' },
-            Duelist:   { line: 'Rogue',   avatar: '🤺', atk: 26, def: 12, spd: 13, hp: 170, mp: 40, skill: 'riposte_thrust' }
-        };
-        const EVOLUTION = {
-            // สาย → อาชีพตามแต้มที่ใส่มากสุด (เฉพาะแต้มที่ผู้เล่นใส่เอง ไม่นับแต้ม key stat อัตโนมัติ)
-            TABLE: {
-                Warrior: { atk: 'Berserker', hp: 'Paladin', mp: 'WuxiaHero' },
-                Mage:    { atk: 'Archmage',  hp: 'Warden',  mp: 'Warlock' },
-                Rogue:   { atk: 'Assassin',  hp: 'Duelist', mp: 'Shadow' }
-            },
-            TIE_ORDER: ['atk', 'hp', 'mp'],  // แต้มเสมอ: ATK > HP > MP (ไม่ใส่แต้มเลย = ATK)
-            HYBRID_MIN: 0.25,                // ⚠️ ASSUMPTION (ในชีท): Warrior ที่ ATK และ MP ต่างก็ ≥ 25% → Wuxia Hero
-            FORM3_MULT: 1.2                  // ⚠️ ASSUMPTION: ร่าง 3 = base ของอาชีพ Lv2 × 1.2 จนกว่าจะมีตาราง Lv3 (Q10)
-        };
+        const CLASS_LV2 = EVO_GAME_DATA.CLASS_LV2;
+        const EVOLUTION = EVO_GAME_DATA.EVOLUTION;
 
         // คืน key ของอาชีพ Lv2 (เช่น 'WuxiaHero') จากสาย Lv1 และแต้มที่ใส่ — ฟังก์ชันล้วน ทดสอบได้
         function pickEvolution(classGroup, points) {
@@ -1843,7 +1698,7 @@
         //   · ศัตรูตีสลับฮีโร่/Companion (BATTLE_RULES.ENEMY_TARGET) · Companion ไม่มี Ultimate · แพ้เมื่อฮีโร่ตายเท่านั้น · ฟื้น HP เต็มทุกด่าน
         // ⚠️ ASSUMPTION (ส่วนที่เจ้านายไม่ได้ระบุ): ตายแล้วยังอยู่ในทีมแต่ไม่ลงสนามจนกว่าจะชุบ · ชุบทำได้เฉพาะนอกการต่อสู้ · Companion ที่ตายไม่ได้ EXP
         // เจ้านาย: มีได้ 2 คน คนแรก 300G คนที่สองราคา 2 เท่าของคนแรก (600G) · ชุบ = 0.7 เท่าของราคาที่ซื้อตัวนั้น · ฮีโร่ตาย = แพ้
-        const COMPANION = { COST: 300, MAX: 2, SECOND_MULT: 2, REVIVE_MULT: 0.7, EQUIP_SLOTS: ['weapon', 'body'], SKILL_SLOT: 0, EXP_SHARE: 1 };
+        const COMPANION = EVO_GAME_DATA.COMPANION;
         // who: 'comp' / 'comp0' = Companion คนแรก · 'comp1' = คนที่สอง · อื่นๆ = ฮีโร่
         function actorOf(who) {
             if (typeof who === 'string' && who.startsWith('comp')) return gameState.companions[+(who.slice(4) || 0)] || null;

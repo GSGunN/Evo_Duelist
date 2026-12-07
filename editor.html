@@ -22,13 +22,14 @@
     - Edit / add / delete rows, see changes highlighted, check broken references
     - Balance simulation = same bots as ai-docs/tools/runner.js, before vs after the edits
     - Save: CSV per table (for AI / git), change list (paste to Claude), try the edits in the game (?devdata=1)
-    The game file is still the real source of the numbers: edits reach the game for good only when GoT-v2.html is changed.
+    The numbers live in data/game-data.js (loaded by GoT-v2.html). 💾 saves a new game-data.js; replace the file in the repo to change the real game.
 -->
 <header class="flex flex-wrap items-center gap-2 px-4 py-3 bg-slate-800 border-b border-slate-700">
     <h1 class="text-lg font-bold mr-2">🛠️ Evo Duelist · Data Editor</h1>
     <span id="load-status" class="text-slate-400 text-xs">กำลังโหลดข้อมูลเกม...</span>
     <div class="flex-1"></div>
     <button onclick="runSim()" class="bg-purple-600 hover:bg-purple-500 px-3 py-1.5 rounded font-bold">⚔️ จำลองการสู้</button>
+    <button onclick="saveGameData()" class="bg-sky-600 hover:bg-sky-500 px-3 py-1.5 rounded font-bold" title="บันทึกตัวเลขทั้งหมดเป็นไฟล์ data/game-data.js ที่เกมอ่าน">💾 บันทึก game-data.js</button>
     <button onclick="playtest()" class="bg-green-600 hover:bg-green-500 px-3 py-1.5 rounded font-bold">▶ ลองเล่นด้วยค่านี้</button>
     <button onclick="downloadCsv(current)" class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded">📥 CSV ตารางนี้</button>
     <button onclick="downloadAllCsv()" class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded">📦 CSV ทุกตาราง</button>
@@ -51,7 +52,8 @@
             <h2 id="t-title" class="text-xl font-bold"></h2>
             <code id="t-path" class="text-slate-400 text-xs"></code>
         </div>
-        <p id="t-help" class="text-slate-400 text-xs mb-3"></p>
+        <p id="t-help" class="text-slate-400 text-xs mb-1"></p>
+        <ul id="t-notes" class="text-amber-300/80 text-xs mb-3 list-disc pl-5"></ul>
         <div id="t-tools" class="flex gap-2 mb-2"></div>
         <div class="overflow-x-auto border border-slate-700 rounded"><table id="grid" class="text-xs w-full"></table></div>
         <div id="issues" class="mt-3"></div>
@@ -102,7 +104,7 @@ const TABLES = [
 ];
 const byPath = Object.fromEntries(TABLES.map(t => [t.path, t]));
 const DRAFT_KEY = 'evoEditorDraft';
-let gameHtml = '', dataFrame = null, current = TABLES[0].path;
+let gameHtml = '', dataFrame = null, current = TABLES[0].path, gameNotes = {};
 
 // ---------- แปลงตาราง ↔ แถวข้อความ ----------
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
@@ -224,6 +226,7 @@ async function startWith(html) {
         gameHtml = html;
         dataFrame = await frameWith(html, true);
         const roots = dataFrame.contentWindow.EvoDevData.ROOTS;
+        gameNotes = (dataFrame.contentWindow.EVO_GAME_DATA || {})._notes || {};
         TABLES.forEach(t => {
             const obj = dataFrame.contentWindow.EvoDevData.resolve(t.path);
             original[t.path] = JSON.parse(JSON.stringify(obj));
@@ -291,6 +294,8 @@ function renderTable() {
     document.getElementById('t-title').innerText = t.title;
     document.getElementById('t-path').innerText = t.path;
     document.getElementById('t-help').innerText = t.help + (t.kind === 'records' ? ' · ช่องว่าง = ไม่มีค่านี้' : '');
+    const notes = (gameNotes[t.path.split('.')[0]] || []);
+    document.getElementById('t-notes').innerHTML = notes.map(n => `<li>${esc(n)}</li>`).join('');
     document.getElementById('t-tools').innerHTML = t.kind === 'records'
         ? `<button onclick="addRow()" class="bg-green-700 hover:bg-green-600 px-2 py-1 rounded text-xs">＋ เพิ่มแถว</button>
            <button onclick="resetTable()" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-xs">↺ คืนค่าเดิมตารางนี้</button>`
@@ -483,6 +488,42 @@ async function importCsv(files) {
     }
     if (done.length) { current = done[0]; changed(); }
     toast(`นำเข้า ${done.length} ตาราง${skipped.length ? ' · ข้าม: ' + skipped.join(', ') : ''}`);
+}
+
+// ---------- บันทึก data/game-data.js (ไฟล์ตัวเลขที่เกมอ่านจริง) ----------
+// รูปแบบเหมือนไฟล์ต้นฉบับ: 1 แถวข้อมูลต่อ 1 บรรทัด เพื่อให้ git diff อ่านง่าย
+function fmtData(v, d) {
+    if (isObj(v) && d < 2 && Object.values(v).some(isObj)) {
+        const pad = '  '.repeat(d + 1);
+        return '{\n' + Object.entries(v).map(([k, x]) => `${pad}${JSON.stringify(k)}: ${fmtData(x, d + 1)}`).join(',\n') + '\n' + '  '.repeat(d) + '}';
+    }
+    return JSON.stringify(v).replace(/,"/g, ', "').replace(/":/g, '": ');
+}
+async function gameDataText() {
+    const f = await frameWith(gameHtml, true);
+    try {
+        f.contentWindow.EvoDevData.apply({ entries: entries() });
+        const data = JSON.parse(JSON.stringify(f.contentWindow.EVO_GAME_DATA));
+        return `// Evo Duelist game data (all numbers the game uses). Source of truth for GoT-v2.html.
+// Edit with editor.html (Data Editor) or by hand. Everything after "EVO_GAME_DATA = " must stay valid JSON (double quotes, no comments, no trailing commas).
+// _notes = the notes and ⚠️ ASSUMPTION tags that were next to each table in the code.
+window.EVO_GAME_DATA = {\n${Object.entries(data).map(([k, x]) => `  ${JSON.stringify(k)}: ${fmtData(x, 1)}`).join(',\n')}\n};\n`;
+    } finally { f.remove(); }
+}
+async function saveGameData() {
+    if (issues().some(x => x.bad)) return toast('ยังมีช่องสีแดง แก้ก่อนบันทึก');
+    const text = await gameDataText();
+    try {
+        if (window.showSaveFilePicker) {
+            const h = await showSaveFilePicker({ suggestedName: 'game-data.js', types: [{ description: 'Evo Duelist data', accept: { 'text/javascript': ['.js'] } }] });
+            const w = await h.createWritable(); await w.write(text); await w.close();
+        } else {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript;charset=utf-8' }));
+            a.download = 'game-data.js'; a.click();
+        }
+        toast('บันทึกแล้ว: วางทับ data/game-data.js ในโฟลเดอร์เกม (หรืออัปโหลดขึ้น GitHub) เกมจะใช้ค่าใหม่ทันที');
+    } catch (e) { if (e.name !== 'AbortError') toast('บันทึกไม่สำเร็จ: ' + e.message); }
 }
 
 // ---------- ลองเล่น ----------
