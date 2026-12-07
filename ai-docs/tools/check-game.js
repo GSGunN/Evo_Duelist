@@ -584,4 +584,108 @@ run('gameState.gold = 500; gameState.inventory = Array.from({length: bagCapacity
 check('Secret: full bag -> refused, no gold lost', run('rollSecret()') === false && run('gameState.gold') === 500);
 }
 
+// ---------- Companion (boss 2026-12-07) ----------
+{
+newGame('Warrior');
+run('gameState.gold = 400');
+check('Companion: buying costs 300 G, makes a Lv1 character with no skills or equipment', run("buyCompanion('Mage')") === true && run('gameState.gold') === 100 && run('gameState.companions[0].lvl') === 1 && run('gameState.companions[0].skills.every(x => !x)') && run('Object.values(gameState.companions[0].equipment).every(x => !x)') && run('gameState.companions[0].classGroup') === 'Mage');
+check('Companion: only one, and not without gold', run("buyCompanion('Rogue')") === false && run('gameState.companions[0].classGroup') === 'Mage');
+check('Companion: its tab shows up and renders', run("prepTab('comp')") === true && els['comp-body'].innerHTML.includes('LV 1') && !els['tab-btn-comp'].classList.contains('hidden'));
+newGame('Warrior'); check('Companion: tab refused while there is no companion', run("prepTab('comp')") === false);
+// equipment
+newGame('Warrior'); run(`gameState.gold = 300; buyCompanion('Mage')`);
+run(`gameState.inventory = [makeEquip('wand','C'), makeEquip('sword','C'), makeEquip('ring','C'), makeEquip('robe','C'), makeEquip('cloth','C')]`);
+check('Companion: wears only weapon + body, class rules still apply (Mage: Wand yes, Sword no, Ring no)', run("equipItem(0, 'comp')") === true && run("equipItem(0, 'comp')") === false && run("equipItem(1, 'comp')") === false && run('gameState.companions[0].equipment.weapon.equipId') === 'wand' && run("equipItem(2, 'comp')") === true && run('gameState.companions[0].equipment.body.equipId') === 'robe');
+check('Companion: equipment changes its stats only (hero untouched)', run('computeStats(gameState.companions[0]).items.atk') === 6 && run('getPlayerStats().items.atk') === 0);
+check('Companion: unequip returns the item to the bag', run("unequipItem('body', 'comp')") === true && !run('gameState.companions[0].equipment.body') && run('gameState.inventory.some(i => i.equipId === "robe")'));
+run(`gameState.inventory = [makeEquip('wand','C')]`); run("equipItem(0, 'comp')");
+check('Companion: wearing the same kind again merges (x1.2) like the hero', run('gameState.companions[0].equipment.weapon.merge') === 1 && run('gameState.companions[0].equipment.weapon.atk') === Math.round(6 * 1.2) && run('gameState.inventory.length') === 0);
+// skills
+newGame('Warrior'); run(`gameState.gold = 300; buyCompanion('Mage')`);
+run(`gameState.inventory = [makeSkillBook('sharp_edge'), makeSkillBook('fireball'), makeSkillBook('omega_buster'), makeSkillBook('slash')]`);
+check('Companion: universal skills (Sharp Edge), Ultimates and other classes\' skills are refused', run("learnSkill(0, 0, 'comp')") === false && run("learnSkill(2, 0, 'comp')") === false && run("learnSkill(3, 0, 'comp')") === false && run('gameState.companions[0].skills[0]') === null);
+check('Companion: a class-specific skill (Fireball for a Mage) goes in its single slot only', run("learnSkill(1, 1, 'comp')") === false && run("learnSkill(1, 0, 'comp')") === true && run('gameState.companions[0].skills[0]') === 'fireball');
+check('Companion: bag shows 🤝 buttons only for what it can use', (() => { run(`gameState.inventory = [makeSkillBook('fireball'), makeSkillBook('sharp_edge'), makeEquip('wand','C'), makeEquip('ring','C')]; prepTab('char'); updateUI()`); const k = els['char-bag-list'].kids; return k[0].innerHTML.includes('เรียน 🤝') && !k[1].innerHTML.includes('🤝') && k[2].innerHTML.includes('ใส่ 🤝') && !k[3].innerHTML.includes('🤝'); })());
+// levels, points, evolution
+newGame('Warrior'); run(`gameState.gold = 300; buyCompanion('Rogue')`);
+run(`addExp(gameState.companions[0], 100)`);
+check('Companion: levels up with the same system (+3 key stat, 3 free points)', run('gameState.companions[0].lvl') === 2 && run('gameState.companions[0].freePoints') === 3 && run('gameState.companions[0].keyPoints.atk') === 3);
+run(`assignPoint('hp', 'comp'); assignPoint('hp', 'comp'); assignPoint('hp', 'comp'); assignPoint('hp', 'comp')`);
+check('Companion: free points go into ATK/HP/MP and raise its stats (not the hero\'s)', run('gameState.companions[0].points.hp') === 3 && run('gameState.companions[0].freePoints') === 0 && run('computeStats(gameState.companions[0]).hp') === run('gameState.companions[0].base.hp') + 15 && run('gameState.player.points.hp') === 0);
+run(`gameState.player.points.atk = 2; gameState.phase = 1; gameState.subStage = 3; triggerEvolution()`);
+check('Companion: evolves at the same phase end by its own points (3 HP on a Rogue -> Duelist) while the hero follows his', run('gameState.companions[0].line') === 'Duelist' && run('gameState.companions[0].evolutions') === 1 && run('gameState.player.evolutions') === 1);
+check('Companion: gets the class skill on evolving only if its skill slot is empty', run('gameState.companions[0].skills[0]') === run('CLASS_LV2.Duelist.skill'));
+// battle
+const sideCount = side => (evs, tgt) => evs.filter(e => e.actor === 'enemy' && e.targetSide === side).length;
+newGame('Warrior'); run(`gameState.gold = 300; buyCompanion('Warrior'); gameState.companions[0].skills[0] = 'slash'`);
+const enemyBig = `{ name: 'Dummy', atk: 30, def: 5, hp: 100000, spd: 5 }`;
+run(`globalThis.__r = simulateBattle(getPlayerStats(), ${enemyBig}, { ally: computeStats(gameState.companions[0]), rules: { MAX_TIME: 60, ENEMY_TARGET: 'alternate' } })`);
+const evsA = run('__r.events');
+check('Companion in battle: it attacks (events actor ally) and the enemy alternates targets (hero first)', evsA.some(e => e.actor === 'ally0') && evsA.filter(e => e.actor === 'enemy')[0].targetSide === 'player' && evsA.filter(e => e.actor === 'enemy')[1].targetSide === 'ally0');
+check('Companion in battle: it adds damage compared with the hero alone', run(`simulateBattle(getPlayerStats(), { name: 'D', atk: 1, def: 5, hp: 400, spd: 5 }, { ally: computeStats(gameState.companions[0]) }).time`) < run(`simulateBattle(getPlayerStats(), { name: 'D', atk: 1, def: 5, hp: 400, spd: 5 }).time`));
+const evsH = run(`simulateBattle(getPlayerStats(), ${enemyBig}, { ally: computeStats(gameState.companions[0]), rules: { MAX_TIME: 60, ENEMY_TARGET: 'hero' } }).events`);
+check('Companion in battle: ENEMY_TARGET "hero" -> the companion is never hit', !evsH.some(e => e.targetSide === 'ally0'));
+check('Companion in battle: dead companion just stops acting; the fight is lost only when the hero dies', (() => { const r = run(`simulateBattle(getPlayerStats(), { name: 'D', atk: 400, def: 5, hp: 100000, spd: 20 }, { ally: computeStats(gameState.companions[0]) })`); return r.winner === 'enemy' && r.allies.length === 1; })());
+run('gameState.enemy = makeEnemy(1,1); gameState.screen = "prep"; startBattle()');
+check('Companion: full fight on screen has an HP view, a board cell for it, and EXP is shared on a win', run('gameState.hpView.allies[0].hp') > 0 && (flush(), true) && run('gameState.companions[0].totalExp') === run('gameState.player.totalExp') && els['battle-status'].innerText !== '');
+// shop panel
+newGame('Warrior'); run('gameState.gold = 500');
+run('shopSub("comp")'); check('Companion: shop sub-tab shows class buy buttons while none owned', els['shop-comp'].innerHTML.includes("buyCompanion('Warrior')") && els['shop-comp'].innerHTML.includes('300G'));
+run("buyCompanion('Warrior')"); check('Companion: shop sub-tab lists the one you have and offers the 2nd at double price (600G)', els['shop-comp'].innerHTML.includes('Warrior Trainee') && els['shop-comp'].innerHTML.includes('จ้างคนที่ 2 (600G)'));
+}
+
+// ---------- Companion: 2 slots, death + revive (boss 2026-12-07) ----------
+{
+newGame('Warrior'); run('gameState.gold = 2000');
+run("buyCompanion('Mage')"); const g1 = run('gameState.gold'); run("buyCompanion('Rogue')");
+check('Companion x2: the second costs double the first (300 then 600)', g1 === 1700 && run('gameState.gold') === 1100 && run('gameState.companions.length') === 2 && run('gameState.companions[1].buyPrice') === 600);
+check('Companion x2: a third is refused', run("buyCompanion('Warrior')") === false && run('gameState.companions.length') === 2 && run('gameState.gold') === 1100);
+check('Companion x2: each has its own status (level, points, gear)', (run("addExp(gameState.companions[1], 100)"), run('gameState.companions[1].lvl') === 2 && run('gameState.companions[0].lvl') === 1));
+check('Companion x2: both tabs/panels render, assignPoint targets the right one', (run("assignPoint('atk', 'comp1')"), run('gameState.companions[1].points.atk') === 1 && run('gameState.companions[0].points.atk') === 0 && els['comp-body'].innerHTML.includes('Companion 2')));
+const evs2 = run(`simulateBattle(getPlayerStats(), { name: 'Dummy', atk: 30, def: 5, hp: 100000, spd: 5 }, { allies: gameState.companions.map(computeStats), rules: { MAX_TIME: 60, ENEMY_TARGET: 'alternate' } }).events`);
+const hitOrder = evs2.filter(e => e.actor === 'enemy').slice(0, 6).map(e => e.targetSide).join();
+check('Companion x2 in battle: both fight; the enemy rotates hero -> ally0 -> ally1', evs2.some(e => e.actor === 'ally0') && evs2.some(e => e.actor === 'ally1') && hitOrder.startsWith('player,ally0,ally1,player'), hitOrder);
+// death persists + revive
+newGame('Warrior'); run('gameState.gold = 2000; buyCompanion("Mage"); buyCompanion("Rogue")');
+run('gameState.companions[0].base.hp = 1; gameState.companions[0].base.def = 0');   // fragile -> dies quickly
+run('gameState.enemy = makeEnemy(1,1); gameState.enemy.hp = 600; gameState.enemy.atk = 10; gameState.screen = "prep"; startBattle()'); flush();
+const dead0 = run('gameState.companions[0].dead');
+check('Companion death: a companion whose HP hits 0 stays dead after the fight', dead0 === true && run('gameState.companions[1].dead') === false);
+check('Companion death: a dead companion gets no EXP, the survivor does', run('gameState.companions[0].totalExp') === 0 && run('gameState.companions[1].totalExp') > 0);
+check('Companion death: revive costs 0.7 x its buy price (300 -> 210G)', run('reviveCost(gameState.companions[0])') === 210 && run('reviveCost(gameState.companions[1])') === Math.round(0.7 * 600));
+run('gameState.gold = 100');
+check('Companion death: not enough gold -> refused', run('reviveCompanion(0)') === false && run('gameState.companions[0].dead') === true);
+run('gameState.gold = 1000');
+check('Companion death: revive pays 210G and brings it back', run('reviveCompanion(0)') === true && run('gameState.gold') === 790 && run('gameState.companions[0].dead') === false);
+run('gameState.companions[0].dead = true; setupStage()');
+check('Companion death: dead one stays out of the next fight (only the live one gets an HP view)', (run('gameState.screen = "prep"; startBattle()'), run('gameState.hpView.allies.length') === 1));
+flush();
+// hero death = defeat
+newGame('Warrior'); run('gameState.gold = 500; buyCompanion("Warrior")');
+run('gameState.player.base.hp = 1; gameState.player.base.def = 0; gameState.companions[0].base.hp = 99999');
+run('gameState.enemy = makeEnemy(1,1); gameState.screen = "prep"; startBattle()'); flush();
+check('Hero death: the battle result is defeat even if the companion is still alive', els['battle-status'].innerText.includes('พ่ายแพ้') && run('gameState.companions[0].dead') === false);
+}
+
+// ---------- Provoke Rate (boss 2026-12-07) ----------
+{
+newGame('Warrior'); run('gameState.gold = 2000; buyCompanion("Mage"); buyCompanion("Rogue")');
+const prov = run('getPlayerStats().provoke') + '/' + run('computeStats(gameState.companions[0]).provoke') + '/' + run('computeStats(gameState.companions[1]).provoke');
+check('Provoke: every character has a Provoke Rate from its class table (Warrior 50 / Mage 20 / Rogue 30, assumption)', prov === '50/20/30', prov);
+const dummy = `{ name: 'Dummy', atk: 1, def: 5, hp: 1000000, spd: 10 }`;
+const count = (mode, seed) => { const ev = run(`simulateBattle(getPlayerStats(), ${dummy}, { allies: gameState.companions.map(computeStats), seed: ${seed}, rules: { MAX_TIME: 200, ENEMY_TARGET: '${mode}' } }).events`).filter(e => e.actor === 'enemy'); const c = { player: 0, ally0: 0, ally1: 0 }; ev.forEach(e => c[e.targetSide]++); return { c, n: ev.length }; };
+const w = count('weighted', 1);
+const pct = k => w.c[k] / w.n;
+check('Provoke weighted: hits spread by Provoke share (hero ~50%, Mage ~20%, Rogue ~30%)', Math.abs(pct('player') - 0.5) < 0.08 && Math.abs(pct('ally0') - 0.2) < 0.08 && Math.abs(pct('ally1') - 0.3) < 0.08, JSON.stringify(w.c));
+check('Provoke weighted: same seed -> identical result, different seed -> different hits', JSON.stringify(count('weighted', 1)) === JSON.stringify(w) && JSON.stringify(count('weighted', 2).c) !== JSON.stringify(w.c));
+const h = count('highest', 1);
+check('Provoke highest: always the Warrior (highest rate) while alive', h.c.player === h.n && h.c.ally0 === 0);
+run('gameState.companions[0].dead = true');
+const w2 = run(`simulateBattle(getPlayerStats(), ${dummy}, { allies: liveCompanions().map(computeStats), seed: 3, rules: { MAX_TIME: 100 } }).events`).filter(e => e.actor === 'enemy');
+check('Provoke: only living characters can be picked (shares re-normalised)', w2.every(e => e.targetSide === 'player' || e.targetSide === 'ally0') && w2.some(e => e.targetSide === 'ally0'));
+check('Provoke: rates need not sum to 100 and all-zero falls back to equal chances', (() => { const st = run('getPlayerStats()'); const a = { ...run('computeStats(gameState.companions[1])'), provoke: 0 }; const r = run(`simulateBattle({ ...getPlayerStats(), provoke: 0 }, ${dummy}, { allies: [{ ...computeStats(gameState.companions[1]), provoke: 0 }], seed: 5, rules: { MAX_TIME: 100 } })`); const n = r.events.filter(e => e.actor === 'enemy'); return n.some(e => e.targetSide === 'ally0') && n.some(e => e.targetSide === 'player'); })());
+run('gameState.companions[0].dead = false; gameState.enemy = makeEnemy(1,1); gameState.screen = "prep"; startBattle()'); flush();
+check('Provoke: the battle log shows each character\'s hit chance', logText().some(x => x.includes('🎯 Provoke') && x.includes('%')));
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
