@@ -46,7 +46,7 @@ window.EVO_GAME_DATA = {
   },
   "SKILL_DB": {
     "slash": {"id": "slash", "name": "Slash", "kind": "normal", "mode": "active", "dmg": 20, "cd": 5, "mpUse": 7, "price": 30},
-    "fireball": {"id": "fireball", "name": "Fireball", "kind": "normal", "mode": "active", "dmg": 35, "cd": 5, "mpUse": 18, "price": 30},
+    "fireball": {"id": "fireball", "name": "Fireball", "kind": "normal", "mode": "active", "dmg": 35, "cd": 5, "mpUse": 18, "price": 30, "status": {"id": "burn", "chance": 0.3}},
     "quick_strike": {"id": "quick_strike", "name": "Quick Strike", "kind": "normal", "mode": "active", "dmg": 22, "cd": 4, "mpUse": 12, "price": 30},
     "power_smash": {"id": "power_smash", "name": "Power Smash", "kind": "normal", "mode": "active", "dmg": 30, "cd": 6, "mpUse": 10, "price": 30},
     "sharp_edge": {"id": "sharp_edge", "name": "Sharp Edge", "kind": "normal", "mode": "passive", "price": 30, "bonus": {"atk": 5}},
@@ -57,11 +57,11 @@ window.EVO_GAME_DATA = {
     "power_slash": {"id": "power_slash", "name": "Power Slash", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 14, "price": 30},
     "holy_strike": {"id": "holy_strike", "name": "Holy Strike", "kind": "normal", "mode": "active", "dmg": 62, "cd": 5, "mpUse": 15, "price": 30},
     "sword_qi": {"id": "sword_qi", "name": "Sword Qi", "kind": "normal", "mode": "active", "dmg": 62, "cd": 5, "mpUse": 18, "price": 30},
-    "fire_tornado": {"id": "fire_tornado", "name": "Fire Tornado", "kind": "normal", "mode": "active", "dmg": 70, "cd": 6, "mpUse": 28, "price": 30},
-    "guardian_bolt": {"id": "guardian_bolt", "name": "Guardian Bolt", "kind": "normal", "mode": "active", "dmg": 60, "cd": 5, "mpUse": 20, "price": 30},
-    "curse_bolt": {"id": "curse_bolt", "name": "Curse Bolt", "kind": "normal", "mode": "active", "dmg": 66, "cd": 5, "mpUse": 22, "price": 30},
-    "shadow_strike": {"id": "shadow_strike", "name": "Shadow Strike", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 14, "price": 30},
-    "execute": {"id": "execute", "name": "Execute", "kind": "normal", "mode": "active", "dmg": 70, "cd": 8, "mpUse": 20, "price": 30},
+    "fire_tornado": {"id": "fire_tornado", "name": "Fire Tornado", "kind": "normal", "mode": "active", "dmg": 70, "cd": 6, "mpUse": 28, "price": 30, "status": {"id": "burn", "chance": 0.5}},
+    "guardian_bolt": {"id": "guardian_bolt", "name": "Guardian Bolt", "kind": "normal", "mode": "active", "dmg": 60, "cd": 5, "mpUse": 20, "price": 30, "status": {"id": "frost", "chance": 0.4}},
+    "curse_bolt": {"id": "curse_bolt", "name": "Curse Bolt", "kind": "normal", "mode": "active", "dmg": 66, "cd": 5, "mpUse": 22, "price": 30, "status": {"id": "poison", "chance": 0.5}},
+    "shadow_strike": {"id": "shadow_strike", "name": "Shadow Strike", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 14, "price": 30, "status": {"id": "sleep", "chance": 0.25}},
+    "execute": {"id": "execute", "name": "Execute", "kind": "normal", "mode": "active", "dmg": 70, "cd": 8, "mpUse": 20, "price": 30, "status": {"id": "death", "chance": 0.25}},
     "riposte_thrust": {"id": "riposte_thrust", "name": "Riposte Thrust", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 16, "price": 30},
     "flying_sword": {"id": "flying_sword", "name": "flying_sword", "kind": "normal", "mode": "active", "dmg": 62, "cd": 5, "mpUse": 18, "price": 60},
     "guardian_golem": {"id": "guardian_golem", "name": "guardian_golem", "kind": "normal", "mode": "active", "dmg": 10, "cd": 20, "mpUse": 50, "price": 60, "bonus": {"def": 20}}
@@ -120,6 +120,16 @@ window.EVO_GAME_DATA = {
     "REROLL_COST": 20,
     "RANKS": {"C": {"weight": 60, "price": 30}, "B": {"weight": 60, "price": 60}, "A": {"weight": 60, "price": 120}},
     "ITEMS": {"slash": {"rank": "C", "classes": ["Warrior"]}, "fireball": {"rank": "C", "classes": ["Mage"]}, "quick_strike": {"rank": "C", "classes": ["Rogue"]}, "power_smash": {"rank": "C"}, "sharp_edge": {"rank": "B"}, "iron_skin": {"rank": "B"}, "power_slash": {"rank": "B", "classes": ["Warrior"]}, "holy_strike": {"rank": "B", "classes": ["Warrior"]}, "sword_qi": {"rank": "B", "classes": ["Warrior"]}, "fire_tornado": {"rank": "B", "classes": ["Mage"]}, "guardian_bolt": {"rank": "B", "classes": ["Mage"]}, "curse_bolt": {"rank": "B", "classes": ["Mage"]}, "shadow_strike": {"rank": "B", "classes": ["Rogue"]}, "execute": {"rank": "B", "classes": ["Rogue"]}, "riposte_thrust": {"rank": "B", "classes": ["Rogue"]}, "omega_buster": {"rank": "A"}, "meteor_fall": {"rank": "A"}, "last_stand": {"rank": "A"}, "flying_sword": {"rank": "B", "classes": ["Warrior"]}, "guardian_golem": {"rank": "B", "classes": ["Mage"]}}
+  },
+  "STATUS": {
+    "DB": {
+      "sleep": {"name": "Sleep", "icon": "💤", "duration": 3},
+      "poison": {"name": "Poison", "icon": "☠️", "duration": 6, "tick": 1, "pctMaxHp": 0.03},
+      "burn": {"name": "Burn", "icon": "🔥", "duration": 4, "tick": 1, "atkPct": 0.25},
+      "frost": {"name": "Frost", "icon": "❄️", "duration": 5, "slow": 0.4},
+      "death": {"name": "Death", "icon": "💀", "stacksToKill": 2}
+    },
+    "BOSS_IMMUNE": ["death"]
   },
   "BAG": {"START_SLOTS": 6, "SLOTS_PER_EVOLUTION": 3},
   "ULT_RULES": {"GAUGE_PER_HIT_DEALT": 15, "GAUGE_PER_HIT_TAKEN": 7},

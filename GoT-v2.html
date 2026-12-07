@@ -385,8 +385,9 @@
         function canLearnSkill(who, skillId) {
             const rule = SKILL_LEARN[skillId] || {};
             const w = who.equipment && who.equipment.weapon;
-            const weapon = (w && w.weapon) || CLASS_WEAPON[who.classGroup]; // C4: อาวุธที่ถืออยู่ ถ้าไม่ถือใช้อาวุธประจำสาย
-            if (rule.weapons && !rule.weapons.includes(weapon)) {
+            // C4: อาวุธที่ถืออยู่ ถ้าไม่ถือใช้อาวุธประจำสาย (ใน Data Editor ใส่ได้หลายชนิดคั่นด้วย , หรือ |  เช่น "sword, dagger")
+            const weapons = (w && w.weapon) ? [w.weapon] : String(CLASS_WEAPON[who.classGroup] || '').split(/[,|]/).map(x => x.trim()).filter(Boolean);
+            if (rule.weapons && !rule.weapons.some(x => weapons.includes(x))) {
                 return { ok: false, reason: `ต้องใช้${rule.weapons.map(w => WEAPON_NAMES[w] || w).join('/')}` };
             }
             if (rule.classes && !rule.classes.some(c => c === who.classGroup || c === who.line)) {
@@ -657,6 +658,9 @@
         //   ผลจาก runner หลัง D2 (20 รอบ × 3 Class × 8 บอท): ชนะ 100% ทุกแบบ · บอส 3-3 เหลือ HP ~29–72%
         //   (ก่อน D2: ~10–72%, Rogue อ่อนสุด) · ควรปรับอีกครั้งหลัง D6 (MP)
         // exp / gold = รางวัลเมื่อชนะ (บอสให้มากกว่า)
+        // สถานะผิดปกติ (เจ้านาย 2026-12-07): sleep / poison / burn / frost / death · ค่าทั้งหมดอยู่ใน data/game-data.js (STATUS) แก้ได้ใน Data Editor
+        // ⚠️ ASSUMPTION: ระยะเวลา ดาเมจต่อวินาที ตัวชะลอ และสกิลไหนติดสถานะอะไร (เจ้านายยังไม่ได้กำหนดตัวเลข)
+        const STATUS = EVO_GAME_DATA.STATUS || { DB: {}, BOSS_IMMUNE: [] };
         const ENEMY_TABLE = EVO_GAME_DATA.ENEMY_TABLE;
 
         // ⚠️ ASSUMPTION (waiting on task B1): ใช้เกณฑ์ 100 EXP ต่อเลเวลตามที่หน้าจอเดิมแสดง
@@ -772,7 +776,9 @@
                 equipDef: row.equipDef || 0,
                 spd: row.spd || 0,  // D2: ความเร็วศัตรู (0 = 1 action/วินาที)
                 exp: row.exp,
-                gold: row.gold
+                gold: row.gold,
+                status: row.status || null,   // สถานะที่ศัตรูตัวนี้ติดให้ฝ่ายผู้เล่นเมื่อตีโดน {id, chance} (ว่าง = ไม่มี)
+                immune: [...(isBoss ? STATUS.BOSS_IMMUNE || [] : []), ...(row.immune || [])]
             };
         }
 
@@ -814,7 +820,7 @@
             const e = {
                 side: 'enemy', name: enemyStats.name, atk: enemyStats.atk,
                 baseDefPct: enemyStats.def, equipDef: enemyStats.equipDef || 0,
-                maxHp: enemyStats.hp, hp: enemyStats.hp, hits: 0,
+                maxHp: enemyStats.hp, hp: enemyStats.hp, hits: 0, spec: enemyStats.status || null, immune: enemyStats.immune || [],
                 interval: actionInterval(enemyStats.spd, rules), next: actionInterval(enemyStats.spd, rules)
             };
 
@@ -824,15 +830,59 @@
             let seed = (opts.seed != null ? opts.seed : 20261207) >>> 0;
             const rng = () => { seed = (seed + 0x6D2B79F5) >>> 0; let z = seed; z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61); return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
 
+            // ---- สถานะผิดปกติ ----
+            const all = [p, ...allies, e];
+            all.forEach(x => { x.status = {}; x.deathStacks = 0; x.immune = x.immune || []; });
+            const emit = ev => { if (keepEvents) events.push({ t, ...ev }); };
+            const stepOf = x => x.status.frost ? x.interval / (1 - ((STATUS.DB.frost || {}).slow || 0)) : x.interval;
+            const applyStatus = (src, target, spec) => {
+                const d = spec && STATUS.DB[spec.id];
+                if (!d || target.hp <= 0) return;
+                if (spec.chance != null && spec.chance < 1 && rng() >= spec.chance) return;
+                const base = { kind: 'status', status: spec.id, targetSide: target.side, targetName: target.name };
+                if (target.immune.includes(spec.id)) { emit({ ...base, immune: true }); return; }
+                if (spec.id === 'death') {          // สะสม 2 ชั้น = ตายทันทีแม้ HP เต็ม
+                    target.deathStacks++;
+                    const need = d.stacksToKill || 2;
+                    target.status.death = { stacks: target.deathStacks };
+                    if (target.deathStacks >= need) { target.hp = 0; emit({ ...base, stacks: target.deathStacks, killed: true, targetHp: 0 }); }
+                    else emit({ ...base, stacks: target.deathStacks });
+                    return;
+                }
+                const until = t + (d.duration || 3);
+                const cur = target.status[spec.id];
+                if (spec.id === 'sleep') {
+                    if (cur) return;                 // หลับอยู่แล้ว ไม่ต่อเวลา (กันล็อกตลอดกาล)
+                    target.status.sleep = { until };
+                    target.next = Math.max(target.next, until);
+                } else if (spec.id === 'poison' || spec.id === 'burn') {
+                    const dmg = Math.max(1, spec.id === 'poison' ? Math.round(target.maxHp * (d.pctMaxHp || 0)) : Math.round(src.atk * (d.atkPct || 0)));
+                    target.status[spec.id] = { until, nextTick: cur ? cur.nextTick : t + (d.tick || 1), dmg: cur ? Math.max(cur.dmg, dmg) : dmg };
+                } else target.status[spec.id] = { until };   // frost ฯลฯ ต่อเวลาใหม่
+                emit({ ...base, applied: true, until });
+            };
+
             while (p.hp > 0 && e.hp > 0) {
                 // ใครถึงเวลาก่อนได้ลงมือก่อน ถ้าพร้อมกันลำดับ ฮีโร่ → Companion → ศัตรู (เหมือนเกมเดิมเมื่อไม่มี Companion)
-                const alive = [p, ...allies, e].filter(x => x.hp > 0);
+                const alive = all.filter(x => x.hp > 0);
                 let actor = alive[0];
                 alive.forEach(x => { if (x.next < actor.next) actor = x; });
+                // ดาเมจต่อเนื่อง (poison/burn) เกิดตามเวลาของมันเอง ก่อน action ถัดไปถ้าถึงเวลาก่อน
+                let tick = null;
+                alive.forEach(x => ['poison', 'burn'].forEach(id => { const st = x.status[id]; if (st && (!tick || st.nextTick < tick.st.nextTick)) tick = { x, id, st }; }));
+                if (tick && tick.st.nextTick < actor.next && tick.st.nextTick <= rules.MAX_TIME) {
+                    t = Math.round(tick.st.nextTick * 100) / 100;
+                    tick.x.hp -= tick.st.dmg;
+                    emit({ kind: 'tick', status: tick.id, targetSide: tick.x.side, targetName: tick.x.name, dmg: tick.st.dmg, targetHp: Math.max(0, tick.x.hp) });
+                    tick.st.nextTick += STATUS.DB[tick.id].tick || 1;
+                    if (tick.st.nextTick > tick.st.until) { delete tick.x.status[tick.id]; emit({ kind: 'status-end', status: tick.id, targetSide: tick.x.side }); }
+                    continue;
+                }
                 if (actor.next > rules.MAX_TIME) break;
                 t = Math.round(actor.next * 100) / 100; // ปัดกันเลขทศนิยมเพี้ยน (K ÷ SPD ไม่ลงตัว)
+                all.forEach(x => ['sleep', 'frost'].forEach(id => { if (x.status[id] && x.status[id].until <= t) { delete x.status[id]; emit({ kind: 'status-end', status: id, targetSide: x.side }); } }));
 
-                let dmg, action, isUlt = false, target;
+                let dmg, action, isUlt = false, target, spec = null;
                 if (actor !== e) {
                     target = e;
                     // D4: เกจเต็มแล้วใช้ Ultimate อัตโนมัติก่อนสกิลอื่น แล้วรีเซ็ตเกจ
@@ -847,12 +897,14 @@
                         action = actor.ult.name;
                         power = actor.atk + actor.ult.dmg;
                         actor.gauge = 0;
+                        spec = actor.ult.status || null;
                     } else if (slot !== undefined) {
                         const sk = actor.skills[slot];
                         action = sk.name;
                         power = actor.atk + sk.dmg;
                         actor.cdReady[slot] = t + sk.cd;
                         actor.mp -= sk.mpUse || 0;
+                        spec = sk.status || null;
                     } else {
                         action = 'โจมตีธรรมดา';
                     }
@@ -860,7 +912,7 @@
                     if (actor === p && !isUlt) addGauge(ultRules.GAUGE_PER_HIT_DEALT);
                     turns++;
                 } else {
-                    // ศัตรูตีวนไปทีละคน ฮีโร่ → Companion 1 → Companion 2 (เฉพาะที่ยังอยู่ · ครั้งแรกตีฮีโร่เสมอ)
+                    // ศัตรูเลือกเป้าหมายตาม Provoke Rate (ดู BATTLE_RULES.ENEMY_TARGET)
                     const idx = e.hits++;
                     const team = [p, ...allies].filter(x => x.hp > 0);
                     const mode = rules.ENEMY_TARGET;
@@ -876,15 +928,15 @@
                     action = 'attack';
                     dmg = calcDamage(e.atk, target, rules);
                     if (target === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
+                    spec = e.spec;
                 }
                 target.hp -= dmg;
-                if (keepEvents) {
-                    events.push({ t, turn: turns, actor: actor.side, actorName: actor.name, targetName: target.name, targetSide: target.side,
-                                  action, dmg, targetHp: Math.max(0, target.hp), ult: isUlt,
-                                  gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null,
-                                  mp: Math.floor(actor.mp), maxMp: actor.maxMp });
-                }
-                actor.next += actor.interval;
+                emit({ turn: turns, actor: actor.side, actorName: actor.name, targetName: target.name, targetSide: target.side,
+                       action, dmg, targetHp: Math.max(0, target.hp), ult: isUlt,
+                       gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null,
+                       mp: Math.floor(actor.mp), maxMp: actor.maxMp });
+                if (spec && target.hp > 0) applyStatus(actor, target, spec);
+                actor.next += stepOf(actor);
             }
 
             const winner = e.hp <= 0 ? 'player' : (p.hp <= 0 ? 'enemy' : 'draw');
@@ -1199,8 +1251,20 @@
             return `<div class="flex flex-col items-center justify-center w-full h-full px-1 gap-0.5">
                 <div class="hp-text text-[9px] leading-none text-slate-200 font-mono">${hp}/${max}</div>
                 <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="hp-bar h-full ${bar} transition-all duration-200" style="width:${pct}%"></div></div>
+                <div class="st-icons text-[10px] leading-none h-3"></div>
                 <div class="text-xl leading-none">${avatar}</div></div>`;
         }
+        // ไอคอนสถานะผิดปกติเหนือตัวละคร (gameState.hpView.st = { side: { statusId: stacks|true } })
+        function paintStatus() {
+            const view = gameState.hpView, st = (view && view.st) || {};
+            const cellOf = side => side === 'enemy' ? document.getElementById('cell-1') : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : document.getElementById(`cell-${gameState.playerPos}`);
+            ['player', 'ally0', 'ally1', 'enemy'].forEach(side => {
+                const cell = cellOf(side), el = cell && cell.querySelector && cell.querySelector('.st-icons');
+                if (!el) return;
+                el.textContent = Object.keys(st[side] || {}).map(id => (STATUS.DB[id] ? STATUS.DB[id].icon : '❔') + (id === 'death' && st[side][id] > 1 ? st[side][id] : '')).join('');
+            });
+        }
+        const STATUS_LOG = { sleep: 'หลับ', poison: 'พิษ', burn: 'ไหม้', frost: 'แช่แข็ง (ช้าลง)', death: 'Death' };
         // ---- เอฟเฟกต์การต่อสู้ (CSS ล้วน): ผู้โจมตีพุ่ง · เป้าสั่น+แวบแดง · ตัวเลขดาเมจลอย · Ultimate มีแสงทอง ----
         const FX = { ON: true, DMG_MS: 800, CLASS_MS: 600 };
         function fxPlay(el, cls) {
@@ -1316,12 +1380,30 @@
             const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
             result.events.forEach(ev => {
                 setTimeout(() => {
+                    if (ev.kind) { // สถานะผิดปกติ: status / tick / status-end
+                        const v = gameState.hpView;
+                        if (v) {
+                            v.st = v.st || {};
+                            const set = v.st[ev.targetSide] = v.st[ev.targetSide] || {};
+                            if (ev.targetHp !== undefined) { if (ev.targetSide.startsWith('ally')) { const a = v.allies[+ev.targetSide.slice(4)]; if (a) a.hp = ev.targetHp; } else v[ev.targetSide] = ev.targetHp; }
+                            if (ev.kind === 'status' && !ev.immune) set[ev.status] = ev.stacks || true;
+                            if (ev.kind === 'status-end') delete set[ev.status];
+                            updateBoard(); paintStatus();
+                        }
+                        const nm = STATUS_LOG[ev.status] || ev.status, ic = STATUS.DB[ev.status] ? STATUS.DB[ev.status].icon : '';
+                        if (ev.kind === 'tick') log(`${ic} ${ev.targetName} ได้รับความเสียหายจาก${nm} ${ev.dmg} (เหลือ HP: ${ev.targetHp})`);
+                        else if (ev.kind === 'status-end') log(`${ic} ${nm} หมดฤทธิ์`);
+                        else if (ev.immune) log(`🛡️ ${ev.targetName} ต้านทาน ${nm}`);
+                        else if (ev.killed) log(`💀 ${ev.targetName} โดน Death ครบ ${ev.stacks} ครั้ง ตายทันที!`);
+                        else log(`${ic} ${ev.targetName} ติด${nm}${ev.stacks ? ` (${ev.stacks})` : ''}`);
+                        return;
+                    }
                     if (gameState.hpView) {
                         const ts = ev.targetSide || (ev.actor === 'player' ? 'enemy' : 'player');
                         if (ts.startsWith('ally')) { const a = gameState.hpView.allies[+ts.slice(4)]; if (a) a.hp = ev.targetHp; } else gameState.hpView[ts] = ev.targetHp;
                         updateBoard();
                     }
-                    fxHit(ev);
+                    fxHit(ev); paintStatus();
                     const g = ev.gaugeMax ? ` [เกจ ${ev.gauge}/${ev.gaugeMax}]` : '';
                     if (ev.ult) {
                         log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
@@ -2081,7 +2163,7 @@
         (function () {
             const ROOTS = { CLASS_DATA, CLASS_LV2, EVOLUTION, LEVEL_UP, PROGRESSION, PROVOKE_BASE, ENEMY_TABLE,
                             SKILL_DB, SKILL_LEARN, CLASS_WEAPON, EQUIP_DB, EQUIP_RANKS, MERGE, DROP, SHOP, BAG,
-                            ULT_RULES, BATTLE_RULES, COMPANION };
+                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS };
             const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
             // 'SHOP.ITEMS' → SHOP.ITEMS (เฉพาะชื่อใน ROOTS ไม่ eval ข้อความ)
             function resolve(path) {
