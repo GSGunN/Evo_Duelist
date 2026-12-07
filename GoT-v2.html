@@ -436,7 +436,7 @@
             const item = { type: 'equip', equipId, rank, merge, slot: b.slot, weapon: b.weapon || null, classes, minForm: b.minForm || 1,
                            name: `${b.name} [${rank}]${merge ? ` +${merge}` : ''}${!b.classes && classes ? ` (${classes.join('/')})` : ''}`,
                            price: Math.round(r.price / 2 * m) };
-            STAT_KEYS.forEach(k => { item[k] = Math.round((b.stats[k] || 0) * r.mult * m); });
+            STAT_KEYS.forEach(k => { const v = (b.stats[k] || 0) * r.mult * m; item[k] = k === 'spd' ? Math.round(v * 10) / 10 : Math.round(v); });   // SPD เก็บทศนิยม 1 ตำแหน่ง (ค่า SPD ครึ่งหนึ่ง 2026-12-07)
             return item;
         }
         // ชนิดเดียวกัน = อุปกรณ์ id/rank/อาชีพที่ผูกเหมือนกัน หรือ Skill Book สกิลเดียวกัน

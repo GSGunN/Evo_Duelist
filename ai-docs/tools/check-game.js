@@ -332,7 +332,7 @@ check('C4 Warrior cannot wear a Wand (class-bound, Q15)', run(`equipItem(gameSta
 check('C4 rank C generic item fits any class; rank B+ generic item is bound to the owner class', run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'C', 'Warrior')).ok`) && !run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'B', 'Warrior')).ok`) && run(`canEquip({classGroup:'Warrior'}, makeEquip('ring', 'B', 'Warrior')).ok`));
 check('C4 unequip -> back to the bag', run(`unequipItem('weapon')`) === true && run('gameState.player.equipment.weapon') === null && run('getPlayerStats().atk') === eqAtk0);
 run(`gameState.inventory.push(makeEquip('chainmail', 'C', 'Warrior')); equipItem(gameState.inventory.length - 1)`);
-check('C4 equipment DEF is flat equip DEF (Q8), SPD can go down', run('getPlayerStats().equipDef') === 6 && run('getPlayerStats().items.spd') === -1);
+check('C4 equipment DEF is flat equip DEF (Q8), SPD can go down', run('getPlayerStats().equipDef') === 6 && run('getPlayerStats().items.spd') < 0);
 run('gameState.inBattle = true');
 check('C4 no equipment changes during battle', run(`unequipItem('body')`) === false); run('gameState.inBattle = false');
 const rng2 = `(() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; })()`;
@@ -761,7 +761,7 @@ check('Summon: skill puts the summon in the fight (event with its HP) and it att
 check('Summon: leaves when its duration ends', en && en.reason !== undefined && Math.abs(en.t - (sm.t + run('SUMMON_DB.stone_golem.duration'))) < 6);
 check('Summon: only 1 at a time (cd 100 skill summons once; no second summon while alive)', r.events.filter(e => e.kind === 'summon').length === 1);
 check('Summon: the enemy can hit the summon (Provoke-weighted) and a killed summon ends as dead', r.events.some(e => e.actor === 'enemy' && e.targetSide === 'sum'));
-const strong = fight('stone_golem', `{ name: 'Brute', atk: 400, def: 0, hp: 100000, spd: 5 }`, '', 30);
+const strong = fight('stone_golem', `{ name: 'Brute', atk: 400, def: 0, hp: 100000, spd: 5 }`, 'p.hp = 1e7;', 30);
 check('Summon: dies from damage -> summon-end reason dead, fight continues for the hero', strong.events.some(e => e.kind === 'summon-end' && e.reason === 'dead'));
 const hn = fight('stone_golem', tgt, '', 40), nn = fight(null, tgt, '', 40);
 check('Summon: adds damage to the enemy compared with no summon', hn.enemyHp < nn.enemyHp);
