@@ -27,8 +27,8 @@ The runner does **not** hire Companions, merge items, reroll the shop or buy Sec
 | Measure | Target | Result 2026-12-07 (100 runs per class × bot) |
 |---|---|---|
 | Focused + shop, each class | 70–90% | Warrior 89 / 90 · Mage 71 / 85 · Rogue 79 / 96 (atk / hp) |
-| Random + shop, each class | ≤ focused, never above 95% | Warrior 74 · Mage 64 · Rogue 90 |
-| Gap between classes (average of the 3 shop bots) | ≤ 15 points | Warrior 84 · Mage 73 · Rogue 88 → gap 15 |
+| Random + shop, each class | No target (boss, 2026-12-07: no bonus for single-stat builds). Watched only | Warrior 74 · Mage 64 · Rogue 90 |
+| Floor: every class × shop bot | ≥ 60% (no class is hopeless) | lowest 64% (Mage random) |
 | Loss rate per stage, normal stages | 0–5% | 0–3%, except 3-2: 8–15% for glass builds (Archmage, Assassin, random) |
 | Loss rate per stage, bosses (1-3, 2-3, 3-3) | 3–15% | 1-3: 0–6% · 2-3: 0–5% · 3-3: 1–25% |
 | Boss HP% left after a win (shop bots) | Phase 1–2: 30–55% · Phase 3: 15–40% | P1 33–43% · P2 23–47% · P3 18–34% |
@@ -36,26 +36,37 @@ The runner does **not** hire Companions, merge items, reroll the shop or buy Sec
 
 Before this pass every class × bot cleared 100% and the Phase 3 boss left 29–95% HP (`data/runs/2026-12-07_before-balance.csv`). After: `data/runs/2026-12-07_balance-pass.csv`.
 
-**Random ≤ 30% (old draft target) is not reachable with numbers alone.** Points are a small share of total power, and a spread of ATK and HP is about as strong as a focused build (power ≈ damage × survival). To make focus matter, the game needs a rule that rewards it, for example a class bonus that grows with how focused the points are. This is question **Q19** below. Until it is answered, the target is "random ≤ focused".
+**Classes are not meant to be equal** (boss, 2026-12-07). Balance means every class has its own clear advantage and situations where it shines, not the same win rate. So there is no "class gap" target any more, only the floor above and the identity rules in section 3. The old "random points ≤ 30%" target is dropped too: there is no bonus for putting every point in one stat, and a random spread may win about as often as a focused build.
 
-Next pass: the Mage line is the lowest (73) and Duelist the highest (96), and the 3-2 mob team is harder than a mob should be. Small HP moves (±10) on Archmage, Warlock and Duelist, and a smaller medium monster in Phase 3, are the next steps.
+Next pass: the 3-2 mob team is harder than a mob should be (a smaller medium monster in Phase 3 would fix it).
 
 The runs have noise of about ±5 points at 100 runs. Do not tune to a single run; re-run if a value is just outside the band.
 
 ## 3. Class balance
 
-**Power index** = DPS × EHP / 100, a quick check before running the runner.
-- DPS = ATK ÷ (K ÷ SPD) + skill dmg ÷ skill CD (K = 10)
-- EHP = HP ÷ (1 − base DEF% ÷ 100)
+Each class must be **the best at something** and pay for it with a clear weakness. When a class loses its edge, or another class takes it, that is a balance problem even if win rates look fine.
 
-| Rule | Value |
-|---|---|
-| Lv1 classes: Power index within | 15–22 |
-| Lv2 classes: Power index within | 70–95. A class with a strong extra (summon, death status, key stat that does little in battle) may sit 15 below the band |
-| Form 3 | Lv2 base × `EVOLUTION.FORM3_MULT` (1.2), same for all classes |
-| Line identity | Warrior = attack + endurance (highest EHP) · Mage = heavy hits + statuses (highest skill dmg) · Rogue = attack speed (highest SPD) |
-| Same-line spread | The 3 classes of one line within 20 Power of each other |
-| Runner | Final word. Class gap ≤ 15 points (section 2) |
+| Class | Its edge (must stay the best in the game or its line) | Its weakness | Shines when |
+|---|---|---|---|
+| Warrior (Lv1) | Most HP and DEF at the start | Lowest damage | Phase 1 bosses (safest start) |
+| Berserker | Fastest Warrior (SPD 11), hits hard | Least HP of the Warriors | Ending fights before the boss hits back |
+| Paladin | Most HP and DEF in the game | Lowest damage of the Warriors | Long boss fights, high enemy ATK |
+| Wuxia Hero | Strong skill used often (MP) | Middle at everything | Balanced builds |
+| Mage (Lv1) | Highest ATK at the start, statuses | Least HP and DEF | Killing fast, burn on bosses |
+| Archmage | Highest ATK in the game, burn | Lowest DEF in the game (tied with Assassin) | Short fights, big single targets |
+| Warden | Stone Golem tank (summon draws hits) | Lowest damage of the Mages | Surviving hard hitters |
+| Warlock | Most MP, poison (hurts bosses most) | Slow, middling HP | Long fights against big HP pools |
+| Rogue (Lv1) | Fastest at the start | Low HP | Many small hits, mob teams |
+| Shadow | Fastest in the game (SPD 15), sleep | Lowest ATK of the Rogues | Locking down one enemy |
+| Assassin | Strong skill + death status (kills mobs outright) | Thin, bosses are immune to death | Mob teams in Phase 2–3 |
+| Duelist | Most HP and DEF of the Rogues | Lowest DPS of the Rogues | Steady, safe runs |
+
+Rules:
+- Every class keeps its edge from the table. Check this whenever a class, item or skill number changes (a new item can steal an edge too).
+- **Floor:** every class must reach ≥ 60% with its best shop bot, and no class may be the best at everything.
+- **Form 3** = Lv2 base × `EVOLUTION.FORM3_MULT` (1.2), same for all classes.
+- **Power index** = DPS × EHP / 100 is only a quick sanity check, not a target. DPS = ATK ÷ (K ÷ SPD) + skill dmg ÷ skill CD (K = 10); EHP = HP ÷ (1 − base DEF% ÷ 100). A Lv2 class far below about 60 or above about 110 is worth a look.
+- The runner is the final word (section 2 floor).
 
 Lv2 values after this pass (⚠️ ASSUMPTION, Lv2 table still awaits B4):
 
@@ -150,7 +161,7 @@ Rules for the curve:
 Before a new class, item, skill, status, summon or monster goes in:
 
 1. Tag every new number ⚠️ ASSUMPTION in `data/game-data.js` `_notes` until the boss approves it.
-2. **Class:** Power index inside the band for its tier (section 3), and it keeps its line identity.
+2. **Class:** has its own edge and weakness in the section 3 table (add a row), does not take another class's edge, and passes the ≥ 60% floor.
 3. **Item:** budget for its slot and rank (section 5). Class-tier items up to 2× the slot budget.
 4. **Skill:** skill dmg ÷ CD close to other skills of the same rank. A higher rank may add up to +20% DPS over the rank below, not more.
 5. **Status on a skill or monster:** inside the status budget (section 6). Bosses stay immune to instant kills.
@@ -164,7 +175,7 @@ Before a new class, item, skill, status, summon or monster goes in:
 
 | ID | Question | Proposal (⚠️ not approved) |
 |---|---|---|
-| Q19 | Random points can't be made much weaker than focused points with numbers only. Add a reward for focus? | At evolution, +10% to the class's key stat when ≥ 60% of free points went into one stat. Or drop the "random ≤ 30%" target |
+| Q19 | ~~Reward single-stat builds?~~ | **Closed (boss, 2026-12-07):** no bonus, and the "random ≤ 30%" target is dropped |
 | Q20 | Runner bots don't hire Companions or merge items, so real players are stronger than the bots | Add a `+comp` bot that hires one Companion when it can afford it, and tune with it |
 | Q21 | Merge has no cap | Cap merge level at 3 (×1.73) |
 | Q22 | Provoke base Warrior 50 / Mage 20 / Rogue 30 is still a guess | Keep. Only matters with Companions/summons, so test it with Q20 |
