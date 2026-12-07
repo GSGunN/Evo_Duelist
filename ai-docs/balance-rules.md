@@ -49,7 +49,7 @@ Each class must be **the best at something** and pay for it with a clear weaknes
 | Class | Its edge (must stay the best in the game or its line) | Its weakness | Shines when |
 |---|---|---|---|
 | Warrior (Lv1) | Most HP and DEF at the start | Lowest damage | Phase 1 bosses (safest start) |
-| Berserker | Fastest Warrior (SPD 11), hits hard | Least HP of the Warriors | Ending fights before the boss hits back |
+| Berserker | Fastest Warrior (SPD 5.5), hits hard | Least HP of the Warriors | Ending fights before the boss hits back |
 | Paladin | Most HP and DEF in the game | Lowest damage of the Warriors | Long boss fights, high enemy ATK |
 | Wuxia Hero | Strong skill used often (MP) | Middle at everything | Balanced builds |
 | Mage (Lv1) | Highest ATK at the start, statuses | Least HP and DEF | Killing fast, burn on bosses |
@@ -57,7 +57,7 @@ Each class must be **the best at something** and pay for it with a clear weaknes
 | Warden | Stone Golem tank (summon draws hits) | Lowest damage of the Mages | Surviving hard hitters |
 | Warlock | Most MP, poison (hurts bosses most) | Slow, middling HP | Long fights against big HP pools |
 | Rogue (Lv1) | Fastest at the start | Low HP | Many small hits, mob teams |
-| Shadow | Fastest in the game (SPD 15, the most Overdrive), sleep | Lowest ATK of the Rogues, thin | Locking down one enemy |
+| Shadow | Fastest in the game (SPD 7.5, the first to reach Overdrive), sleep | Lowest ATK of the Rogues, thin | Locking down one enemy |
 | Assassin | Strong skill + death status (kills mobs outright) | Thin, bosses are immune to death | Mob teams in Phase 2–3 |
 | Duelist | Most HP and DEF of the Rogues | No status, middling damage | Steady, safe runs |
 
@@ -72,15 +72,15 @@ Lv2 values after this pass (⚠️ ASSUMPTION, Lv2 table still awaits B4):
 
 | Class | ATK | DEF% | SPD | HP | Power | Note |
 |---|---|---|---|---|---|---|
-| Berserker | 33 | 12 | 11 | 150 | 76 | was HP 194, DEF 15 (Power 102) |
-| Paladin | 30 | 15 | 9 | 200 | 93 | was HP 230, DEF 20 (113). Still the highest HP and DEF |
-| Wuxia Hero | 37 | 10 | 9 | 170 | 86 | was HP 190, DEF 12 (93); F5 ATK 34; SPD-cap pass ATK 34→37 (mp+shop bot was 61–69%) |
-| Archmage | 46 | 6 | 8 | 165 | 85 | was ATK 40, HP 130, DEF 5 (60); F5 48 / 175; Mage-ATK-key pass 46 / 165. Highest ATK, lowest DEF |
-| Warden | 28 | 12 | 9 | 150 | 44 + Stone Golem | was ATK 30, HP 190; F5 32 / 14 / 180; Mage-ATK-key pass 28 / 12 / 150 (it was 97% with the Golem) |
-| Warlock | 40 | 8 | 8 | 185 | 91 | was ATK 34, HP 140, DEF 6 (60); F5 36 / 180; SPD-cap pass 40 / 185 (mp+shop bot was 32%) |
-| Shadow | 22 | 10 | 15 | 135 | 57 + sleep (with cap) | F5: 24 / 10 / 145. SPD-cap pass: ATK 22, HP 135 (mp+shop bot 94% at F5 values) |
-| Assassin | 38 | 6 | 12 | 170 | 93 + death status (with cap) | F5: 34 / 150. SPD-cap pass: ATK 34→38, HP 150→170 (lost 20% attack rate to the cap) |
-| Duelist | 29 | 12 | 13 | 155 | 76 (with cap) | F5: ATK 26. SPD-cap pass: ATK 26→29. Highest HP and DEF of the Rogue line |
+| Berserker | 33 | 12 | 5.5 | 150 | 76 | was HP 194, DEF 15 (Power 102) |
+| Paladin | 30 | 15 | 4.5 | 200 | 93 | was HP 230, DEF 20 (113). Still the highest HP and DEF |
+| Wuxia Hero | 37 | 10 | 4.5 | 170 | 86 | was HP 190, DEF 12 (93); F5 ATK 34; SPD-cap pass ATK 34→37 (mp+shop bot was 61–69%) |
+| Archmage | 46 | 6 | 4 | 165 | 85 | was ATK 40, HP 130, DEF 5 (60); F5 48 / 175; Mage-ATK-key pass 46 / 165. Highest ATK, lowest DEF |
+| Warden | 28 | 12 | 4.5 | 150 | 44 + Stone Golem | was ATK 30, HP 190; F5 32 / 14 / 180; Mage-ATK-key pass 28 / 12 / 150 (it was 97% with the Golem) |
+| Warlock | 40 | 8 | 4 | 185 | 91 | was ATK 34, HP 140, DEF 6 (60); F5 36 / 180; SPD-cap pass 40 / 185 (mp+shop bot was 32%) |
+| Shadow | 22 | 10 | 7.5 | 135 | 57 + sleep (with cap) | F5: 24 / 10 / 145. SPD-cap pass: ATK 22, HP 135 (mp+shop bot 94% at F5 values) |
+| Assassin | 38 | 6 | 6 | 170 | 93 + death status (with cap) | F5: 34 / 150. SPD-cap pass: ATK 34→38, HP 150→170 (lost 20% attack rate to the cap) |
+| Duelist | 29 | 12 | 6.5 | 155 | 76 (with cap) | F5: ATK 26. SPD-cap pass: ATK 26→29. Highest HP and DEF of the Rogue line |
 
 Shadow's Power index (57) is low on purpose: Overdrive on every hit plus sleep make it stronger than the index says (mp+shop 81%, P3 boss left about 44% HP).
 
@@ -91,6 +91,8 @@ Lv1 values were synced to `02_Classes_v2` in the xlsx: Warrior DEF 8 → 9, SPD 
 **Points:** 1 point = +1 ATK / **+4 HP** (was 5) / **+0.5 SPD** / +3 MP. HP builds won every class at +5 HP. Rule: one point of each stat should be worth about the same Power index at Lv2 (+1 ATK ≈ +1.5% DPS, +4 HP ≈ +2% EHP).
 
 ## 3a. SPD cap, Overdrive, HP regen, cooldown from MP
+
+**SPD scale halved (boss, 2026-12-07):** every SPD value (Lv1, Lv2, enemies, items, summons) is half of what it was, so the 1 action/s cap (SPD 10) and Overdrive come much later. Lv1 = Warrior 3 · Mage 2 · Rogue 5 (boss asked Mage 1; at SPD 1 the Mage acts once per 10 s and cleared 23%, so 2 ⚠️ ASSUMPTION). SPD per point stays +0.5 (boss), so each point now matters about twice as much. Fights last about twice as long in simulated seconds, which helps cooldowns, MP regen, HP regen and statuses: monsters are relatively weaker (shop bots 87–100%, `data/runs/2026-12-07_spd-halved.csv`). The boss accepts this for now and will give monsters skills. Overdrive now needs, e.g., Rogue Lv1 +10 SPD points or Shadow (7.5) +5. Item SPD keeps one decimal (`makeEquip`).
 
 Boss, 2026-12-07. All values in `BATTLE_RULES` / `LEVEL_UP` (`data/game-data.js`, editable in the Editor).
 
@@ -108,15 +110,15 @@ Boss, 2026-12-07. All values in `BATTLE_RULES` / `LEVEL_UP` (`data/game-data.js`
 
 | Stage | HP | ATK | base DEF% | SPD | EXP | Gold |
 |---|---|---|---|---|---|---|
-| 1-1 | 108 | 9 | 4 | 5 | 40 | 25 |
-| 1-2 | 144 | 12 | 6 | 5 | 40 | 25 |
-| 1-3 boss | 204 | 15 | 8 | 6 | 60 | 40 |
-| 2-1 | 260 | 24 | 10 | 7 | 50 | 35 |
-| 2-2 | 325 | 29 | 12 | 7 | 50 | 35 |
-| 2-3 boss | 429 | 39 | 14 | 9 | 70 | 55 |
-| 3-1 | 470 | 42 | 14 | 8 | 60 | 45 |
-| 3-2 | 560 | 48 | 16 | 8 | 60 | 45 |
-| 3-3 boss | 690 | 52 | 18 | 10 | 80 | 70 |
+| 1-1 | 108 | 9 | 4 | 2.5 | 40 | 25 |
+| 1-2 | 144 | 12 | 6 | 2.5 | 40 | 25 |
+| 1-3 boss | 204 | 15 | 8 | 3 | 60 | 40 |
+| 2-1 | 260 | 24 | 10 | 3.5 | 50 | 35 |
+| 2-2 | 325 | 29 | 12 | 3.5 | 50 | 35 |
+| 2-3 boss | 429 | 39 | 14 | 4.5 | 70 | 55 |
+| 3-1 | 470 | 42 | 14 | 4 | 60 | 45 |
+| 3-2 | 560 | 48 | 16 | 4 | 60 | 45 |
+| 3-3 boss | 690 | 52 | 18 | 5 | 80 | 70 |
 
 Rules for the curve:
 - **Within a phase:** HP +25–35% per stage, ATK +20–30% per stage.

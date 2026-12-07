@@ -30,6 +30,7 @@ run(`Object.entries(${JSON.stringify(EASY_ENEMIES)}).forEach(([k, [hp, atk]]) =>
 const win = () => { run('startBattle()'); flush(); return els['battle-status'].innerText === 'ชนะการต่อสู้'; };
 
 // ---------- A3: battle logic without UI ----------
+run('BATTLE_RULES.PREP_TIMER_SEC = 0');   // the prep countdown would start fights during flush(); it is checked on its own at the end
 run('BATTLE_RULES.RANDOM_MONSTERS = false');   // เทสต์เดิมใช้ศัตรูตัวเดียวคงที่ · ระบบสุ่มมอนสเตอร์ทดสอบแยกด้านล่าง
 newGame('Warrior');
 const t0 = Date.now();
@@ -332,7 +333,7 @@ check('C4 Warrior cannot wear a Wand (class-bound, Q15)', run(`equipItem(gameSta
 check('C4 rank C generic item fits any class; rank B+ generic item is bound to the owner class', run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'C', 'Warrior')).ok`) && !run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'B', 'Warrior')).ok`) && run(`canEquip({classGroup:'Warrior'}, makeEquip('ring', 'B', 'Warrior')).ok`));
 check('C4 unequip -> back to the bag', run(`unequipItem('weapon')`) === true && run('gameState.player.equipment.weapon') === null && run('getPlayerStats().atk') === eqAtk0);
 run(`gameState.inventory.push(makeEquip('chainmail', 'C', 'Warrior')); equipItem(gameState.inventory.length - 1)`);
-check('C4 equipment DEF is flat equip DEF (Q8), SPD can go down', run('getPlayerStats().equipDef') === 6 && run('getPlayerStats().items.spd') === -1);
+check('C4 equipment DEF is flat equip DEF (Q8), SPD can go down', run('getPlayerStats().equipDef') === 6 && run('getPlayerStats().items.spd') < 0);
 run('gameState.inBattle = true');
 check('C4 no equipment changes during battle', run(`unequipItem('body')`) === false); run('gameState.inBattle = false');
 const rng2 = `(() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; })()`;
@@ -504,7 +505,7 @@ check('"Go to Skills tab" is a button styled like the others', /<button onclick=
 {
 const hid = id => !els[id] || els[id].classList.contains('hidden');
 newGame('Mage');
-check('Help: buttons in the header and on the class-select screen', html.includes('id="btn-help" onclick="showHelp()"') && (html.match(/onclick="showHelp\(\)"/g) || []).length === 2);
+check('Help: buttons in the header, on the class-select screen and on the prep screen', html.includes('id="btn-help" onclick="showHelp()"') && (html.match(/onclick="showHelp\(\)"/g) || []).length === 3);
 check('Help: closed at first, opens with the button', hid('help-modal') && run('showHelp()') === true && !hid('help-modal'));
 const hb = els['help-body'].innerHTML;
 check('Help: explains the game (prep screen, tabs, evolution, drops, Ultimate)', ['หน้าเตรียมตัว', 'แท็บตัวละคร', 'แท็บสกิล', 'แท็บร้านค้า', 'วิวัฒนาการ', 'ของดรอป', 'Ultimate'].every(w => hb.includes(w)));
@@ -568,6 +569,8 @@ check('Result fx: after a loss the prep screen still opens (after the delay)', e
 // ---------- Bouncy key buttons (boss 2026-12-07) ----------
 {
 const hasBounce = id => new RegExp('<button id="' + id + '"[^>]*class="fx-bounce ').test(html);
+check('Help: the prep screen has its own help button (the header one is under the prep overlay)', /id="btn-prep-help"[^>]*onclick="showHelp\(\)"/.test(html) && run('showHelp()') === true && !els['help-modal'].classList.contains('hidden'));
+run('closeHelp()');
 check('Bounce: start, next-stage, prep fight and confirm-points buttons bounce', ['btn-start-battle', 'btn-next-stage', 'btn-prep-fight', 'btn-pt-confirm'].every(hasBounce));
 check('Bounce: disabled buttons do not bounce, hover stops it, reduced-motion turns it off', html.includes('.fx-bounce:not(:disabled) {') && html.includes('.fx-bounce:not(:disabled):hover { animation: none') && html.includes('prefers-reduced-motion: reduce'));
 check('Bounce: merge-all button bounces, class cards lift on hover', html.includes('class="fx-bounce px-2 py-0.5 bg-emerald-600') && (html.match(/fx-lift/g) || []).length >= 3);
@@ -759,7 +762,7 @@ check('Summon: skill puts the summon in the fight (event with its HP) and it att
 check('Summon: leaves when its duration ends', en && en.reason !== undefined && Math.abs(en.t - (sm.t + run('SUMMON_DB.stone_golem.duration'))) < 6);
 check('Summon: only 1 at a time (cd 100 skill summons once; no second summon while alive)', r.events.filter(e => e.kind === 'summon').length === 1);
 check('Summon: the enemy can hit the summon (Provoke-weighted) and a killed summon ends as dead', r.events.some(e => e.actor === 'enemy' && e.targetSide === 'sum'));
-const strong = fight('stone_golem', `{ name: 'Brute', atk: 400, def: 0, hp: 100000, spd: 5 }`, '', 30);
+const strong = fight('stone_golem', `{ name: 'Brute', atk: 400, def: 0, hp: 100000, spd: 5 }`, 'p.hp = 1e7;', 30);
 check('Summon: dies from damage -> summon-end reason dead, fight continues for the hero', strong.events.some(e => e.kind === 'summon-end' && e.reason === 'dead'));
 const hn = fight('stone_golem', tgt, '', 40), nn = fight(null, tgt, '', 40);
 check('Summon: adds damage to the enemy compared with no summon', hn.enemyHp < nn.enemyHp);
@@ -823,5 +826,40 @@ const n = run(`EvoDevData.apply({ entries: [
 check('Data Editor: apply edits tables in place (replace + merge), unknown paths ignored', n === 2 && run('makeEnemy(3,3).hp') === 999 && run('SHOP.REROLL_COST') === 5 && run('SHOP.ITEMS.slash.rank') === 'C');
 run(`ENEMY_TABLE['3-3'].hp = ${before}; SHOP.REROLL_COST = 20`);
 }
+
+// ---------- 2x battle speed + prep timer (boss, 2026-12-07) ----------
+timers = [];
+const fakeFight = () => { let fin = false; run(`replayBattle({ events: [{ t: 1, kind: 'status-end', status: 'frost', targetSide: 'enemy' }], time: 1 }, () => { globalThis.__fin = true; })`); return timers[0] && timers[0].d; };
+run('gameState.fast = false'); const sp1 = fakeFight(); timers = [];
+check('Speed: ⏩ toggles 1x -> 2x and the button says so', run('toggleSpeed()') === 2 && els['btn-speed'].innerText.includes('2x'));
+const sp2 = fakeFight(); flush();
+check('Speed: at 2x the replay waits half as long (1 sim s = 400 ms instead of 800) and still finishes', sp1 === 800 && sp2 === 400 && run('globalThis.__fin') === true, `${sp1} -> ${sp2}`);
+run('toggleSpeed()');
+const hideModals = () => ['help-modal', 'confirm-modal', 'skill-modal'].forEach(id => run(`document.getElementById('${id}').classList.add('hidden')`));   // the DOM stub starts without 'hidden'
+run('BATTLE_RULES.PREP_TIMER_SEC = 3'); newGame('Warrior'); hideModals();
+check('Prep timer: starts when the prep screen opens and shows the seconds left', run('gameState.prepTimer && gameState.prepTimer.left') === 3 && els['prep-timer'].innerText.includes('3') && !els['prep-timer'].classList.contains('hidden'));
+run('showHelp()'); timers.shift().f();
+check('Prep timer: paused while the help window is open', run('gameState.prepTimer.left') === 3);
+run('closeHelp()');
+run('gameState.player.freePoints = 1'); run(`stagePoint('hp')`);
+flush();
+check('Prep timer: at 0 the fight starts by itself; selected but unconfirmed points are NOT spent (still free)', run('gameState.player.points.hp') === 0 && run('gameState.player.freePoints') >= 1 && logText().some(x => x.includes('หมดเวลาเตรียมตัว')) && ['result', 'prep', 'stage'].includes(run('gameState.screen')) && run('gameState.runStats.fights') === 1, run('gameState.screen'));
+newGame('Warrior'); hideModals();
+check('Prep timer: at ≤ 10 s left it shows a caution (pulsing red label + flashing window border)', els['prep-timer'].className.includes('fx-timer-warn') && els['prep-timer'].innerText.includes('ใกล้หมด') && els['prep-panel'].classList.contains('fx-prep-warn'));
+run('BATTLE_RULES.PREP_TIMER_WARN_SEC = 1'); run('paintPrepTimer()');
+check('Prep timer: no caution while more time is left', !els['prep-timer'].className.includes('fx-timer-warn') && !els['prep-panel'].classList.contains('fx-prep-warn'));
+run('BATTLE_RULES.PREP_TIMER_WARN_SEC = 10');
+// evolution phase: after winning the last stage of Phase 1, the prep screen also counts down; at 0 the hero evolves with the confirmed points
+newGame('Warrior'); hideModals(); timers = [];
+run(`gameState.prepTimer = null; gameState.subStage = gameState.maxSubStage; gameState.screen = 'result'; gameState.player.freePoints = 2; gameState.player.points.atk = 3; stagePoint('hp')`);
+check('Prep timer: runs on the post-win prep screen before an evolution', run('openPrep()') === true && run('gameState.prepTimer && gameState.prepTimer.left') === 3);
+for (let i = 0; i < 3; i++) { const t = timers.shift(); if (t) t.f(); }
+check('Prep timer: at 0 before an evolution the hero evolves on the confirmed stats, free points kept', run('gameState.phase') === 2 && run('gameState.player.evolutions') === 1 && run('gameState.player.name').includes('Berserker') && run('gameState.player.freePoints') === 2 && run('gameState.player.points.hp') === 0 && logText().some(x => x.includes('วิวัฒนาการตามค่าสถานะปัจจุบัน')), run('gameState.player.name + " free " + gameState.player.freePoints + " ph " + gameState.phase'));
+check('Prep timer: the new stage gets a fresh countdown', run('gameState.screen') === 'prep' && run('gameState.prepTimer && gameState.prepTimer.left') === 3);
+newGame('Warrior'); hideModals();
+check('Prep timer: ⏸ turns it off (no countdown, no auto start)', run('togglePrepTimer()') === false && run('gameState.prepTimer') === null && els['btn-prep-timer'].innerText.includes('เปิดเวลา'));
+flush();
+check('Prep timer: off -> still on the prep screen after waiting', run('gameState.screen') === 'prep' && run('gameState.runStats.fights') === 0);
+run('togglePrepTimer()'); run('BATTLE_RULES.PREP_TIMER_SEC = 0'); timers = [];
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

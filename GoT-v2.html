@@ -36,7 +36,14 @@
         .fx-bounce:not(:disabled):hover { animation: none; transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.45); }
         .fx-lift { transition: transform 0.15s ease; }
         .fx-lift:hover { transform: translateY(-3px); }
-        @media (prefers-reduced-motion: reduce) { .fx-bounce:not(:disabled) { animation: none; } }
+        /* เวลาเตรียมตัวเหลือ ≤ 10 วิ (เจ้านาย 2026-12-07): ป้ายเวลาเต้นแดงเรืองแสง + ขอบหน้าต่างกะพริบแดง + สั่นทุกวินาที */
+        @keyframes fx-timer-warn { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 50% { transform: scale(1.18); box-shadow: 0 0 14px 4px rgba(239,68,68,0.85); } }
+        @keyframes fx-timer-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+        @keyframes fx-prep-warn { 0%,100% { border-color: rgb(239,68,68); box-shadow: 0 0 0 0 rgba(239,68,68,0); } 50% { border-color: rgb(251,191,36); box-shadow: 0 0 26px 4px rgba(239,68,68,0.55); } }
+        .fx-timer-warn { animation: fx-timer-warn 1s ease-in-out infinite; background: rgb(127,29,29) !important; color: #fff !important; }
+        .fx-timer-shake { animation: fx-timer-shake 0.4s ease-in-out 1; }
+        .fx-prep-warn { border-width: 2px; animation: fx-prep-warn 1s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .fx-bounce:not(:disabled), .fx-timer-warn, .fx-timer-shake, .fx-prep-warn { animation: none; } }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -128,6 +135,7 @@
                     <button id="btn-start-battle" onclick="openPrep()" disabled class="fx-bounce flex-1 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
                         🛠️ หน้าเตรียมตัว / เริ่มสู้
                     </button>
+                    <button id="btn-speed" onclick="toggleSpeed()" title="ความเร็วภาพการต่อสู้ (กดได้ระหว่างสู้)" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 font-bold rounded-lg text-sm">⏩ 1x</button>
                     <button id="btn-next-stage" onclick="goNextStage()" disabled class="fx-bounce hidden flex-1 py-2 px-4 bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
                         ไปด่านถัดไป ➔
                     </button>
@@ -139,11 +147,14 @@
 
     <!-- C1: หน้าเตรียมตัว — ขึ้นก่อนทุกด่าน (และหลังแพ้) · ร้านค้า สกิล ใส่แต้ม สวมใส่ เริ่มสู้ -->
     <div id="prep-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm overflow-y-auto p-4 z-40">
-        <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl max-w-4xl mx-auto space-y-3">
+        <div id="prep-panel" class="bg-slate-800 border border-slate-700 p-4 rounded-2xl max-w-4xl mx-auto space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-2">
                 <h2 class="text-lg font-bold text-amber-400">🛠️ เตรียมตัวก่อนด่าน <span id="prep-stage">1-1</span></h2>
                 <div class="flex items-center gap-3">
                 <div class="text-xs text-slate-300">ศัตรู: <span id="prep-enemy" class="font-bold text-red-300">-</span> · ทอง <span id="prep-gold" class="font-bold text-emerald-400">0</span> G</div>
+                <span id="prep-timer" class="hidden text-xs font-bold px-2 py-1 rounded-full bg-slate-900 text-amber-300" title="หมดเวลาแล้วจะเริ่มสู้ (หรือวิวัฒนาการ) อัตโนมัติ แต้มที่ยังไม่ยืนยันยังเก็บไว้">⏱️ 60</span>
+                <button id="btn-prep-timer" onclick="togglePrepTimer()" title="เปิด/ปิดเวลาเตรียมตัว" class="hidden px-2 h-8 bg-slate-700 hover:bg-slate-600 rounded-full text-xs">⏸ ปิดเวลา</button>
+                <button id="btn-prep-help" onclick="showHelp()" title="วิธีเล่น / จุดเด่นแต่ละคลาส" class="px-3 h-8 bg-sky-700 hover:bg-sky-600 text-white rounded-full text-xs font-bold">❓ วิธีเล่น</button>
                 <button id="btn-prep-close" onclick="closePrep()" title="ปิดหน้าเตรียมตัว" class="w-8 h-8 flex items-center justify-center bg-slate-700 hover:bg-red-700 rounded-full text-slate-200">✕</button>
                 </div>
             </div>
@@ -435,7 +446,7 @@
             const item = { type: 'equip', equipId, rank, merge, slot: b.slot, weapon: b.weapon || null, classes, minForm: b.minForm || 1,
                            name: `${b.name} [${rank}]${merge ? ` +${merge}` : ''}${!b.classes && classes ? ` (${classes.join('/')})` : ''}`,
                            price: Math.round(r.price / 2 * m) };
-            STAT_KEYS.forEach(k => { item[k] = Math.round((b.stats[k] || 0) * r.mult * m); });
+            STAT_KEYS.forEach(k => { const v = (b.stats[k] || 0) * r.mult * m; item[k] = k === 'spd' ? Math.round(v * 10) / 10 : Math.round(v); });   // SPD เก็บทศนิยม 1 ตำแหน่ง (ค่า SPD ครึ่งหนึ่ง 2026-12-07)
             return item;
         }
         // ชนิดเดียวกัน = อุปกรณ์ id/rank/อาชีพที่ผูกเหมือนกัน หรือ Skill Book สกิลเดียวกัน
@@ -1091,6 +1102,7 @@
 
         function selectClass(className) {
             const c = CLASS_DATA[className];
+            gameState.prepTimer = null;   // เกมใหม่: นับเวลาเตรียมตัวใหม่
             gameState.player = {
                 classGroup: className,
                 name: c.name,
@@ -1260,6 +1272,10 @@
             const fight = document.getElementById('btn-prep-fight');
             fight.innerText = won ? 'ไปด่านถัดไป ➔' : '⚔️ เริ่มสู้';
             fight.className = `w-full py-3 font-bold rounded-lg transition ${won ? 'bg-purple-600 hover:bg-purple-500' : 'bg-emerald-600 hover:bg-emerald-500'}`;
+            const sp = document.getElementById('btn-speed');
+            sp.innerText = `⏩ ${replaySpeed()}x`;
+            sp.className = `px-3 py-2 font-bold rounded-lg text-sm ${gameState.fast ? 'bg-amber-600 hover:bg-amber-500 text-white' : 'bg-slate-700 hover:bg-slate-600'}`;
+            paintPrepTimer();
         }
 
         // ปุ่มม่วง: ไปด่านถัดไปเลย ยกเว้นจบ Phase แล้วยังมีแต้มเหลือ (แต้มกำหนดร่างวิวัฒนาการ) ให้เปิดหน้าเตรียมตัวก่อน
@@ -1284,6 +1300,7 @@
             if (gameState.screen !== 'result') { gameState.screen = 'prep'; gameState.hpView = null; } // หลังแพ้ เลือดกลับมาเต็ม
             if (note !== undefined) document.getElementById('prep-note').innerText = note;
             if (gameState.player.freePoints > 0 && note && note.includes('แต้ม')) gameState.prepTab = 'char';
+            if (prepTimerScreen() && !gameState.prepTimer) startPrepTimer();   // นับถอยหลังครั้งเดียวต่อช่วงเตรียมตัว (ปิดแล้วเปิดใหม่ เวลาเดินต่อ)
             document.getElementById('prep-modal').classList.remove('hidden');
             updateUI();
             return true;
@@ -1328,6 +1345,71 @@
 
         function closePrep() {
             document.getElementById('prep-modal').classList.add('hidden');
+        }
+
+        // ---- เจ้านาย 2026-12-07: เวลาเตรียมตัว · หมดเวลาแล้วเริ่มสู้เอง ----
+        // BATTLE_RULES.PREP_TIMER_SEC (วินาทีจริง, 0 = ไม่มีเวลา) · ผู้เล่นกด ⏸ ปิดเวลาได้ (จำไว้ในเบราว์เซอร์)
+        // เวลาหยุดเดินขณะเปิดหน้าต่างวิธีเล่น / ยืนยัน / รายละเอียดสกิล
+        // หมดเวลา (เจ้านาย 2026-12-07): ไม่ใช้แต้มให้ ทั้งแต้มที่เลือกไว้แต่ยังไม่ยืนยันและแต้มที่ยังไม่เลือกกลับเป็นแต้มว่างเก็บไว้ใช้ทีหลัง
+        // ช่วงวิวัฒนาการ (หลังชนะด่านสุดท้ายของ Phase): หน้าเตรียมตัวก็มีเวลา หมดเวลาแล้ววิวัฒนาการตามค่าสถานะที่ยืนยันแล้วตอนนั้นเลย
+        // เหลือ ≤ PREP_TIMER_WARN_SEC (10) วิ: ป้ายเวลาเต้นแดง + ขอบหน้าต่างกะพริบ + สั่นทุกวินาที
+        function prepTimerOn() { return (BATTLE_RULES.PREP_TIMER_SEC || 0) > 0 && !gameState.prepTimerOff; }
+        function prepTimerScreen() { return gameState.screen === 'prep' || (gameState.screen === 'result' && evolvingNext()); }
+        function startPrepTimer() {
+            if (!prepTimerOn()) { gameState.prepTimer = null; paintPrepTimer(); return false; }
+            const token = {};
+            gameState.prepTimer = { left: BATTLE_RULES.PREP_TIMER_SEC, token };
+            paintPrepTimer();
+            const tick = () => setTimeout(() => {
+                const pt = gameState.prepTimer;
+                if (!pt || pt.token !== token || !prepTimerScreen() || gameState.inBattle) return;   // เริ่มสู้แล้ว / ด่านใหม่ / ปิดเวลา
+                const paused = ['help-modal', 'confirm-modal', 'skill-modal'].some(id => !document.getElementById(id).classList.contains('hidden'));
+                if (!paused) pt.left--;
+                paintPrepTimer();
+                if (pt.left <= 0) { prepTimeUp(); return; }
+                tick();
+            }, 1000);
+            tick();
+            return true;
+        }
+        function prepTimeUp() {
+            gameState.prepTimer = null;
+            const pend = pendingTotal();
+            if (pend > 0) clearPending();   // ไม่ยืนยันให้: แต้มกลับเป็นแต้มว่าง ยังอยู่ครบ
+            if (gameState.confirm) confirmAnswer(false);
+            const left = gameState.player.freePoints;
+            const keep = left > 0 ? ` (แต้มว่าง ${left} แต้มยังเก็บไว้${pend ? ' แต้มที่เลือกไว้ยังไม่ได้ยืนยันจึงไม่ถูกใช้' : ''})` : '';
+            if (gameState.screen === 'result') {   // ช่วงวิวัฒนาการ: วิวัฒนาการตามค่าสถานะตอนนี้
+                log(`⏱️ หมดเวลาเตรียมตัว วิวัฒนาการตามค่าสถานะปัจจุบัน${keep}`);
+                closePrep();
+                nextStage();
+                return;
+            }
+            log(`⏱️ หมดเวลาเตรียมตัว เริ่มสู้อัตโนมัติ${keep}`);
+            startBattle();
+        }
+        function paintPrepTimer() {
+            const el = document.getElementById('prep-timer'), btn = document.getElementById('btn-prep-timer');
+            const pt = gameState.prepTimer, show = prepTimerScreen() && (BATTLE_RULES.PREP_TIMER_SEC || 0) > 0;
+            const warn = !!(show && pt && pt.left <= (BATTLE_RULES.PREP_TIMER_WARN_SEC ?? 10));
+            const panel = document.getElementById('prep-panel');
+            if (panel) { panel.classList[warn ? 'add' : 'remove']('fx-prep-warn'); panel.classList[warn ? 'remove' : 'add']('border-slate-700'); }
+            btn.classList[show ? 'remove' : 'add']('hidden');
+            btn.innerText = gameState.prepTimerOff ? '▶ เปิดเวลา' : '⏸ ปิดเวลา';
+            el.classList[show && pt ? 'remove' : 'add']('hidden');
+            if (pt) {
+                el.innerText = warn ? `⚠️ ⏱️ ${pt.left} วิ เวลาใกล้หมด!` : `⏱️ ${pt.left} วิ`;
+                el.className = `text-xs font-bold px-2 py-1 rounded-full bg-slate-900 ${warn ? 'fx-timer-warn text-red-300' : 'text-amber-300'}`;
+                if (warn && el.parentElement) { const box = el.parentElement; box.classList.remove('fx-timer-shake'); void box.offsetWidth; box.classList.add('fx-timer-shake'); }   // สั่นทุกวินาที
+            }
+        }
+        function togglePrepTimer() {
+            gameState.prepTimerOff = !gameState.prepTimerOff;
+            try { localStorage.setItem('evoPrepTimerOff', gameState.prepTimerOff ? '1' : '0'); } catch (e) { }
+            if (gameState.prepTimerOff) gameState.prepTimer = null;
+            else if (prepTimerScreen() && !gameState.inBattle) startPrepTimer();
+            paintPrepTimer();
+            return !gameState.prepTimerOff;
         }
 
         // UX (เจ้านาย 2026-12-07): หน้าเตรียมตัวมี 3 แท็บ
@@ -1472,6 +1554,7 @@
             gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage, { rng: Math.random });   // ด่านธรรมดาสุ่มทีมมอนสเตอร์
             gameState.hpView = null; // ด่านใหม่ เลือดเต็ม
             clearPending();          // แต้มที่เลือกไว้แต่ไม่ได้ยืนยัน ไม่ข้ามด่าน
+            gameState.prepTimer = null;   // ด่านใหม่ นับเวลาเตรียมตัวใหม่
             gameState.shop = refreshShop(gameState.player, gameState.shop); // E1 + ล็อกสินค้า: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
 
             log(`--- เตรียมตัวสำหรับด่าน ${gameState.phase}-${gameState.subStage} (${gameState.enemy.name}) ---`);
@@ -1485,6 +1568,8 @@
         function startBattle() {
             if (gameState.inBattle) return;
             if (gameState.screen !== 'prep') return; // C1: เริ่มสู้ได้จากหน้าเตรียมตัวเท่านั้น
+            gameState.prepTimer = null;   // หยุดเวลาเตรียมตัว
+            if (gameState.confirm) confirmAnswer(false);
             closePrep();
             gameState.screen = 'battle';
             gameState.inBattle = true;
@@ -1510,10 +1595,33 @@
         }
 
         // เล่นเหตุการณ์ตามเวลาจำลอง: 1 วินาทีจำลอง = REPLAY_MS_PER_SEC ms
+        // เจ้านาย 2026-12-07: ปุ่ม ⏩ เร่งภาพการต่อสู้ (1x / FAST_SPEED) กดได้ทั้งก่อนและระหว่างสู้ จำค่าไว้ในเบราว์เซอร์
+        try { gameState.fast = localStorage.getItem('evoFast') === '1'; gameState.prepTimerOff = localStorage.getItem('evoPrepTimerOff') === '1'; } catch (e) { }
+        function replaySpeed() { return gameState.fast ? (BATTLE_RULES.FAST_SPEED || 2) : 1; }
+        function toggleSpeed() {
+            gameState.fast = !gameState.fast;
+            try { localStorage.setItem('evoFast', gameState.fast ? '1' : '0'); } catch (e) { }
+            const b = document.getElementById('btn-speed');
+            b.innerText = `⏩ ${replaySpeed()}x`;
+            b.className = `px-3 py-2 font-bold rounded-lg text-sm ${gameState.fast ? 'bg-amber-600 hover:bg-amber-500 text-white' : 'bg-slate-700 hover:bg-slate-600'}`;
+            return replaySpeed();
+        }
+        // เล่นเหตุการณ์ทีละตัวตามเวลาจำลอง (ต่อกันเป็นสาย) เพื่อให้เปลี่ยนความเร็วกลางไฟต์ได้
         function replayBattle(result, done) {
-            const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
-            result.events.forEach(ev => {
+            const evs = result.events, endT = result.time + 1;
+            let i = 0, simT = 0;
+            const step = () => {
+                const nextT = i < evs.length ? evs[i].t : endT;
                 setTimeout(() => {
+                    simT = nextT;
+                    while (i < evs.length && evs[i].t <= simT) playEvent(evs[i++]);
+                    if (i < evs.length) step(); else if (simT >= endT) done(); else step();
+                }, Math.max(0, (nextT - simT) * BATTLE_RULES.REPLAY_MS_PER_SEC / replaySpeed()));
+            };
+            step();
+        }
+        function playEvent(ev) {
+                {
                     if (ev.kind === 'summon' || ev.kind === 'summon-end') {
                         const v = gameState.hpView;
                         if (v) { v.sum = ev.kind === 'summon' ? { avatar: ev.avatar, hp: ev.hp, max: ev.maxHp } : null; if (v.st) delete v.st.sum; updateBoard(); paintStatus(); }
@@ -1554,9 +1662,7 @@
                     } else {
                         log(`Turn ${ev.turn}: ${ev.actorName} โจมตีกลับใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
                     }
-                }, ev.t * ms);
-            });
-            setTimeout(done, (result.time + 1) * ms);
+                }
         }
 
         // ---- E1: ซื้อของ (ทองต้องพอ กระเป๋าต้องว่าง ห้ามระหว่างสู้) ----
