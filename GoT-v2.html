@@ -359,7 +359,10 @@
             MIN_DMG: 1,            // ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง
             MAX_BASE_DEF_PCT: 90,  // ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ
             MP_REGEN_RATE: 0.27,   // D6 (01_Rules ตกลงแล้ว): ฟื้น MP ต่อวินาที = MP สูงสุด × 0.27 (ค่าทดลอง) · เริ่มไฟต์ MP เต็ม
-            ENEMY_TARGET: 'alternate', // Companion: ศัตรูตีสลับฮีโร่/Companion ('hero' = ตีฮีโร่คนเดียว) ⚠️ ASSUMPTION รอเจ้านายตอบการ์ด
+            // ศัตรูเลือกเป้าหมายในทีมฮีโร่ (เจ้านาย 2026-12-07: ใช้ค่า Provoke Rate) ⚠️ ASSUMPTION รอเจ้านายยืนยันวิธี
+            //   'weighted' = สุ่มถ่วงน้ำหนักตาม Provoke (ผลรวมไม่ต้อง 100% ระบบคิดสัดส่วนเอง) · 'highest' = ตีคนที่ Provoke สูงสุดเสมอ
+            //   'alternate' = วนทีละคน · 'hero' = ตีฮีโร่คนเดียว
+            ENEMY_TARGET: 'weighted',
             REPLAY_MS_PER_SEC: 800 // ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)
         };
 
@@ -803,6 +806,9 @@
             return gained;
         }
 
+        // Provoke Rate: ค่าที่บอกว่าใครถูกมอนสเตอร์เลือกตี (สูง = โดนบ่อย) · เจ้านายจะกำหนดเอง
+        // ⚠️ ASSUMPTION: ค่าเริ่มต้นต่อสาย (Warrior ตัวหน้ารับดาเมจ) แก้ได้ที่ตารางนี้ที่เดียว
+        const PROVOKE_BASE = { Warrior: 50, Mage: 20, Rogue: 30 };
         const CLASS_DATA = {
             // mp = ค่า Lv1 จาก 02_Classes_v2 (งาน C3: เพิ่ม MP เป็นสเตตัส ยังไม่มีผลในการต่อสู้จนกว่างาน D6)
             Warrior: { name: 'Warrior Trainee', avatar: '🛡️', atk: 15, def: 8, spd: 5, hp: 120, mp: 20, skill: 'slash' },
@@ -886,6 +892,7 @@
                 ...total,
                 baseDefPct: player.base.def + passive.def, // ส่วนที่เป็น %
                 equipDef: items.def,                       // ส่วนที่หักตรงๆ
+                provoke: PROVOKE_BASE[player.classGroup] != null ? PROVOKE_BASE[player.classGroup] : 100,
                 base: { ...player.base },
                 items,
                 passive,
@@ -929,7 +936,7 @@
 
             // ผู้ต่อสู้ฝั่งผู้เล่น (ฮีโร่ หรือ Companion): withUlt = มีเกจ Ultimate หรือไม่ (Companion ไม่มี)
             const buildSide = (st, side, withUlt) => ({
-                side, name: st.name, atk: st.atk,
+                side, name: st.name, atk: st.atk, provoke: st.provoke != null ? st.provoke : 100,
                 baseDefPct: st.baseDefPct, equipDef: st.equipDef,
                 maxHp: st.hp, hp: st.hp,
                 // Q5: ลำดับสกิลที่ผู้เล่นเลือก (เลขช่อง) เฉพาะสกิล active ที่ไม่ใช่ Ultimate
@@ -958,6 +965,9 @@
 
             const events = [];
             let t = 0, turns = 0;
+            // ตัวสุ่มแบบกำหนดเมล็ด (mulberry32): input เดิม + seed เดิม = ผลเดิมทุกครั้ง (งาน A3) · หน้าเกมส่ง seed ใหม่ทุกไฟต์
+            let seed = (opts.seed != null ? opts.seed : 20261207) >>> 0;
+            const rng = () => { seed = (seed + 0x6D2B79F5) >>> 0; let z = seed; z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61); return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
 
             while (p.hp > 0 && e.hp > 0) {
                 // ใครถึงเวลาก่อนได้ลงมือก่อน ถ้าพร้อมกันลำดับ ฮีโร่ → Companion → ศัตรู (เหมือนเกมเดิมเมื่อไม่มี Companion)
@@ -997,8 +1007,17 @@
                 } else {
                     // ศัตรูตีวนไปทีละคน ฮีโร่ → Companion 1 → Companion 2 (เฉพาะที่ยังอยู่ · ครั้งแรกตีฮีโร่เสมอ)
                     const idx = e.hits++;
-                    const targets = rules.ENEMY_TARGET === 'alternate' ? [p, ...allies].filter(x => x.hp > 0) : [p];
-                    target = targets[idx % targets.length];
+                    const team = [p, ...allies].filter(x => x.hp > 0);
+                    const mode = rules.ENEMY_TARGET;
+                    if (mode === 'hero' || team.length === 1) target = p;
+                    else if (mode === 'alternate') target = team[idx % team.length];
+                    else if (mode === 'highest') target = team.reduce((best, x) => (x.provoke > best.provoke ? x : best), team[0]);
+                    else {   // 'weighted': สุ่มถ่วงน้ำหนักด้วย Provoke · ถ้าทุกคน Provoke = 0 สุ่มเท่ากัน
+                        const total = team.reduce((a, x) => a + Math.max(0, x.provoke), 0);
+                        let r = rng() * (total || team.length);
+                        target = team[team.length - 1];
+                        for (const x of team) { r -= total ? Math.max(0, x.provoke) : 1; if (r < 0) { target = x; break; } }
+                    }
                     action = 'attack';
                     dmg = calcDamage(e.atk, target, rules);
                     if (target === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
@@ -1423,11 +1442,16 @@
             // คำนวณผลทั้งไฟต์ทันที แล้วค่อยเล่นภาพตามเวลาจำลอง
             const ps = getPlayerStats();
             const fighters = liveCompanions(), cs = fighters.map(computeStats);
-            const result = simulateBattle(ps, gameState.enemy, { allies: cs });
+            const result = simulateBattle(ps, gameState.enemy, { allies: cs, seed: Math.floor(Math.random() * 2147483647) });
             gameState.hpView = { player: ps.hp, playerMax: ps.hp, enemy: gameState.enemy.hp, enemyMax: gameState.enemy.hp,
                                  allies: cs.map(x => ({ hp: x.hp, max: x.hp })) };
             result.fighters = fighters;     // ใช้ตอนจบไฟต์ (ตัวไหนตาย)
             updateBoard();
+            if (fighters.length) {   // แสดงโอกาสที่มอนสเตอร์จะเลือกตีแต่ละคน (จาก Provoke Rate)
+                const team = [{ n: `${gameState.player.avatar} ฮีโร่`, v: ps.provoke }, ...fighters.map((c, i) => ({ n: `${c.avatar} Companion ${i + 1}`, v: cs[i].provoke }))];
+                const tot = team.reduce((a, x) => a + x.v, 0) || 1;
+                log(`🎯 Provoke: ${team.map(x => `${x.n} ${Math.round(100 * x.v / tot)}%`).join(' · ')}`);
+            }
             log(`⚡ เริ่มการสู้แบบอัตโนมัติกับ ${gameState.enemy.name}!`);
             replayBattle(result, () => endBattle(result));
         }
@@ -1508,7 +1532,7 @@
                 const rc = reviveCost(c);
                 const dead = c.dead ? `<div class="p-2 bg-red-950/50 border border-red-800 rounded flex items-center justify-between gap-2"><span class="text-red-300">💀 ตายแล้ว ไม่ลงสนามจนกว่าจะชุบ</span><button ${gameState.inBattle || gameState.gold < rc ? 'disabled' : ''} onclick="reviveCompanion(${i})" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded disabled:opacity-40">✨ ชุบ (${rc}G)</button></div>` : '';
                 return `<div class="space-y-2 ${i ? 'border-t border-slate-700 pt-3' : ''}"><div class="flex items-center gap-3"><span class="text-3xl">${c.avatar}</span><div><div class="font-bold text-amber-300 text-sm">Companion ${i + 1}: ${c.name}</div><div class="text-slate-400">${c.classGroup} · LV ${c.lvl} · EXP ${c.exp}/${PROGRESSION.EXP_PER_LEVEL}</div></div></div>${dead}
-                <div class="text-slate-200">ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp}</div>
+                <div class="text-slate-200">ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp} · 🎯 Provoke ${s.provoke}</div>
                 <div><div class="text-slate-400 mb-1">⭐ แต้มอิสระ <b class="text-emerald-300">${c.freePoints}</b> <span class="text-slate-500">(ใส่แล้ว ATK ${c.points.atk} · HP ${c.points.hp} · MP ${c.points.mp} · ใส่แล้วมีผลทันที)</span></div><div class="flex gap-1">${LEVEL_UP.POINT_STATS.map(pts).join('')}</div></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${slots}</div>
                 <div class="p-2 bg-slate-800 border border-slate-700 rounded">📘 สกิล (1 ช่อง): ${sk ? `<b data-skill="${sk.id}" class="cursor-help ${rankClass(skillRank(sk.id))}">${sk.name}${sk.merge ? ` +${sk.merge}` : ''}</b>` : '<span class="text-slate-500">- ว่าง -</span>'}</div>
