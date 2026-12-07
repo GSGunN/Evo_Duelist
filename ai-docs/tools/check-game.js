@@ -485,4 +485,32 @@ run('closeHelp()'); check('Help: closes', hid('help-modal'));
 run('showHelp()'); check('Help: can also be opened during class select / any screen without touching the game', run('gameState.player.classGroup') === 'Mage' && run('gameState.screen') === 'prep'); run('closeHelp()');
 }
 
+// ---------- Merge items / skills (boss 2026-12-07) ----------
+{
+newGame('Warrior');
+run(`gameState.inventory = [makeEquip('sword','C'), makeEquip('sword','C'), makeEquip('sword','B'), makeEquip('ring','C')]; updateUI()`);
+check('Merge: same id+rank are the same kind, different rank/id are not', run('sameKind(gameState.inventory[0], gameState.inventory[1])') && !run('sameKind(gameState.inventory[0], gameState.inventory[2])') && !run('sameKind(gameState.inventory[0], gameState.inventory[3])'));
+const rowM = els['char-bag-list'].kids[0].innerHTML;
+check('Merge: a merge button shows only when a partner exists (and not on the lone Ring)', rowM.includes('🔗 รวม') && !els['char-bag-list'].kids[3].innerHTML.includes('🔗 รวม'));
+const a0 = run('gameState.inventory[0]'), p0 = a0.price, atk0 = a0.atk;
+check('Merge: bag merge gives stats and price x1.2 and uses up the second copy', run('mergeBag(0, 1)') === true && run('gameState.inventory.length') === 3 && run('gameState.inventory[0].atk') === Math.round(atk0 * 1.2) && run('gameState.inventory[0].price') === Math.round(p0 * 1.2) && run('gameState.inventory[0].name').includes('+1'), run('gameState.inventory[0].name'));
+run(`gameState.inventory = [makeEquip('sword','C'), makeEquip('sword','C'), makeEquip('sword','C'), makeEquip('sword','C'), makeEquip('ring','C')]; gameState.player.equipment.weapon = makeEquip('sword','C')`);
+run(`equipItem(0)`);
+check('Merge: equip click with the same kind already worn merges into the worn item', run('gameState.player.equipment.weapon.merge') === 1 && run('gameState.inventory.length') === 4 && run('gameState.player.equipment.weapon.atk') === Math.round(8 * 1.2));
+check('Merge: merged worn item counts in stats', run('getPlayerStats().items.atk') === Math.round(8 * 1.2));
+check('Merge all (char tab) merges the rest of the swords, not the ring', run('mergeAll("char")') >= 1 && run('gameState.inventory.filter(i => i.equipId === "sword").length') === 1 && run('gameState.inventory.some(i => i.equipId === "ring")'));
+// skills
+newGame('Warrior');
+const dmg0 = run('getPlayerStats().skills[0].dmg');
+run(`gameState.inventory = [makeSkillBook('${run('gameState.player.skills[0]')}')]`);
+check('Merge: learning the same skill that is in the slot merges (no confirm dialog), dmg x1.2', run('askLearn(0, 0)') === true && run('gameState.player.skillMerge[0]') === 1 && run('getPlayerStats().skills[0].dmg') === Math.round(dmg0 * 1.2) && run('gameState.inventory.length') === 0);
+run(`gameState.inventory = [makeSkillBook('power_smash')]`); run('learnSkill(0, 1)');
+check('Merge: learning a different skill into a slot resets that slot level', run('gameState.player.skillMerge[1]') === 0 && run('gameState.player.skills[1]') === 'power_smash');
+run(`gameState.inventory = [makeSkillBook('power_smash'), makeSkillBook('power_smash'), makeSkillBook('power_smash')]`);
+run('mergeAll("skills")');
+check('Merge all (skills tab): 3 books -> 1 book +2, price x1.2^2', run('gameState.inventory.length') === 1 && run('gameState.inventory[0].merge') === 2 && run('gameState.inventory[0].price') === Math.round(run('SKILL_DB.power_smash.price') * 1.44));
+check('Merge: no merging during a fight', (run('gameState.inBattle = true'), run('mergeAll("shop")') === 0));
+run('gameState.inBattle = false');
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

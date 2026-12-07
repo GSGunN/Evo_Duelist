@@ -446,14 +446,74 @@
             necklet:   { name: 'Necklet',   slot: 'necklace', classes: null,        stats: { hp: 20 } }
         };
         // สร้างไอเทม 1 ชิ้น · owner = สาย Lv1 ของผู้ได้รับ (ใช้ผูกไอเทม "ทุกอาชีพ" ที่ rank B ขึ้นไป)
-        function makeEquip(equipId, rank, owner) {
-            const b = EQUIP_DB[equipId], r = EQUIP_RANKS[rank];
+        // รวมของ (เจ้านาย 2026-12-07): ของชนิดเดียวกัน 2 ชิ้นรวมเป็น 1 ชิ้น สเตตัสและราคา × 1.2 ต่อการรวม 1 ครั้ง (ทบกัน)
+        // ⚠️ ASSUMPTION: ระดับหลังรวม = ระดับที่สูงกว่า + 1 · ไม่มีเพดานการรวม · ปัดเศษทุกค่า
+        const MERGE = { MULT: 1.2 };
+        function mergeMult(n) { return Math.pow(MERGE.MULT, n || 0); }
+        function makeEquip(equipId, rank, owner, merge = 0) {
+            const b = EQUIP_DB[equipId], r = EQUIP_RANKS[rank], m = mergeMult(merge);
             const classes = b.classes || (rank === 'C' ? null : (owner ? [owner] : null));
-            const item = { type: 'equip', equipId, rank, slot: b.slot, weapon: b.weapon || null, classes,
-                           name: `${b.name} [${rank}]${!b.classes && classes ? ` (${classes.join('/')})` : ''}`,
-                           price: Math.round(r.price / 2) };
-            STAT_KEYS.forEach(k => { item[k] = Math.round((b.stats[k] || 0) * r.mult); });
+            const item = { type: 'equip', equipId, rank, merge, slot: b.slot, weapon: b.weapon || null, classes,
+                           name: `${b.name} [${rank}]${merge ? ` +${merge}` : ''}${!b.classes && classes ? ` (${classes.join('/')})` : ''}`,
+                           price: Math.round(r.price / 2 * m) };
+            STAT_KEYS.forEach(k => { item[k] = Math.round((b.stats[k] || 0) * r.mult * m); });
             return item;
+        }
+        // ชนิดเดียวกัน = อุปกรณ์ id/rank/อาชีพที่ผูกเหมือนกัน หรือ Skill Book สกิลเดียวกัน
+        function sameKind(a, b) {
+            if (!a || !b || a.type !== b.type) return false;
+            if (a.type === 'equip') return a.equipId === b.equipId && a.rank === b.rank && JSON.stringify(a.classes) === JSON.stringify(b.classes);
+            return a.type === 'book' && a.skillId === b.skillId;
+        }
+        function mergedItem(a, b) {
+            const lv = Math.max(a.merge || 0, b.merge || 0) + 1;
+            if (a.type === 'equip') {
+                const bound = !EQUIP_DB[a.equipId].classes && a.classes ? a.classes[0] : null;
+                return makeEquip(a.equipId, a.rank, bound, lv);
+            }
+            const it = makeSkillBook(a.skillId);
+            it.merge = lv; it.name += ` +${lv}`; it.price = Math.round(SKILL_DB[a.skillId].price * mergeMult(lv));
+            return it;
+        }
+        // รวมของ 2 ชิ้นในกระเป๋า (ผลลัพธ์อยู่ที่ตำแหน่งของชิ้นแรก)
+        function mergeBag(i, j) {
+            const inv = gameState.inventory, a = inv[i], b = inv[j];
+            if (gameState.inBattle || i === j || !sameKind(a, b)) return false;
+            inv[i] = mergedItem(a, b);
+            inv.splice(j, 1);
+            log(`🔗 รวม [${a.name}] + [${b.name}] → [${inv[i].name}]`);
+            updateUI();
+            return true;
+        }
+        function findMergePartner(index) {
+            const a = gameState.inventory[index];
+            return gameState.inventory.findIndex((b, j) => j !== index && sameKind(a, b));
+        }
+        // รวมทั้งหมดในแท็บ: char = อุปกรณ์ · skills = Skill Book · shop = ทุกอย่าง
+        function mergeAll(mode) {
+            if (gameState.inBattle) return 0;
+            const ok = it => mode === 'shop' || (mode === 'char' ? it.type === 'equip' : it.type === 'book');
+            const inv = gameState.inventory;
+            let n = 0, again = true;
+            while (again) {
+                again = false;
+                for (let i = 0; i < inv.length && !again; i++) {
+                    if (!ok(inv[i])) continue;
+                    for (let j = i + 1; j < inv.length; j++) {
+                        if (ok(inv[j]) && sameKind(inv[i], inv[j])) {
+                            inv[i] = mergedItem(inv[i], inv[j]); inv.splice(j, 1); n++; again = true; break;
+                        }
+                    }
+                }
+            }
+            if (n) log(`🔗 รวมของอัตโนมัติ ${n} ครั้ง`);
+            updateUI();
+            return n;
+        }
+        function canMergeAny(mode) {
+            const ok = it => mode === 'shop' || (mode === 'char' ? it.type === 'equip' : it.type === 'book');
+            const inv = gameState.inventory;
+            return inv.some((a, i) => ok(a) && inv.some((b, j) => j > i && ok(b) && sameKind(a, b)));
         }
         function canEquip(who, item) {
             if (!item || item.type !== 'equip') return { ok: false, reason: 'ไม่ใช่อุปกรณ์' };
@@ -509,7 +569,7 @@
         function makeSkillBook(skillId) {
             const sk = SKILL_DB[skillId];
             const label = sk.kind === 'ultimate' ? 'Ultimate Book' : 'Skill Book';
-            return { type: 'book', skillId, name: `${label}: ${sk.name} (${sk.mode})`, price: sk.price };
+            return { type: 'book', skillId, name: `${label}: ${sk.name} (${sk.mode})`, price: sk.price, merge: 0 };
         }
         function randomSkillBook(rng = Math.random) {
             const ids = Object.keys(SKILL_DB);
@@ -706,7 +766,16 @@
             Object.values(player.equipment || {}).forEach(i => {
                 if (i) STAT_KEYS.forEach(k => { items[k] += i[k] || 0; });
             });
-            const skills = player.skills.map(id => (id ? SKILL_DB[id] : null));
+            // รวมสกิล: ระดับรวมของช่อง (player.skillMerge) คูณดาเมจและโบนัสพาสซีฟ × 1.2 ต่อระดับ
+            const skills = player.skills.map((id, i) => {
+                if (!id) return null;
+                const lv = (player.skillMerge && player.skillMerge[i]) || 0;
+                if (!lv) return SKILL_DB[id];
+                const base = SKILL_DB[id], m = mergeMult(lv), c = { ...base, merge: lv };
+                if (base.dmg) c.dmg = Math.round(base.dmg * m);
+                if (base.bonus) { c.bonus = {}; Object.keys(base.bonus).forEach(k => { c.bonus[k] = Math.round(base.bonus[k] * m); }); }
+                return c;
+            });
             skills.forEach(sk => {
                 if (sk && sk.mode === 'passive') STAT_KEYS.forEach(k => { passive[k] += (sk.bonus && sk.bonus[k]) || 0; });
             });
@@ -901,6 +970,7 @@
                 keyPoints: { atk: 0, hp: 0, mp: 0 }, // C2: แต้ม key stat ที่ได้อัตโนมัติ
                 freePoints: 0,
                 skills: [c.skill, null, null, null], // เก็บเป็น id: [ทั่วไป 1, ทั่วไป 2, ช่อง 3, Ultimate]
+                skillMerge: [0, 0, 0, 0],            // ระดับการรวมสกิลต่อช่อง (× 1.2 ต่อระดับ)
                 skillOrder: [0, 1, 2],               // Q5: ลำดับการใช้ (เลขช่อง) ผู้เล่นจัดเองได้
                 equipment: { weapon: null, body: null, hands: null, shoes: null, ring: null, necklace: null } // C4
             };
@@ -977,8 +1047,8 @@
 
             // Skills UI
             const skillLabel = sk => !sk ? '- ว่าง -'
-                : sk.mode === 'passive' ? `${sk.name} (passive)`
-                : sk.kind === 'ultimate' ? `${sk.name} · เกจ ${sk.gauge}` : `${sk.name}${sk.cd ? ` · CD ${sk.cd}s` : ''}`;
+                : sk.mode === 'passive' ? `${sk.name}${sk.merge ? ` +${sk.merge}` : ''} (passive)`
+                : sk.kind === 'ultimate' ? `${sk.name}${sk.merge ? ` +${sk.merge}` : ''} · เกจ ${sk.gauge}` : `${sk.name}${sk.merge ? ` +${sk.merge}` : ''}${sk.cd ? ` · CD ${sk.cd}s` : ''}`;
             ['skill-1', 'skill-2', 'skill-3', 'skill-ult'].forEach((id, i) => {
                 const span = document.getElementById(id).children[0];
                 span.innerText = skillLabel(s.skills[i]);
@@ -1426,7 +1496,7 @@
             const item = gameState.inventory[index];
             if (!p || gameState.inBattle || !item || item.type !== 'book') return false;
             const oldId = p.skills[slot];
-            if (!oldId) return learnSkill(index, slot);
+            if (!oldId || oldId === item.skillId) return learnSkill(index, slot);   // ช่องว่าง หรือสกิลเดียวกัน (รวม) ไม่ต้องยืนยัน
             const oldName = SKILL_DB[oldId].name, newName = SKILL_DB[item.skillId].name;
             confirmDialog(`ช่อง ${SLOT_NAMES[slot]} มีสกิล [${oldName}] อยู่แล้ว\nถ้าเรียน [${newName}] ทับ สกิล [${oldName}] จะหายไปถาวร (ไม่กลับเข้ากระเป๋า)\nต้องการเรียนทับหรือไม่?`, () => learnSkill(index, slot));
             return true;
@@ -1439,8 +1509,17 @@
             if (!canLearnInSlot(sk, slot)) { log(`❌ [${sk.name}] ลงช่อง ${SLOT_NAMES[slot]} ไม่ได้`); return false; }
             const rule = canLearnSkill(p, sk.id);
             if (!rule.ok) { log(`❌ เรียน [${sk.name}] ไม่ได้: ${rule.reason} (ขายได้)`); return false; }
+            if (!p.skillMerge) p.skillMerge = [0, 0, 0, 0];
+            if (p.skills[slot] === sk.id) {          // สกิลเดียวกันอยู่ในช่องแล้ว → รวมเข้าไป
+                p.skillMerge[slot] = Math.max(p.skillMerge[slot] || 0, item.merge || 0) + 1;
+                gameState.inventory.splice(index, 1);
+                log(`🔗 รวม [${sk.name}] ในช่อง ${SLOT_NAMES[slot]} เป็นระดับ +${p.skillMerge[slot]} (ดาเมจ/โบนัส × ${MERGE.MULT})`);
+                updateUI();
+                return true;
+            }
             const old = p.skills[slot] ? SKILL_DB[p.skills[slot]].name : null;
             p.skills[slot] = sk.id;
+            p.skillMerge[slot] = item.merge || 0;
             gameState.inventory.splice(index, 1);
             log(`📘 เรียน [${sk.name}] ลงช่อง ${SLOT_NAMES[slot]}${old ? ` แทน [${old}] (สกิลเดิมหายไป)` : ''}`);
             updateUI();
@@ -1464,6 +1543,7 @@
                 // D4: ใช้ในการต่อสู้อัตโนมัติเมื่อเกจเต็ม
                 if(gameState.player.totalExp >= PROGRESSION.ULT_UNLOCK_TOTAL_EXP && !gameState.player.skills[ULT_SLOT]) {
                     gameState.player.skills[ULT_SLOT] = 'omega_buster';
+                    if (gameState.player.skillMerge) gameState.player.skillMerge[ULT_SLOT] = 0;
                     log(`✨ สกิล Ultimate ปลดล็อคแล้ว! ได้รับ [Omega Buster]`);
                 }
 
@@ -1526,6 +1606,7 @@
                 ['atk', 'def', 'spd', 'hp', 'mp'].forEach(k => { b[k] = c[k]; });
                 const old = p.skills[0] ? SKILL_DB[p.skills[0]].name : null;
                 p.skills[0] = c.skill;
+                if (p.skillMerge) p.skillMerge[0] = 0;
                 p.avatar = c.avatar;
                 log(`📘 ได้สกิลประจำอาชีพ [${SKILL_DB[c.skill].name}] ในช่องทั่วไป 1${old ? ` แทน [${old}]` : ''}`);
             } else {
@@ -1608,16 +1689,21 @@
                     : validSlots(sk).map(slot =>
                         `<button ${dis} onclick="askLearn(${index}, ${slot})" title="เรียนลงช่อง ${SLOT_NAMES[slot]}" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน ${SLOT_SHORT[slot]}</button>`).join(' ');
             }
+            const partner = findMergePartner(index);
+            const mergeBtn = partner >= 0 ? `<button ${dis} onclick="mergeBag(${index}, ${partner})" title="รวมกับ [${gameState.inventory[partner].name}] สเตตัสและราคา × ${MERGE.MULT}" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">🔗 รวม</button>` : '';
             const toSkills = mode === 'char' && item.type === 'book' ? `<button onclick="prepTab('skills')" class="px-2 py-0.5 bg-slate-600 hover:bg-slate-500 text-white rounded text-[10px]">ไปแท็บสกิล</button>` : '';
             const sell = `<button ${dis} onclick="sellItem(${index})" class="px-2 py-0.5 bg-amber-600 hover:bg-amber-500 text-white rounded text-[10px] disabled:opacity-40">ขาย (${item.price}G)</button>`;
-            el.innerHTML = `${label}<span class="flex flex-wrap items-center justify-end gap-1">${use}${toSkills}${sell}</span>`;
+            el.innerHTML = `${label}<span class="flex flex-wrap items-center justify-end gap-1">${mergeBtn}${use}${toSkills}${sell}</span>`;
             return el;
         }
         function renderBag(boxId, mode) {
             const box = document.getElementById(boxId);
             const rows = gameState.inventory.map((item, index) => ({ item, index }))
                 .filter(r => mode !== 'skills' || r.item.type === 'book');
-            box.innerHTML = rows.length ? '' : `<span class="text-xs text-slate-500">${mode === 'skills' ? 'ไม่มี Skill Book ในกระเป๋า' : 'กระเป๋าว่าง'}</span>`;
+            // ปุ่มรวมทั้งหมด (เขียว) มุมขวาบนของกระเป๋าในแต่ละแท็บ
+            const off = gameState.inBattle || !canMergeAny(mode) ? 'disabled' : '';
+            const head = `<div class="flex justify-end"><button ${off} onclick="mergeAll('${mode}')" class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold disabled:opacity-40">🔗 รวมทั้งหมด</button></div>`;
+            box.innerHTML = head + (rows.length ? '' : `<span class="text-xs text-slate-500">${mode === 'skills' ? 'ไม่มี Skill Book ในกระเป๋า' : 'กระเป๋าว่าง'}</span>`);
             rows.forEach(r => box.appendChild(bagRow(r.item, r.index, mode)));
         }
         function updateInventoryUI() {
@@ -1637,6 +1723,13 @@
             const ce = canEquip(p, item);
             if (!ce.ok) { log(`❌ ใส่ [${item.name}] ไม่ได้: ${ce.reason}`); return false; }
             const old = p.equipment[item.slot];
+            if (old && sameKind(old, item)) {          // ชนิดเดียวกับที่สวมอยู่ → รวมเข้าไป
+                p.equipment[item.slot] = mergedItem(old, item);
+                gameState.inventory.splice(index, 1);
+                log(`🔗 รวม [${item.name}] เข้ากับ [${old.name}] ที่สวมอยู่ → [${p.equipment[item.slot].name}]`);
+                updateUI();
+                return true;
+            }
             gameState.inventory.splice(index, 1);
             if (old) gameState.inventory.push(old);
             p.equipment[item.slot] = item;
