@@ -83,6 +83,7 @@ check('Q5 order locked during battle', run('JSON.stringify(gameState.player.skil
 
 // ---------- Q6 / Q7 / Q11 skill books and slots ----------
 newGame('Mage');
+run(`window.__learnBak = { iron_skin: SKILL_LEARN.iron_skin, fire_tornado: SKILL_LEARN.fire_tornado }; SKILL_LEARN.iron_skin = {}; SKILL_LEARN.fire_tornado = {}`); // slot rules only here; who-can-learn is checked under "Skill learn rules"
 run(`gameState.inventory.push(makeSkillBook('iron_skin'), makeSkillBook('omega_buster'), makeSkillBook('fire_tornado'))`);
 check('Q11 passive cannot go in slot 1', run('learnSkill(0, 0)') === false && run('gameState.player.skills[0]') === 'fireball');
 check('Q11 passive valid only in slot 3', JSON.stringify(run(`validSlots(SKILL_DB.iron_skin)`)) === '[2]');
@@ -92,6 +93,7 @@ run('learnSkill(0, 2)');
 check('Q11 passive in slot 3 adds its bonus', run('getPlayerStats().baseDefPct') === defBefore + 5 && run('gameState.inventory.length') === 2, `DEF ${defBefore}% -> ${run('getPlayerStats().baseDefPct')}%`);
 run('learnSkill(1, 0)'); // fire_tornado replaces fireball
 check('Q6 learning replaces old skill; old one is gone (not back in bag)', run('gameState.player.skills[0]') === 'fire_tornado' && !run(`gameState.inventory.some(i => i.skillId === 'fireball')`));
+run(`Object.assign(SKILL_LEARN, window.__learnBak)`);
 check('Q6 two book types', run(`makeSkillBook('slash').name`).startsWith('Skill Book') && run(`makeSkillBook('last_stand').name`).startsWith('Ultimate Book'));
 let seq = 0; const ids = run('Object.keys(SKILL_DB)');
 const drops = run(`(() => { let x = 12345; const r = () => { x = (x * 16807) % 2147483647; return x / 2147483647; }; const out = new Set(); for (let i = 0; i < 4000; i++) out.add(randomSkillBook(r).skillId); return [...out]; })()`);
@@ -297,12 +299,12 @@ run('closeSkillInfo()'); check('UX skill modal closes', hidden('skill-modal'));
 
 // ---------- Skill learn rules (boss 2026-12-07: all / weapon / class) ----------
 newGame('Mage');
-run(`gameState.inventory = [makeSkillBook('riposte_thrust'), makeSkillBook('sharp_edge'), makeSkillBook('fire_tornado')]`);
+run(`gameState.inventory = [makeSkillBook('riposte_thrust'), makeSkillBook('omega_buster'), makeSkillBook('fire_tornado')]`);
 check('Learn: Mage cannot learn a melee-weapon skill (Riposte Thrust), book stays to sell', run('learnSkill(0, 1)') === false && run('gameState.player.skills[1]') === null && run('gameState.inventory.length') === 3);
 run('updateUI()');
 check('Learn: bag shows why it cannot be learned', els['skill-bag-list'].kids[0].innerHTML.includes('เรียนไม่ได้'));
-check('Learn: all-class skill (Sharp Edge) is learnable by Mage', run('learnSkill(1, 2)') === true);
-check('Learn: class skill (Fire Tornado, Mage only) learnable by Mage, not by Warrior', run('canLearnSkill({classGroup:"Mage"}, "fire_tornado").ok') && !run('canLearnSkill({classGroup:"Warrior"}, "fire_tornado").ok'));
+check('Learn: all-class skill (Omega Buster) is learnable by Mage', run('learnSkill(1, 3)') === true);
+check('Learn: Lv2 class skill (Fire Tornado, Archmage only) learnable by Archmage, not by a Lv1 Mage or a Warden', run('canLearnSkill({classGroup:"Mage", line:"Archmage"}, "fire_tornado").ok') && !run('canLearnSkill({classGroup:"Mage"}, "fire_tornado").ok') && !run('canLearnSkill({classGroup:"Mage", line:"Warden"}, "fire_tornado").ok'));
 check('Learn: class rule also accepts the Lv2 class name', run('(SKILL_LEARN.__t = { classes: ["Paladin"] }, canLearnSkill({classGroup:"Warrior", line:"Paladin"}, "__t").ok && !canLearnSkill({classGroup:"Warrior", line:"Berserker"}, "__t").ok)'));
 check('Learn: shop never offers a skill the class cannot learn', ['Warrior','Mage','Rogue'].every(c => run(`shopPool('${c}')`).every(id => run(`canLearnSkill({classGroup:'${c}'}, '${id}').ok`))));
 check('Learn: full skill detail says who can learn it', run(`skillFull(SKILL_DB.riposte_thrust).some(r => r[0] === 'ใครเรียนได้' && r[1].includes('ดาบ'))`));
