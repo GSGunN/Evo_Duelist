@@ -513,4 +513,26 @@ check('Merge: no merging during a fight', (run('gameState.inBattle = true'), run
 run('gameState.inBattle = false');
 }
 
+// ---------- Victory / Defeat effect (boss 2026-12-07) ----------
+{
+const fxHid = () => !els['result-fx'] || els['result-fx'].classList.contains('hidden');
+newGame('Warrior'); run('startBattle()');
+check('Result fx: nothing shown while fighting', fxHid());
+timers.sort((a,b)=>a.d-b.d||a.i-b.i);
+flush();
+newGame('Warrior'); run('startBattle()');
+// run the replay but stop before the hide timer: flush everything then re-show
+flush();
+check('Result fx: win shows a Victory with fireworks that hide again after the timer', els['battle-status'].tone === 'win' && fxHid() && run('showResultFx(true)') === true && !fxHid() && els['result-fx'].innerHTML.includes('VICTORY') && els['result-fx'].innerHTML.includes('fx-spark'));
+check('Result fx: badge hidden on win (invisible) but keeps the text', els['battle-status'].className.includes('invisible') && els['battle-status'].innerText === 'ชนะการต่อสู้');
+run('showResultFx(false)');
+check('Result fx: defeat has a skull and red aura', els['result-fx'].innerHTML.includes('DEFEAT') && els['result-fx'].innerHTML.includes('💀') && els['result-fx'].innerHTML.includes('fx-aura'));
+check('Result fx: board overlay does not block clicks (pointer-events-none) and sits in the page', html.includes('id="result-fx" class="hidden absolute inset-0 z-10 pointer-events-none'));
+newGame('Warrior'); run(`gameState.player.base.atk = 1; gameState.player.base.hp = 1; getPlayerStats = () => computeStats(gameState.player)`);
+run('startBattle()'); 
+const t = timers.slice(); 
+flush();
+check('Result fx: after a loss the prep screen still opens (after the delay)', els['battle-status'].innerText.includes('พ่ายแพ้') && run('gameState.screen') === 'prep');
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

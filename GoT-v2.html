@@ -20,6 +20,13 @@
         .fx-lunge-down { animation: fx-lunge-down 0.25s ease; }
         .fx-ult { animation: fx-ult 0.6s ease; }
         .fx-dmg { position: absolute; left: 50%; top: 10%; pointer-events: none; font-weight: 800; font-size: 14px; text-shadow: 0 1px 2px #000, 0 0 4px #000; animation: fx-float 0.8s ease-out forwards; z-index: 5; }
+        /* ผลการต่อสู้กลางกระดาน (เจ้านาย 2026-12-07): Victory มีพลุ · Defeat มีกะโหลกกับออร่าแดง */
+        @keyframes fx-pop { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes fx-spark { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); } }
+        @keyframes fx-aura { 0%,100% { box-shadow: inset 0 0 40px 10px rgba(220,38,38,0.55); } 50% { box-shadow: inset 0 0 90px 30px rgba(220,38,38,0.9); } }
+        .fx-result { animation: fx-pop 0.5s ease both; text-shadow: 0 2px 6px #000, 0 0 18px currentColor; }
+        .fx-spark { position: absolute; width: 6px; height: 6px; border-radius: 9999px; animation: fx-spark 1.1s ease-out infinite both; }
+        .fx-aura { position: absolute; inset: 0; border-radius: 0.5rem; background: rgba(69,10,10,0.55); animation: fx-aura 1s ease-in-out infinite; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -78,6 +85,7 @@
                         <span id="battle-status" class="text-xs px-2 py-1 rounded bg-slate-700 text-slate-300">รอเริ่มเกม</span>
                     </div>
 
+                    <div class="relative">
                     <!-- 3x3 Grid Board -->
                     <div id="battle-board" class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-lg border border-slate-800 max-w-sm mx-auto my-2">
                         <!-- Enemy side (Row 1) -->
@@ -94,6 +102,8 @@
                         <div class="grid-cell bg-blue-950/30 border border-blue-900/50 rounded flex items-center justify-center text-xl cursor-pointer hover:border-blue-500" onclick="placePlayer(6)" id="cell-6"></div>
                         <div class="grid-cell bg-blue-950/30 border border-blue-900/50 rounded flex items-center justify-center text-xl cursor-pointer hover:border-blue-500" onclick="placePlayer(7)" id="cell-7"></div>
                         <div class="grid-cell bg-blue-950/30 border border-blue-900/50 rounded flex items-center justify-center text-xl cursor-pointer hover:border-blue-500" onclick="placePlayer(8)" id="cell-8"></div>
+                    </div>
+                    <div id="result-fx" class="hidden absolute inset-0 z-10 pointer-events-none flex items-center justify-center overflow-hidden rounded-lg"></div>
                     </div>
                     <p class="text-[11px] text-center text-slate-400">คลิกที่ช่องแถวล่างสุดเพื่อย้ายตำแหน่งยืนตัวละคร</p>
                 </div>
@@ -1083,11 +1093,34 @@
             win: 'bg-emerald-600 text-white', lose: 'bg-red-600 text-white',
             fight: 'bg-amber-600 text-white', idle: 'bg-slate-700 text-slate-300'
         };
+        // ผลชนะ/แพ้แสดงเป็นเอฟเฟกต์กลางกระดาน แทนป้ายมุมขวาบน (ป้ายยังอัปเดตข้อความแต่ซ่อนไว้ตอนชนะ/แพ้)
+        // ⚠️ ASSUMPTION: แสดง 2.8 วินาที · แพ้รอ 1.9 วินาทีก่อนเปิดหน้าเตรียมตัว เพื่อให้เห็นเอฟเฟกต์
+        const RESULT_FX = { ON: true, MS: 2800, DEFEAT_DELAY_MS: 1900 };
+        const FIREWORKS = [[20, 28, '#facc15'], [76, 24, '#f472b6'], [50, 52, '#38bdf8'], [24, 72, '#4ade80'], [80, 68, '#fb923c']];
+        let resultFxId = 0;
+        function resultFxHtml(win) {
+            if (!win) return `<div class="fx-aura"></div><div class="fx-result relative text-center text-red-500"><div class="text-6xl">💀</div><div class="text-3xl font-extrabold tracking-widest">DEFEAT</div></div>`;
+            const sparks = FIREWORKS.map(([x, y, c], n) => Array.from({ length: 10 }, (_, i) => {
+                const ang = i * 36 * Math.PI / 180;
+                return `<span class="fx-spark" style="left:${x}%;top:${y}%;background:${c};--dx:${Math.round(Math.cos(ang) * 46)}px;--dy:${Math.round(Math.sin(ang) * 46)}px;animation-delay:${(n * 0.35).toFixed(2)}s"></span>`;
+            }).join('')).join('');
+            return `${sparks}<div class="fx-result relative text-center text-amber-300"><div class="text-5xl">🏆</div><div class="text-3xl font-extrabold tracking-widest">VICTORY!</div></div>`;
+        }
+        function showResultFx(win) {
+            const el = document.getElementById('result-fx');
+            if (!RESULT_FX.ON || !el) return false;
+            const id = ++resultFxId;
+            el.innerHTML = resultFxHtml(win);
+            el.classList.remove('hidden');
+            setTimeout(() => { if (id === resultFxId) el.classList.add('hidden'); }, RESULT_FX.MS);
+            return true;
+        }
+        function hideResultFx() { resultFxId++; const el = document.getElementById('result-fx'); if (el) el.classList.add('hidden'); }
         function setStatus(text, tone = 'idle') {
             const el = document.getElementById('battle-status');
             el.innerText = text;
             el.tone = tone;
-            el.className = `text-xs px-2 py-1 rounded font-semibold ${STATUS_TONE[tone] || STATUS_TONE.idle}`;
+            el.className = `text-xs px-2 py-1 rounded font-semibold ${STATUS_TONE[tone] || STATUS_TONE.idle}${RESULT_FX.ON && (tone === 'win' || tone === 'lose') ? ' invisible' : ''}`;
         }
 
         // UX: ก่อนสู้แสดงปุ่มเขียว (เตรียมตัว/เริ่มสู้) · ชนะแล้วแสดงปุ่มม่วง (ไปด่านถัดไป) แทน
@@ -1271,6 +1304,7 @@
             gameState.inBattle = true;
             document.getElementById('btn-start-battle').disabled = true;
             setStatus('กำลังต่อสู้...', 'fight');
+            hideResultFx();
 
             // คำนวณผลทั้งไฟต์ทันที แล้วค่อยเล่นภาพตามเวลาจำลอง
             const ps = getPlayerStats();
@@ -1553,6 +1587,7 @@
 
                 document.getElementById('btn-next-stage').disabled = false;
                 setStatus('ชนะการต่อสู้', 'win');
+                showResultFx(true);
                 gameState.screen = 'result';
                 document.getElementById('btn-start-battle').disabled = false; // C1: เปิดหน้าเตรียมตัวได้ เพื่อใส่แต้มก่อนไปด่านถัดไป
                 if (gameState.player.freePoints > 0) log(`💡 มีแต้มอิสระ ${gameState.player.freePoints} แต้ม กด "หน้าเตรียมตัว" เพื่อใส่ก่อนไปด่านถัดไป${gameState.subStage === gameState.maxSubStage ? ' (แต้มมีผลกับร่างวิวัฒนาการ)' : ''}`);
@@ -1562,8 +1597,11 @@
                 document.getElementById('btn-start-battle').disabled = false;
                 setStatus(why === 'หมดเวลา' ? 'หมดเวลา (แพ้)' : 'พ่ายแพ้', 'lose');
                 gameState.screen = 'stage';
-                // C1: แพ้แล้วกลับหน้าเตรียมตัวทันที
-                openPrep(`💀 ${why}ในด่านนี้ (ศัตรูเหลือ HP ${result.enemyHp}) ลองซื้อสกิล ใส่แต้ม หรือจัดลำดับสกิลใหม่ แล้วสู้อีกครั้ง`);
+                // C1: แพ้แล้วกลับหน้าเตรียมตัว (รอให้เห็นเอฟเฟกต์ Defeat ก่อน)
+                const lossNote = `💀 ${why}ในด่านนี้ (ศัตรูเหลือ HP ${result.enemyHp}) ลองซื้อสกิล ใส่แต้ม หรือจัดลำดับสกิลใหม่ แล้วสู้อีกครั้ง`;
+                if (showResultFx(false)) {
+                    setTimeout(() => { if (gameState.screen === 'stage' && !gameState.inBattle) { hideResultFx(); openPrep(lossNote); } }, RESULT_FX.DEFEAT_DELAY_MS);
+                } else openPrep(lossNote);
             }
             updateUI();
         }
