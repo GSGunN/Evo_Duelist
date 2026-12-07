@@ -30,6 +30,7 @@ run(`Object.entries(${JSON.stringify(EASY_ENEMIES)}).forEach(([k, [hp, atk]]) =>
 const win = () => { run('startBattle()'); flush(); return els['battle-status'].innerText === 'ชนะการต่อสู้'; };
 
 // ---------- A3: battle logic without UI ----------
+run('BATTLE_RULES.PREP_TIMER_SEC = 0');   // the prep countdown would start fights during flush(); it is checked on its own at the end
 run('BATTLE_RULES.RANDOM_MONSTERS = false');   // เทสต์เดิมใช้ศัตรูตัวเดียวคงที่ · ระบบสุ่มมอนสเตอร์ทดสอบแยกด้านล่าง
 newGame('Warrior');
 const t0 = Date.now();
@@ -825,5 +826,28 @@ const n = run(`EvoDevData.apply({ entries: [
 check('Data Editor: apply edits tables in place (replace + merge), unknown paths ignored', n === 2 && run('makeEnemy(3,3).hp') === 999 && run('SHOP.REROLL_COST') === 5 && run('SHOP.ITEMS.slash.rank') === 'C');
 run(`ENEMY_TABLE['3-3'].hp = ${before}; SHOP.REROLL_COST = 20`);
 }
+
+// ---------- 2x battle speed + prep timer (boss, 2026-12-07) ----------
+timers = [];
+const fakeFight = () => { let fin = false; run(`replayBattle({ events: [{ t: 1, kind: 'status-end', status: 'frost', targetSide: 'enemy' }], time: 1 }, () => { globalThis.__fin = true; })`); return timers[0] && timers[0].d; };
+run('gameState.fast = false'); const sp1 = fakeFight(); timers = [];
+check('Speed: ⏩ toggles 1x -> 2x and the button says so', run('toggleSpeed()') === 2 && els['btn-speed'].innerText.includes('2x'));
+const sp2 = fakeFight(); flush();
+check('Speed: at 2x the replay waits half as long (1 sim s = 400 ms instead of 800) and still finishes', sp1 === 800 && sp2 === 400 && run('globalThis.__fin') === true, `${sp1} -> ${sp2}`);
+run('toggleSpeed()');
+const hideModals = () => ['help-modal', 'confirm-modal', 'skill-modal'].forEach(id => run(`document.getElementById('${id}').classList.add('hidden')`));   // the DOM stub starts without 'hidden'
+run('BATTLE_RULES.PREP_TIMER_SEC = 3'); newGame('Warrior'); hideModals();
+check('Prep timer: starts when the prep screen opens and shows the seconds left', run('gameState.prepTimer && gameState.prepTimer.left') === 3 && els['prep-timer'].innerText.includes('3') && !els['prep-timer'].classList.contains('hidden'));
+run('showHelp()'); timers.shift().f();
+check('Prep timer: paused while the help window is open', run('gameState.prepTimer.left') === 3);
+run('closeHelp()');
+run('gameState.player.freePoints = 1'); run(`stagePoint('hp')`);
+flush();
+check('Prep timer: at 0 the fight starts by itself, selected points are confirmed first', run('gameState.player.points.hp') === 1 && logText().some(x => x.includes('หมดเวลาเตรียมตัว')) && ['result', 'prep', 'stage'].includes(run('gameState.screen')) && run('gameState.runStats.fights') === 1, run('gameState.screen'));
+newGame('Warrior'); hideModals();
+check('Prep timer: ⏸ turns it off (no countdown, no auto start)', run('togglePrepTimer()') === false && run('gameState.prepTimer') === null && els['btn-prep-timer'].innerText.includes('เปิดเวลา'));
+flush();
+check('Prep timer: off -> still on the prep screen after waiting', run('gameState.screen') === 'prep' && run('gameState.runStats.fights') === 0);
+run('togglePrepTimer()'); run('BATTLE_RULES.PREP_TIMER_SEC = 0'); timers = [];
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
