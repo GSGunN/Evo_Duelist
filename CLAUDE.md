@@ -170,3 +170,46 @@ If a task needs one of these answers: use the proposal, tag it ⚠️ ASSUMPTION
 ## 10. When handing in work
 
 Every report must include: task ID · what changed · how it was checked against the "done when" column and the actual result · assumptions used · new questions (propose them as Q13, Q14 …)
+
+## 11. Skills for AI helpers (installed plugins)
+
+> Added 2026-12-07 · The boss installed plugin skills. This section says which ones fit Evo Duelist and when to use them. The rules in this file win over any skill (e.g. a skill that says "merge" or "write tests first" still follows sections 4 and 10 and the testing rule below).
+
+**Testing rule (boss, 2026-12-06):** only test what the change touches. Run the full `node ai-docs/tools/check-game.js GoT-v2.html` only when shared battle/stat code changes, and the runner only when numbers change. No new long simulations or test suites unless asked.
+
+### Use these
+
+| When | Skill | Role · notes |
+|---|---|---|
+| New feature or system idea (Lv3 class table, mob skills, new item type) | `superpowers:brainstorming`, `product-management:brainstorm` | Planner · ask the boss in Thai, one question at a time |
+| Turning an idea into a design note for a task B/C/D/E | `product-management:write-spec` | Planner · use the "Design note" template in `markdown.md`, tag ⚠️ ASSUMPTION |
+| Splitting work into tasks of ≤ 1 hour (hard rule 2) | `superpowers:writing-plans`, then `superpowers:executing-plans` | Planner → Coder · each step names its task ID |
+| Updating 04_Tasks status / next steps for the boss | `product-management:roadmap-update`, `product-management:sprint-planning` | Planner · propose, the boss approves |
+| A bug (play report, failed check, odd runner result) | `superpowers:systematic-debugging`, `engineering:debug` | Tester → Coder · find the cause before fixing; file it with the "Bug report" template |
+| Changing battle/stat logic in `GoT-v2.html` | `superpowers:test-driven-development` | Coder · add or update a check in `check-game.js` for the touched area only |
+| Before saying "done" or opening a PR | `superpowers:verification-before-completion` | Coder · run the checks for the touched area, paste the result line in the report |
+| Reviewing a change before the boss sees it | `superpowers:requesting-code-review`, `code-review`, `engineering:code-review`, `simplify` | Coder · `GoT-v2.html` is one big file, so look for side effects on battle, stats and the prep screen |
+| Acting on review comments | `superpowers:receiving-code-review` | Coder · check each comment against the xlsx and the boss answers before changing code |
+| Finishing a branch | `superpowers:finishing-a-development-branch` | Coder · always choose "open a PR"; never merge until the boss says so |
+| Balance check after number changes | `anthropic-skills:evo-duelist-balance-sim` (see `skill.md`), `engineering:testing-strategy` | Tester · tasks F1–F5; full 9-stage runs use `ai-docs/tools/runner.js` |
+| Charts of runner results (win %, boss HP left, class gaps) | `dataviz` | Tester · read `data/runs/*.csv`; charts go in reports, not in the game |
+| Reading or proposing edits to the v2 plan | `anthropic-skills:xlsx`, `anthropic-skills:pdf` | Planner · xlsx is the master; keep blue/black/yellow rules (hard rule 6), never type over formulas |
+| UI polish of the board, prep screen, shop, help window | `frontend-design:frontend-design`, `design:design-critique` | Coder · Tailwind + CSS only, no new graphics (v2 scope) |
+| Thai button labels, warnings, help text, confirm dialogs | `design:ux-copy` | Coder · short Thai text; stat/skill/class names stay English |
+| Colour and touch checks (rank colours, red/green states, drag vs arrows) | `design:accessibility-review` | Coder · colour must not be the only signal |
+| Seeing a change in the real game (screenshot, click through) | `run`, `anthropic-skills:built-in-browser` | Tester · open `GoT-v2.html` directly, no server needed |
+| Updating these docs | `engineering:documentation` | Any role · follow `markdown.md`, keep `CLAUDE.md` = `ai-docs/agent.md` |
+| Making or improving a project skill (e.g. a runner skill) | `anthropic-skills:skill-creator`, `superpowers:writing-skills` | Any role · skill files follow the format of `skill.md` |
+| Cleaning up the single-file code when it gets hard to change | `engineering:tech-debt`, `engineering:architecture` | Coder · propose first; a refactor needs its own task ID |
+
+### Not used now
+
+| Skill group | Why |
+|---|---|
+| `vercel:*` | The game is published with GitHub Pages, not Vercel |
+| `unity:*`, `unreal-engine-skills-for-claude-code:*` | The game is a single HTML file, not a game engine project |
+| `meshy-3d-agent:*` | New graphics are outside v2 scope (hard rule 5); maybe later for art |
+| `productivity:*`, `anthropic-skills:google-workspace` | Tasks and plans live in the xlsx and this repo |
+| `anthropic-skills:pptx`, `anthropic-skills:docx` | Docs are Markdown; the plan is xlsx |
+| `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development`, `superpowers:dispatching-parallel-agents` | One game file and 1-hour tasks; parallel agents only if the boss asks |
+| `claude-api`, `plugin-authoring`, `engineering:deploy-checklist`, `engineering:incident-response` | No server, API or live service in v2 |
