@@ -10,7 +10,7 @@
         .cell:hover { border-color: #475569; }
         .cell:focus { outline: none; border-color: #38bdf8; background: #0f172a; }
         .cell.changed { background: rgba(234, 179, 8, 0.25); }
-        .cell.bad { background: rgba(239, 68, 68, 0.35); border-color: #ef4444; }
+        .cell.bad { background: rgba(239, 68, 68, 0.45); border: 2px solid #ef4444; }
         tr.added td { background: rgba(34, 197, 94, 0.12); }
         th { position: sticky; top: 0; background: #1e293b; z-index: 1; }
     </style>
@@ -157,7 +157,8 @@ function typeOf(v) { return v === null ? 'null' : Array.isArray(v) ? 'array' : t
 function toText(v) { return v === null || v === undefined ? '' : Array.isArray(v) ? v.join('|') : String(v); }
 // col = { types: Set, arrNum } · คืน { ok, value } (value undefined = ไม่ใส่คีย์นี้)
 function parseCell(text, col) {
-    const s = String(text).trim();
+    const s = text === undefined || text === null ? '' : String(text).trim(); // ช่องที่ไม่มีในแถว = ว่าง (ให้ตรงกับที่หน้าจอแสดง)
+    if (!col) return { ok: false, value: undefined };
     if (s === '') return { ok: !col.required, value: undefined };
     if (col.types.has('array')) {
         const parts = s.split('|').map(x => x.trim()).filter(Boolean);
@@ -303,9 +304,52 @@ function loadDraft() {
     try {
         const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
         const paths = Object.keys(d).filter(p => model[p]);
-        paths.forEach(p => { model[p].rows = d[p].rows; model[p].deleted = d[p].deleted || []; });
-        if (paths.length) toast(`เปิดงานที่แก้ค้างไว้ ${paths.length} ตาราง (กด "คืนค่าเดิมทั้งหมด" เพื่อเริ่มใหม่)`);
+        let dropped = 0;
+        paths.forEach(p => { dropped += rebaseDraft(p, d[p]); });
+        if (paths.length) { saveDraft(); toast(`เปิดงานที่แก้ค้างไว้ ${paths.length} ตาราง (กด "คืนค่าเดิมทั้งหมด" เพื่อเริ่มใหม่)${dropped ? ` · ข้ามช่องที่ไม่มีแล้ว ${dropped} ช่อง` : ''}`); }
     } catch (e) { localStorage.removeItem(DRAFT_KEY); }
+}
+// ร่างอาจถูกบันทึกตอนข้อมูลเกมยังเป็นเวอร์ชันเก่า (คอลัมน์/แถว/ค่าไม่เหมือนตอนนี้)
+// จึงไม่เอาแถวในร่างมาทับทั้งตาราง แต่เริ่มจากข้อมูลปัจจุบันแล้วใส่เฉพาะช่องที่ผู้ใช้แก้จริง
+// คืนจำนวนช่องที่ข้าม (คอลัมน์หรือค่าตั้งที่ไม่มีแล้ว)
+function rebaseDraft(p, draft) {
+    const t = byPath[p], m = model[p];
+    let dropped = 0;
+    const edits = r => Object.keys(r.cells || {}).filter(c => !r.orig || r.cells[c] !== r.orig[c]);
+    if (t.kind === 'settings') {
+        (draft.rows || []).forEach(r => {
+            if (!r.orig || r.cells.value === r.orig.value) return;
+            const cur = m.rows.find(x => x.key === r.key);
+            if (cur) cur.cells.value = r.cells.value; else dropped++;
+        });
+        return dropped;
+    }
+    const colNames = m.cols.map(c => c.name);
+    const rows = [];
+    (draft.rows || []).forEach(r => {
+        if (!r.orig) { // แถวที่เพิ่มเอง: เติมคอลัมน์ใหม่เป็นช่องว่าง
+            const cells = {};
+            colNames.forEach(c => { cells[c] = r.cells[c] ?? ''; });
+            dropped += Object.keys(r.cells).filter(c => !colNames.includes(c) && r.cells[c] !== '').length;
+            rows.push({ key: r.key, cells, orig: null });
+            return;
+        }
+        const cur = m.rows.find(x => x.orig.__key === r.orig.__key);
+        if (!cur) return; // แถวนี้ไม่มีในข้อมูลปัจจุบันแล้ว
+        const row = { key: r.key, cells: { ...cur.cells }, orig: cur.orig };
+        edits(r).forEach(c => { if (colNames.includes(c)) row.cells[c] = r.cells[c]; else dropped++; });
+        rows.push(row);
+    });
+    // แถวที่มีในข้อมูลปัจจุบันแต่ไม่อยู่ในร่าง (ไม่ได้ลบเอง) = แถวใหม่จากเกม ต้องเก็บไว้
+    const del = draft.deleted || [];
+    m.rows.forEach((cur, i) => {
+        if (rows.some(r => r.orig && r.orig.__key === cur.orig.__key) || del.includes(cur.orig.__key)) return;
+        rows.splice(Math.min(i, rows.length), 0, cur);
+    });
+    m.rows = rows;
+    m.deleted = del.filter(k => original[p] && k in original[p]);
+    m.rows.forEach(r => syncId(m, r));
+    return dropped;
 }
 
 // ---------- หน้าจอ ----------
@@ -396,7 +440,11 @@ function resetAll() {
 // ---------- ตรวจข้อมูลอ้างอิง (เตือน ไม่บล็อก ยกเว้นช่องผิดรูปแบบ) ----------
 function issues() {
     const out = [];
-    TABLES.forEach(t => { if (valueOf(t.path) === null) out.push({ bad: true, msg: `${t.title} (${t.path}): มีช่องสีแดง (ค่าผิดรูปแบบ ช่องจำเป็นว่าง หรือ key ซ้ำ/ว่าง)` }); });
+    TABLES.forEach(t => {
+        if (valueOf(t.path) !== null) return;
+        const cells = badCells(t.path), more = cells.length > 6 ? ` และอีก ${cells.length - 6} ช่อง` : '';
+        out.push({ bad: true, path: t.path, msg: `${t.title} (${t.path}): มีช่องสีแดง ${cells.length} ช่อง: ${cells.slice(0, 6).map(x => x.where + (x.why ? ` (${x.why})` : '')).join(', ')}${more}` });
+    });
     const v = Object.fromEntries(TABLES.map(t => [t.path, valueOf(t.path) || original[t.path]]));
     const skills = v.SKILL_DB, ranks = v['SHOP.RANKS'];
     // fix = ปุ่มเพิ่มแถวที่ขาดในอีกตาราง (คัดลอกค่าจากแถวตัวอย่าง from แล้วแก้ set)
@@ -441,10 +489,25 @@ function issues() {
     Object.keys(v.ENEMY_TABLE).forEach(k => need(/^[1-3]-[1-3]$/.test(k), `ENEMY_TABLE.${k}: เกมไม่ใช้ด่านนี้ (ใช้ 1-1 ถึง 3-3)`));
     return out;
 }
+// ช่องที่ผิดของตาราง: [{ where: 'แถว.คอลัมน์', why }] (ใช้กฎเดียวกับ valueOf)
+function badCells(path) {
+    const t = byPath[path], m = model[path], out = [];
+    m.rows.forEach((r, i) => {
+        if (t.kind === 'records' && keyClass(m, r, i) === 'bad') out.push({ where: r.key || `แถว ${i + 1}`, why: r.key.trim() ? 'key ซ้ำ' : 'key ว่าง' });
+        (t.kind === 'settings' ? [{ name: 'value' }] : m.cols).forEach(c => {
+            const col = colOf(m, t, r, c.name), v = r.cells[c.name];
+            if (parseCell(v, col).ok) return;
+            const empty = v === undefined || v === null || String(v).trim() === '';
+            const why = !col ? 'ไม่มีค่านี้ในเกมแล้ว' : empty ? 'ห้ามว่าง' : col.types.has('number') || col.arrNum ? 'ต้องเป็นตัวเลข' : col.types.has('boolean') ? 'ต้องเป็น true/false' : 'รูปแบบผิด';
+            out.push({ where: t.kind === 'settings' ? r.key : `${r.key}.${c.name}`, why });
+        });
+    });
+    return out;
+}
 function renderIssues() {
     const list = lastIssues = issues();
     document.getElementById('issues').innerHTML = list.length
-        ? `<div class="p-2 rounded bg-slate-800 border border-slate-700"><div class="font-bold mb-1">⚠️ ตรวจข้อมูล (${list.length})</div>${list.map((x, i) => `<div class="${x.bad ? 'text-red-400' : 'text-yellow-300'} flex flex-wrap items-center gap-2 py-0.5">• ${esc(x.msg)}${x.fix
+        ? `<div class="p-2 rounded bg-slate-800 border border-slate-700"><div class="font-bold mb-1">⚠️ ตรวจข้อมูล (${list.length})</div>${list.map((x, i) => `<div class="${x.bad ? 'text-red-400' : 'text-yellow-300'} flex flex-wrap items-center gap-2 py-0.5">• ${esc(x.msg)}${x.bad && x.path ? ` <button onclick="selectTable('${x.path}')" class="bg-red-700 hover:bg-red-600 text-white text-[11px] px-2 py-0.5 rounded">ไปที่ตารางนี้</button>` : ''}${x.fix
             ? ` <button onclick="applyFix(${i})" class="bg-green-700 hover:bg-green-600 text-white text-[11px] px-2 py-0.5 rounded" title="เพิ่มแถวโดยคัดลอกค่าจาก ${esc(x.fix.from || '(ว่าง)')} แล้วไปแก้ต่อที่ตารางนั้น">➕ ${esc(x.fix.label)}</button>` : ''}</div>`).join('')}</div>`
         : '<div class="text-green-400 text-xs">✔ ข้อมูลอ้างอิงครบ</div>';
 }
