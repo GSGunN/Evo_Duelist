@@ -100,7 +100,7 @@ function playRun(cls, bot) {
 }
 
 const CLASSES = ['Warrior', 'Mage', 'Rogue'];
-const BOTS = ['atk', 'hp', 'spd', 'mp', 'mixed', 'random', 'atk+shop', 'hp+shop', 'spd+shop', 'random+shop'];
+const BOTS = ['atk', 'hp', 'spd', 'mp', 'mixed', 'random', 'atk+shop', 'hp+shop', 'spd+shop', 'mp+shop', 'random+shop'];
 const rows = [];
 const t0 = Date.now();
 for (const cls of CLASSES) for (const bot of BOTS) for (let n = 0; n < RUNS; n++) rows.push(playRun(cls, bot));

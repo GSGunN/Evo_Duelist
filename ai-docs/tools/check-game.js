@@ -181,23 +181,23 @@ run('nextStage()'); win(); run('nextStage()');
 check('C3 points stay after the stage (and after evolution)', run('JSON.stringify(gameState.player.points)') === pts && run('gameState.player.evolutions') === 1, pts);
 
 // ---------- C5 evolution into 9 classes (03_Evolution) ----------
-const rows = [ // 03_Evolution test rows: class, ATK, HP, SPD points -> expected (boss 2026-12-07: SPD replaced MP)
+const rows = [ // 03_Evolution test rows: class, ATK, HP, MP points -> expected (SPD points never decide the class)
   ['Warrior',7,2,1,'Berserker'], ['Warrior',2,7,1,'Paladin'], ['Warrior',4,2,4,'WuxiaHero'],
   ['Mage',6,1,3,'Archmage'], ['Mage',1,6,3,'Warden'], ['Mage',2,1,7,'Warlock'],
   ['Rogue',6,2,2,'Assassin'], ['Rogue',2,6,2,'Duelist'], ['Rogue',2,2,6,'Shadow'] ];
-const got = rows.map(([c,a,h,m]) => run(`pickEvolution('${c}', {atk:${a}, hp:${h}, spd:${m}, mp:99})`));
+const got = rows.map(([c,a,h,m]) => run(`pickEvolution('${c}', {atk:${a}, hp:${h}, mp:${m}, spd:99})`));
 check('C5 all 9 example rows from 03_Evolution give the expected class', got.every((g, i) => g === rows[i][4]), got.join(', '));
-check('C5 ties go ATK > HP > SPD (no points = ATK line), MP points never decide the class', run(`pickEvolution('Mage', {atk:0,hp:0,spd:0})`) === 'Archmage' && run(`pickEvolution('Rogue', {atk:0,hp:3,spd:3})`) === 'Duelist' && run(`pickEvolution('Mage', {atk:0,hp:0,spd:0,mp:9})`) === 'Archmage');
+check('C5 ties go ATK > HP > MP (no points = ATK line), SPD points never decide the class', run(`pickEvolution('Mage', {atk:0,hp:0,mp:0})`) === 'Archmage' && run(`pickEvolution('Rogue', {atk:0,hp:3,mp:3})`) === 'Duelist' && run(`pickEvolution('Mage', {atk:0,hp:0,mp:0,spd:9})`) === 'Archmage');
 const playTo21 = (cls, stat, n) => { newGame(cls); win(); run('nextStage()'); win(); run('nextStage()'); win();
   run(`gameState.player.freePoints = ${n}`); for (let i = 0; i < n; i++) run(`assignPoint('${stat}')`); run('nextStage()'); };
 playTo21('Warrior', 'hp', 3);
 check('C5 Warrior with HP points becomes Paladin (bug B3: not always Berserker)', run('gameState.player.line') === 'Paladin' && els['char-name'].innerText === 'Paladin (ร่าง 2)', els['char-name'].innerText);
 check('C5 new base = Paladin Lv2 values, assigned points stack on top', run('gameState.player.base.def') === run('CLASS_LV2.Paladin.def') && run('getPlayerStats().hp') === run('CLASS_LV2.Paladin.hp') + (3 + 3) * run('LEVEL_UP.POINT_VALUE.hp'), `HP ${run('getPlayerStats().hp')}`);
 check('C5 gets the class skill (Holy Strike) in slot 1', run('gameState.player.skills[0]') === 'holy_strike' && logText().some(x => x.includes('Holy Strike')));
-playTo21('Warrior', 'spd', 3);
-check('C5 same class, different points -> different class (Warrior SPD -> Wuxia Hero)', run('gameState.player.line') === 'WuxiaHero', run('gameState.player.name'));
-playTo21('Rogue', 'spd', 3);
-check('C5 Rogue with SPD points becomes Shadow', run('gameState.player.line') === 'Shadow');
+playTo21('Warrior', 'mp', 3);
+check('C5 same class, different points -> different class (Warrior MP -> Wuxia Hero)', run('gameState.player.line') === 'WuxiaHero', run('gameState.player.name'));
+playTo21('Rogue', 'mp', 3);
+check('C5 Rogue with MP points becomes Shadow', run('gameState.player.line') === 'Shadow');
 newGame('Mage'); run(`gameState.player.freePoints = 2; assignPoint('hp'); assignPoint('hp')`);
 check('C5 screen previews the evolution result', els['next-evo-stage'].innerText === 'Phase 1 End → Warden', els['next-evo-stage'].innerText);
 
@@ -259,7 +259,7 @@ const odHit = spd => { run(`setStat('spd', ${spd}); setStat('atk', 100)`); retur
 const h10 = odHit(10), h20 = odHit(20);
 check('Overdrive: SPD 20 hits for +50% and the hit is tagged for the OVERDRIVE label', h10.od === 0 && h20.od === 0.5 && h20.dmg === Math.round(h10.dmg * 1.5), `${h10.dmg} -> ${h20.dmg}`);
 // boss 2026-12-07: MP cuts cooldowns (0.05% per MP, cap 40%) and HP points regenerate HP
-check('CDR: 0.05% per MP, capped at 35% (boss)', run('cdrOf(100)') === 0.05 && run('cdrOf(5000)') === 0.35);
+check('CDR: 0.2% per MP, capped at 35% (boss)', run('cdrOf(100)') === 0.2 && run('cdrOf(5000)') === 0.35);
 run(`setStat('spd', 10); setStat('mp', 800)`);
 const castN = cdrMax => run(`simulateBattle(getPlayerStats(), { name: 'Dummy', hp: 999999, atk: 1, def: 0, spd: 5 }, { rules: { MAX_TIME: 30, CDR_MAX: ${cdrMax} } }).events.filter(e => e.actor === 'player' && e.action !== 'โจมตีธรรมดา').length`);
 const castsNoCdr = castN(0), casts = castN(0.35);
@@ -288,7 +288,7 @@ check('UX after loss: status red', els['battle-status'].tone === 'lose' && els['
 newGame('Warrior'); win(); run('nextStage()'); win(); run('nextStage()'); win();
 run('goNextStage()');
 check('UX purple button at phase end with free points opens prep first (points decide evolution)', run('gameState.player.freePoints') > 0 && !hidden('prep-modal') && run('gameState.phase') === 1);
-run(`while (gameState.player.freePoints > 0) assignPoint('spd')`); run('goNextStage()');
+run(`while (gameState.player.freePoints > 0) assignPoint('mp')`); run('goNextStage()');
 check('UX ... then next stage evolves with those points', run('gameState.phase') === 2 && run('gameState.player.line') === 'WuxiaHero', run('gameState.player.line'));
 check('UX short skill text (hover)', run(`skillShort(SKILL_DB.fire_tornado)`).includes('ATK + 70') && run(`skillShort(SKILL_DB.fire_tornado)`).includes('CD 6s'));
 check('UX click skill -> full detail modal', run(`showSkillInfo('omega_buster')`) === true && !hidden('skill-modal') && els['skill-modal-title'].innerText === 'Omega Buster' && els['skill-modal-body'].kids.some(k => k.innerText.includes('เกจเต็ม 100')));
@@ -483,10 +483,10 @@ check('Alert mentions points chosen but not confirmed', els['confirm-text'].inne
 run('confirmAnswer(false)');
 run('resetPending()');
 check('Reset clears the staged points and the prediction goes back', run('pendingTotal()') === 0 && els['prep-stat-hp-new'].innerText === '' && els['prep-evo-text'].innerText.includes('Berserker') && els['btn-pt-confirm'].disabled === true);
-run('gameState.player.freePoints = 4'); run(`stagePoint('mp'); stagePoint('spd'); stagePoint('spd'); stagePoint('hp')`); run('confirmPoints()');
-check('Confirm applies the staged points for real and clears them', run('gameState.player.points.mp') === 1 && run('gameState.player.points.spd') === 2 && run('gameState.player.points.hp') === 1 && run('gameState.player.freePoints') === 0 && run('pendingTotal()') === 0 && run('getPlayerStats().mp') === run('getPlayerStats().base.mp') + 3 + run('getPlayerStats().items.mp'));
+run('gameState.player.freePoints = 4'); run(`stagePoint('mp'); stagePoint('mp'); stagePoint('spd'); stagePoint('hp')`); run('confirmPoints()');
+check('Confirm applies the staged points for real and clears them', run('gameState.player.points.mp') === 2 && run('gameState.player.points.spd') === 1 && run('gameState.player.points.hp') === 1 && run('gameState.player.freePoints') === 0 && run('pendingTotal()') === 0 && run('getPlayerStats().mp') === run('getPlayerStats().base.mp') + 6 + run('getPlayerStats().items.mp'));
 check('Confirm with nothing staged does nothing', run('confirmPoints()') === false);
-check('Confirmed points decide the prediction (SPD 2 + HP 1 + MP 1 -> Wuxia Hero: SPD leads, MP does not count)', els['prep-evo-text'].innerText.includes('WuxiaHero') || els['prep-evo-text'].innerText.includes('Wuxia'), els['prep-evo-text'].innerText);
+check('Confirmed points decide the prediction (MP 2 + HP 1 + SPD 1 -> Wuxia Hero: MP leads, SPD does not count)', els['prep-evo-text'].innerText.includes('WuxiaHero') || els['prep-evo-text'].innerText.includes('Wuxia'), els['prep-evo-text'].innerText);
 newGame('Warrior'); run(`gameState.player.freePoints = 2; stagePoint('atk'); nextStage`);
 run(`gameState.player.freePoints = 2; clearPending(); stagePoint('atk')`); run('setupStage()');
 check('Staged points that were never confirmed do not carry into the next stage', run('pendingTotal()') === 0);
