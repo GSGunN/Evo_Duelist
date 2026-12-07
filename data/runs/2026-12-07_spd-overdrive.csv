@@ -1,0 +1,3301 @@
+class,bot,stages_cleared,lost_at,boss1_hp_pct,boss2_hp_pct,boss3_hp_pct,final_form,level,gold,skills_equipped
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,atk,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,hp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,spd,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mp,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,mixed,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,76,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,88,1
+Warrior,random,2,1-3,0,,,"Warrior Trainee",1,100,1
+Warrior,atk+shop,9,,25,52,53,"Berserker (ร่าง 3)",7,337,4
+Warrior,atk+shop,9,,65,43,45,"Berserker (ร่าง 3)",7,307,4
+Warrior,atk+shop,9,,7,21,22,"Berserker (ร่าง 3)",7,205,4
+Warrior,atk+shop,9,,7,13,7,"Berserker (ร่าง 3)",7,307,4
+Warrior,atk+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,atk+shop,9,,24,26,2,"Berserker (ร่าง 3)",7,289,4
+Warrior,atk+shop,9,,18,44,32,"Berserker (ร่าง 3)",7,277,4
+Warrior,atk+shop,9,,35,13,30,"Berserker (ร่าง 3)",6,93,4
+Warrior,atk+shop,9,,42,35,23,"Berserker (ร่าง 3)",7,367,4
+Warrior,atk+shop,9,,6,24,8,"Berserker (ร่าง 3)",6,363,4
+Warrior,atk+shop,6,3-1,45,18,,"Berserker (ร่าง 3)",4,121,4
+Warrior,atk+shop,9,,71,29,54,"Berserker (ร่าง 3)",7,315,4
+Warrior,atk+shop,9,,42,21,33,"Berserker (ร่าง 3)",7,207,4
+Warrior,atk+shop,9,,81,35,43,"Berserker (ร่าง 3)",7,169,4
+Warrior,atk+shop,9,,10,20,36,"Berserker (ร่าง 3)",7,269,4
+Warrior,atk+shop,9,,46,39,27,"Berserker (ร่าง 3)",7,299,4
+Warrior,atk+shop,9,,30,27,36,"Berserker (ร่าง 3)",7,329,4
+Warrior,atk+shop,9,,10,39,38,"Berserker (ร่าง 3)",7,307,4
+Warrior,atk+shop,9,,18,18,48,"Berserker (ร่าง 3)",7,295,4
+Warrior,atk+shop,9,,6,39,23,"Berserker (ร่าง 3)",7,307,4
+Warrior,atk+shop,9,,7,46,39,"Berserker (ร่าง 3)",7,325,4
+Warrior,atk+shop,9,,63,42,24,"Berserker (ร่าง 3)",7,385,4
+Warrior,atk+shop,9,,79,41,21,"Berserker (ร่าง 3)",7,325,4
+Warrior,atk+shop,9,,24,37,29,"Berserker (ร่าง 3)",7,405,4
+Warrior,atk+shop,9,,18,12,36,"Berserker (ร่าง 3)",7,315,4
+Warrior,atk+shop,9,,7,17,19,"Berserker (ร่าง 3)",7,255,4
+Warrior,atk+shop,9,,32,28,45,"Berserker (ร่าง 3)",7,377,4
+Warrior,atk+shop,9,,75,21,33,"Berserker (ร่าง 3)",7,319,4
+Warrior,atk+shop,7,3-2,3,17,,"Berserker (ร่าง 3)",5,87,4
+Warrior,atk+shop,9,,43,37,18,"Berserker (ร่าง 3)",7,389,4
+Warrior,atk+shop,9,,50,29,5,"Berserker (ร่าง 3)",7,427,4
+Warrior,atk+shop,9,,49,41,30,"Berserker (ร่าง 3)",7,397,4
+Warrior,atk+shop,9,,68,54,36,"Berserker (ร่าง 3)",7,319,4
+Warrior,atk+shop,9,,59,50,43,"Berserker (ร่าง 3)",7,317,4
+Warrior,atk+shop,9,,18,46,24,"Berserker (ร่าง 3)",7,329,4
+Warrior,atk+shop,9,,42,43,12,"Berserker (ร่าง 3)",7,349,4
+Warrior,atk+shop,9,,18,41,21,"Berserker (ร่าง 3)",7,277,4
+Warrior,atk+shop,9,,55,44,42,"Berserker (ร่าง 3)",7,349,4
+Warrior,atk+shop,9,,59,44,38,"Berserker (ร่าง 3)",7,287,4
+Warrior,atk+shop,9,,59,39,16,"Berserker (ร่าง 3)",7,257,4
+Warrior,atk+shop,9,,30,39,43,"Berserker (ร่าง 3)",7,205,4
+Warrior,atk+shop,9,,63,43,40,"Berserker (ร่าง 3)",7,257,4
+Warrior,atk+shop,9,,10,24,40,"Berserker (ร่าง 3)",7,195,4
+Warrior,atk+shop,9,,49,24,22,"Berserker (ร่าง 3)",7,359,4
+Warrior,atk+shop,9,,94,52,38,"Berserker (ร่าง 3)",7,409,4
+Warrior,atk+shop,9,,33,28,34,"Berserker (ร่าง 3)",7,299,4
+Warrior,atk+shop,9,,49,25,16,"Berserker (ร่าง 3)",7,415,4
+Warrior,atk+shop,9,,20,24,47,"Berserker (ร่าง 3)",6,183,4
+Warrior,atk+shop,9,,46,33,32,"Berserker (ร่าง 3)",7,237,4
+Warrior,atk+shop,9,,44,28,29,"Berserker (ร่าง 3)",7,307,4
+Warrior,atk+shop,9,,42,33,21,"Berserker (ร่าง 3)",7,329,4
+Warrior,atk+shop,5,2-3,18,0,,"Berserker (ร่าง 2)",3,54,4
+Warrior,atk+shop,9,,41,30,15,"Berserker (ร่าง 3)",7,287,4
+Warrior,atk+shop,9,,18,28,30,"Berserker (ร่าง 3)",7,327,4
+Warrior,atk+shop,9,,50,38,57,"Berserker (ร่าง 3)",7,357,4
+Warrior,atk+shop,9,,18,28,25,"Berserker (ร่าง 3)",7,337,4
+Warrior,atk+shop,9,,71,30,21,"Berserker (ร่าง 3)",7,419,4
+Warrior,atk+shop,9,,60,13,33,"Berserker (ร่าง 3)",7,409,4
+Warrior,atk+shop,9,,68,43,38,"Berserker (ร่าง 3)",7,409,4
+Warrior,atk+shop,7,3-2,46,12,,"Berserker (ร่าง 3)",5,165,4
+Warrior,atk+shop,9,,40,49,43,"Berserker (ร่าง 3)",7,225,4
+Warrior,atk+shop,9,,41,58,37,"Berserker (ร่าง 3)",7,379,4
+Warrior,atk+shop,9,,18,46,30,"Berserker (ร่าง 3)",7,367,4
+Warrior,atk+shop,9,,40,30,28,"Berserker (ร่าง 3)",7,359,4
+Warrior,atk+shop,9,,55,47,26,"Berserker (ร่าง 3)",7,297,4
+Warrior,atk+shop,9,,20,8,5,"Berserker (ร่าง 3)",7,347,4
+Warrior,atk+shop,9,,10,41,23,"Berserker (ร่าง 3)",7,265,4
+Warrior,atk+shop,9,,46,33,38,"Berserker (ร่าง 3)",7,285,4
+Warrior,atk+shop,9,,51,20,26,"Berserker (ร่าง 3)",7,337,4
+Warrior,atk+shop,9,,43,42,24,"Berserker (ร่าง 3)",7,325,4
+Warrior,atk+shop,7,3-2,63,18,,"Berserker (ร่าง 3)",5,79,4
+Warrior,atk+shop,9,,50,37,25,"Berserker (ร่าง 3)",7,297,4
+Warrior,atk+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,atk+shop,9,,65,22,50,"Berserker (ร่าง 3)",7,197,4
+Warrior,atk+shop,9,,79,47,39,"Berserker (ร่าง 3)",7,307,4
+Warrior,atk+shop,9,,43,30,33,"Berserker (ร่าง 3)",7,229,4
+Warrior,atk+shop,9,,18,38,39,"Berserker (ร่าง 3)",7,299,4
+Warrior,atk+shop,9,,46,41,29,"Berserker (ร่าง 3)",7,449,4
+Warrior,atk+shop,7,3-2,62,21,,"Berserker (ร่าง 3)",5,189,4
+Warrior,atk+shop,9,,41,16,26,"Berserker (ร่าง 3)",7,311,4
+Warrior,atk+shop,9,,35,28,50,"Berserker (ร่าง 3)",7,329,4
+Warrior,atk+shop,9,,7,44,38,"Berserker (ร่าง 3)",7,337,4
+Warrior,atk+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,atk+shop,9,,80,37,19,"Berserker (ร่าง 3)",7,349,4
+Warrior,atk+shop,9,,30,56,31,"Berserker (ร่าง 3)",7,327,4
+Warrior,atk+shop,9,,64,39,20,"Berserker (ร่าง 3)",7,337,4
+Warrior,atk+shop,7,3-2,46,30,,"Berserker (ร่าง 3)",5,219,4
+Warrior,atk+shop,9,,30,16,8,"Berserker (ร่าง 3)",7,329,4
+Warrior,atk+shop,9,,24,45,16,"Berserker (ร่าง 3)",7,289,4
+Warrior,atk+shop,9,,13,30,20,"Berserker (ร่าง 3)",7,371,4
+Warrior,atk+shop,9,,40,44,31,"Berserker (ร่าง 3)",7,295,4
+Warrior,atk+shop,9,,42,38,21,"Berserker (ร่าง 3)",7,329,4
+Warrior,atk+shop,9,,18,9,18,"Berserker (ร่าง 3)",7,227,4
+Warrior,atk+shop,9,,26,59,32,"Berserker (ร่าง 3)",6,273,4
+Warrior,atk+shop,7,3-2,25,20,,"Berserker (ร่าง 3)",5,211,4
+Warrior,atk+shop,9,,74,47,42,"Berserker (ร่าง 3)",7,359,4
+Warrior,atk+shop,9,,7,47,31,"Berserker (ร่าง 3)",7,359,4
+Warrior,atk+shop,9,,38,20,24,"Berserker (ร่าง 3)",7,205,4
+Warrior,atk+shop,9,,7,22,4,"Berserker (ร่าง 3)",7,315,4
+Warrior,atk+shop,7,3-2,18,16,,"Berserker (ร่าง 3)",5,199,4
+Warrior,hp+shop,9,,7,30,13,"Paladin (ร่าง 3)",7,247,4
+Warrior,hp+shop,9,,30,8,4,"Paladin (ร่าง 3)",7,367,4
+Warrior,hp+shop,9,,7,20,16,"Paladin (ร่าง 3)",7,389,4
+Warrior,hp+shop,9,,34,40,31,"Paladin (ร่าง 3)",7,265,4
+Warrior,hp+shop,9,,32,22,36,"Paladin (ร่าง 3)",7,227,4
+Warrior,hp+shop,9,,45,21,22,"Paladin (ร่าง 3)",7,235,4
+Warrior,hp+shop,9,,7,22,7,"Paladin (ร่าง 3)",7,367,4
+Warrior,hp+shop,9,,35,23,25,"Paladin (ร่าง 3)",7,247,4
+Warrior,hp+shop,9,,18,23,17,"Paladin (ร่าง 3)",7,337,4
+Warrior,hp+shop,9,,51,36,27,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,18,39,28,"Paladin (ร่าง 3)",7,329,4
+Warrior,hp+shop,9,,30,15,3,"Paladin (ร่าง 3)",6,333,4
+Warrior,hp+shop,9,,45,21,25,"Paladin (ร่าง 3)",7,239,4
+Warrior,hp+shop,9,,34,37,9,"Paladin (ร่าง 3)",7,347,4
+Warrior,hp+shop,9,,60,30,11,"Paladin (ร่าง 3)",7,289,4
+Warrior,hp+shop,9,,81,50,25,"Paladin (ร่าง 3)",7,349,4
+Warrior,hp+shop,9,,36,49,31,"Paladin (ร่าง 3)",7,277,4
+Warrior,hp+shop,9,,55,45,21,"Paladin (ร่าง 3)",7,349,4
+Warrior,hp+shop,8,3-3,10,22,0,"Paladin (ร่าง 3)",6,169,4
+Warrior,hp+shop,9,,68,40,8,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,46,38,25,"Paladin (ร่าง 3)",7,379,4
+Warrior,hp+shop,9,,30,17,29,"Paladin (ร่าง 3)",6,243,4
+Warrior,hp+shop,9,,30,32,21,"Paladin (ร่าง 3)",7,277,4
+Warrior,hp+shop,9,,49,23,39,"Paladin (ร่าง 3)",7,247,4
+Warrior,hp+shop,9,,18,37,45,"Paladin (ร่าง 3)",7,225,4
+Warrior,hp+shop,9,,7,31,43,"Paladin (ร่าง 3)",7,269,4
+Warrior,hp+shop,9,,32,44,34,"Paladin (ร่าง 3)",7,359,4
+Warrior,hp+shop,9,,18,17,23,"Paladin (ร่าง 3)",7,347,4
+Warrior,hp+shop,9,,18,24,21,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,53,22,33,"Paladin (ร่าง 3)",7,371,4
+Warrior,hp+shop,9,,50,34,23,"Paladin (ร่าง 3)",7,315,4
+Warrior,hp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,hp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,hp+shop,9,,33,19,29,"Paladin (ร่าง 3)",7,247,4
+Warrior,hp+shop,9,,35,25,6,"Paladin (ร่าง 3)",7,337,4
+Warrior,hp+shop,9,,42,25,30,"Paladin (ร่าง 3)",7,257,4
+Warrior,hp+shop,9,,33,32,26,"Paladin (ร่าง 3)",7,251,4
+Warrior,hp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,hp+shop,9,,30,19,27,"Paladin (ร่าง 3)",7,329,4
+Warrior,hp+shop,9,,18,47,26,"Paladin (ร่าง 3)",7,327,4
+Warrior,hp+shop,9,,18,25,48,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,42,52,34,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,46,30,31,"Paladin (ร่าง 3)",7,349,4
+Warrior,hp+shop,9,,49,47,15,"Paladin (ร่าง 3)",6,363,4
+Warrior,hp+shop,9,,54,29,3,"Paladin (ร่าง 3)",6,273,4
+Warrior,hp+shop,9,,46,26,36,"Paladin (ร่าง 3)",7,311,4
+Warrior,hp+shop,9,,54,45,21,"Paladin (ร่าง 3)",7,317,4
+Warrior,hp+shop,9,,18,23,18,"Paladin (ร่าง 3)",7,325,4
+Warrior,hp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,hp+shop,9,,50,25,11,"Paladin (ร่าง 3)",7,367,4
+Warrior,hp+shop,9,,16,35,20,"Paladin (ร่าง 3)",7,197,4
+Warrior,hp+shop,9,,18,20,31,"Paladin (ร่าง 3)",7,285,4
+Warrior,hp+shop,9,,24,14,2,"Paladin (ร่าง 3)",7,285,4
+Warrior,hp+shop,9,,51,42,25,"Paladin (ร่าง 3)",7,169,4
+Warrior,hp+shop,9,,54,47,30,"Paladin (ร่าง 3)",7,229,4
+Warrior,hp+shop,9,,80,52,44,"Paladin (ร่าง 3)",7,319,4
+Warrior,hp+shop,9,,18,21,15,"Paladin (ร่าง 3)",7,337,4
+Warrior,hp+shop,9,,30,8,36,"Paladin (ร่าง 3)",7,299,4
+Warrior,hp+shop,9,,32,38,32,"Paladin (ร่าง 3)",6,303,4
+Warrior,hp+shop,9,,42,33,5,"Paladin (ร่าง 3)",7,247,4
+Warrior,hp+shop,9,,43,38,23,"Paladin (ร่าง 3)",7,341,4
+Warrior,hp+shop,9,,55,39,20,"Paladin (ร่าง 3)",7,349,4
+Warrior,hp+shop,9,,60,47,13,"Paladin (ร่าง 3)",7,367,4
+Warrior,hp+shop,9,,18,49,25,"Paladin (ร่าง 3)",7,277,4
+Warrior,hp+shop,9,,42,42,25,"Paladin (ร่าง 3)",7,165,4
+Warrior,hp+shop,9,,24,61,60,"Paladin (ร่าง 3)",7,329,4
+Warrior,hp+shop,9,,57,20,12,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,40,23,8,"Paladin (ร่าง 3)",6,213,4
+Warrior,hp+shop,9,,18,23,30,"Paladin (ร่าง 3)",7,329,4
+Warrior,hp+shop,9,,35,49,18,"Paladin (ร่าง 3)",6,273,4
+Warrior,hp+shop,9,,46,35,31,"Paladin (ร่าง 3)",7,217,4
+Warrior,hp+shop,9,,48,28,12,"Paladin (ร่าง 3)",7,259,4
+Warrior,hp+shop,9,,55,41,44,"Paladin (ร่าง 3)",7,247,4
+Warrior,hp+shop,9,,76,53,13,"Paladin (ร่าง 3)",7,285,4
+Warrior,hp+shop,9,,30,15,12,"Paladin (ร่าง 3)",7,295,4
+Warrior,hp+shop,9,,30,37,13,"Paladin (ร่าง 3)",7,269,4
+Warrior,hp+shop,9,,43,22,6,"Paladin (ร่าง 3)",7,299,4
+Warrior,hp+shop,9,,50,19,24,"Paladin (ร่าง 3)",7,401,4
+Warrior,hp+shop,9,,29,20,34,"Paladin (ร่าง 3)",7,235,4
+Warrior,hp+shop,9,,16,14,13,"Paladin (ร่าง 3)",7,295,4
+Warrior,hp+shop,9,,7,25,17,"Paladin (ร่าง 3)",7,259,4
+Warrior,hp+shop,9,,42,38,22,"Paladin (ร่าง 3)",7,449,4
+Warrior,hp+shop,9,,18,34,20,"Paladin (ร่าง 3)",7,299,4
+Warrior,hp+shop,9,,30,22,9,"Paladin (ร่าง 3)",7,367,4
+Warrior,hp+shop,9,,64,44,39,"Paladin (ร่าง 3)",7,379,4
+Warrior,hp+shop,9,,40,14,43,"Paladin (ร่าง 3)",7,227,4
+Warrior,hp+shop,9,,51,52,26,"Paladin (ร่าง 3)",7,345,4
+Warrior,hp+shop,9,,42,35,5,"Paladin (ร่าง 3)",7,367,4
+Warrior,hp+shop,9,,13,23,38,"Paladin (ร่าง 3)",7,277,4
+Warrior,hp+shop,9,,24,20,41,"Paladin (ร่าง 3)",7,329,4
+Warrior,hp+shop,9,,60,17,17,"Paladin (ร่าง 3)",7,349,4
+Warrior,hp+shop,9,,10,35,36,"Paladin (ร่าง 3)",7,289,4
+Warrior,hp+shop,9,,35,31,27,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,67,33,9,"Paladin (ร่าง 3)",7,359,4
+Warrior,hp+shop,9,,18,5,12,"Paladin (ร่าง 3)",7,329,4
+Warrior,hp+shop,9,,42,21,17,"Paladin (ร่าง 3)",7,307,4
+Warrior,hp+shop,9,,32,28,3,"Paladin (ร่าง 3)",7,375,4
+Warrior,hp+shop,9,,30,23,15,"Paladin (ร่าง 3)",7,277,4
+Warrior,hp+shop,9,,83,49,17,"Paladin (ร่าง 3)",7,409,4
+Warrior,hp+shop,9,,58,39,25,"Paladin (ร่าง 3)",7,379,4
+Warrior,spd+shop,9,,20,26,30,"Berserker (ร่าง 3)",7,235,4
+Warrior,spd+shop,9,,35,57,43,"Berserker (ร่าง 3)",7,341,4
+Warrior,spd+shop,9,,44,59,48,"Berserker (ร่าง 3)",7,311,4
+Warrior,spd+shop,9,,18,22,42,"Berserker (ร่าง 3)",7,359,4
+Warrior,spd+shop,9,,67,51,38,"Berserker (ร่าง 3)",7,297,4
+Warrior,spd+shop,9,,25,26,21,"Berserker (ร่าง 3)",7,357,4
+Warrior,spd+shop,9,,20,35,33,"Berserker (ร่าง 3)",7,285,4
+Warrior,spd+shop,9,,58,34,59,"Berserker (ร่าง 3)",7,359,4
+Warrior,spd+shop,9,,48,16,42,"Berserker (ร่าง 3)",7,307,4
+Warrior,spd+shop,9,,57,33,21,"Berserker (ร่าง 3)",7,367,4
+Warrior,spd+shop,9,,20,31,36,"Berserker (ร่าง 3)",7,337,4
+Warrior,spd+shop,9,,35,49,41,"Berserker (ร่าง 3)",7,329,4
+Warrior,spd+shop,9,,30,28,55,"Berserker (ร่าง 3)",7,169,4
+Warrior,spd+shop,9,,32,44,36,"Berserker (ร่าง 3)",7,315,4
+Warrior,spd+shop,9,,42,30,25,"Berserker (ร่าง 3)",7,277,4
+Warrior,spd+shop,9,,24,32,57,"Berserker (ร่าง 3)",7,285,4
+Warrior,spd+shop,9,,24,42,45,"Berserker (ร่าง 3)",7,287,4
+Warrior,spd+shop,9,,50,15,24,"Berserker (ร่าง 3)",6,243,4
+Warrior,spd+shop,9,,42,35,41,"Berserker (ร่าง 3)",7,315,4
+Warrior,spd+shop,9,,14,40,31,"Berserker (ร่าง 3)",7,337,4
+Warrior,spd+shop,9,,49,29,12,"Berserker (ร่าง 3)",7,285,4
+Warrior,spd+shop,9,,18,52,58,"Berserker (ร่าง 3)",7,257,4
+Warrior,spd+shop,9,,30,26,34,"Berserker (ร่าง 3)",7,359,4
+Warrior,spd+shop,9,,82,44,50,"Berserker (ร่าง 3)",7,349,4
+Warrior,spd+shop,9,,7,33,39,"Berserker (ร่าง 3)",6,273,4
+Warrior,spd+shop,9,,7,32,43,"Berserker (ร่าง 3)",7,277,4
+Warrior,spd+shop,9,,53,46,33,"Berserker (ร่าง 3)",7,307,4
+Warrior,spd+shop,9,,25,48,28,"Berserker (ร่าง 3)",7,355,4
+Warrior,spd+shop,9,,76,41,34,"Berserker (ร่าง 3)",7,367,4
+Warrior,spd+shop,9,,62,41,42,"Berserker (ร่าง 3)",7,267,4
+Warrior,spd+shop,9,,71,30,25,"Berserker (ร่าง 3)",7,337,4
+Warrior,spd+shop,9,,13,47,30,"Berserker (ร่าง 3)",7,277,4
+Warrior,spd+shop,9,,25,20,16,"Berserker (ร่าง 3)",7,247,4
+Warrior,spd+shop,7,3-2,42,34,,"Berserker (ร่าง 3)",5,271,4
+Warrior,spd+shop,6,3-1,26,30,,"Berserker (ร่าง 3)",4,109,4
+Warrior,spd+shop,9,,35,38,34,"Berserker (ร่าง 3)",7,355,4
+Warrior,spd+shop,9,,35,8,32,"Berserker (ร่าง 3)",6,273,4
+Warrior,spd+shop,9,,53,51,46,"Berserker (ร่าง 3)",7,329,4
+Warrior,spd+shop,9,,56,39,38,"Berserker (ร่าง 3)",7,269,4
+Warrior,spd+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,spd+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,spd+shop,9,,7,2,24,"Berserker (ร่าง 3)",7,315,4
+Warrior,spd+shop,9,,40,44,42,"Berserker (ร่าง 3)",7,397,4
+Warrior,spd+shop,9,,53,44,38,"Berserker (ร่าง 3)",7,289,4
+Warrior,spd+shop,9,,46,34,38,"Berserker (ร่าง 3)",7,367,4
+Warrior,spd+shop,9,,18,41,46,"Berserker (ร่าง 3)",7,307,4
+Warrior,spd+shop,2,1-3,0,,,"Warrior Trainee",1,16,2
+Warrior,spd+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,spd+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,spd+shop,9,,46,30,34,"Berserker (ร่าง 3)",7,419,4
+Warrior,spd+shop,9,,30,47,30,"Berserker (ร่าง 3)",6,273,4
+Warrior,spd+shop,9,,60,24,23,"Berserker (ร่าง 3)",7,269,4
+Warrior,spd+shop,9,,29,58,40,"Berserker (ร่าง 3)",7,295,4
+Warrior,spd+shop,9,,20,30,44,"Berserker (ร่าง 3)",7,265,4
+Warrior,spd+shop,7,3-2,18,16,,"Berserker (ร่าง 3)",5,139,4
+Warrior,spd+shop,9,,7,47,40,"Berserker (ร่าง 3)",7,247,4
+Warrior,spd+shop,9,,42,31,22,"Berserker (ร่าง 3)",7,315,4
+Warrior,spd+shop,9,,14,46,42,"Berserker (ร่าง 3)",6,243,4
+Warrior,spd+shop,9,,43,37,44,"Berserker (ร่าง 3)",7,319,4
+Warrior,spd+shop,9,,64,47,51,"Berserker (ร่าง 3)",7,327,4
+Warrior,spd+shop,9,,46,35,33,"Berserker (ร่าง 3)",7,325,4
+Warrior,spd+shop,9,,75,43,40,"Berserker (ร่าง 3)",7,255,4
+Warrior,spd+shop,6,3-1,42,18,,"Berserker (ร่าง 3)",4,139,4
+Warrior,spd+shop,9,,24,38,41,"Berserker (ร่าง 3)",7,295,4
+Warrior,spd+shop,9,,66,34,44,"Berserker (ร่าง 3)",7,289,4
+Warrior,spd+shop,9,,86,52,51,"Berserker (ร่าง 3)",6,363,4
+Warrior,spd+shop,9,,35,32,28,"Berserker (ร่าง 3)",7,327,4
+Warrior,spd+shop,9,,83,50,34,"Berserker (ร่าง 3)",7,199,4
+Warrior,spd+shop,9,,13,16,24,"Berserker (ร่าง 3)",7,175,4
+Warrior,spd+shop,9,,24,35,46,"Berserker (ร่าง 3)",7,299,4
+Warrior,spd+shop,9,,40,30,44,"Berserker (ร่าง 3)",7,247,4
+Warrior,spd+shop,9,,18,2,38,"Berserker (ร่าง 3)",7,281,4
+Warrior,spd+shop,9,,7,15,38,"Berserker (ร่าง 3)",7,337,4
+Warrior,spd+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,spd+shop,9,,24,26,16,"Berserker (ร่าง 3)",7,325,4
+Warrior,spd+shop,9,,6,49,48,"Berserker (ร่าง 3)",7,315,4
+Warrior,spd+shop,9,,50,39,32,"Berserker (ร่าง 3)",7,379,4
+Warrior,spd+shop,9,,13,14,14,"Berserker (ร่าง 3)",7,325,4
+Warrior,spd+shop,9,,10,45,29,"Berserker (ร่าง 3)",7,307,4
+Warrior,spd+shop,9,,32,47,47,"Berserker (ร่าง 3)",7,329,4
+Warrior,spd+shop,9,,34,12,41,"Berserker (ร่าง 3)",7,289,4
+Warrior,spd+shop,9,,71,36,30,"Berserker (ร่าง 3)",7,255,4
+Warrior,spd+shop,9,,58,27,25,"Berserker (ร่าง 3)",7,417,4
+Warrior,spd+shop,9,,18,39,47,"Berserker (ร่าง 3)",7,237,4
+Warrior,spd+shop,9,,25,25,43,"Berserker (ร่าง 3)",7,269,4
+Warrior,spd+shop,9,,35,28,34,"Berserker (ร่าง 3)",7,307,4
+Warrior,spd+shop,9,,38,54,50,"Berserker (ร่าง 3)",7,379,4
+Warrior,spd+shop,9,,55,28,47,"Berserker (ร่าง 3)",7,297,4
+Warrior,spd+shop,9,,43,24,9,"Berserker (ร่าง 3)",7,349,4
+Warrior,spd+shop,9,,24,35,24,"Berserker (ร่าง 3)",7,289,4
+Warrior,spd+shop,9,,51,36,22,"Berserker (ร่าง 3)",7,259,4
+Warrior,spd+shop,9,,30,55,54,"Berserker (ร่าง 3)",6,183,4
+Warrior,spd+shop,9,,37,44,49,"Berserker (ร่าง 3)",7,359,4
+Warrior,spd+shop,9,,67,33,41,"Berserker (ร่าง 3)",7,257,4
+Warrior,spd+shop,5,2-3,7,0,,"Berserker (ร่าง 2)",3,102,4
+Warrior,spd+shop,9,,43,43,41,"Berserker (ร่าง 3)",7,265,4
+Warrior,spd+shop,9,,65,37,52,"Berserker (ร่าง 3)",7,257,4
+Warrior,spd+shop,9,,30,24,53,"Berserker (ร่าง 3)",7,197,4
+Warrior,spd+shop,6,3-1,35,33,,"Berserker (ร่าง 3)",4,139,4
+Warrior,spd+shop,9,,35,42,43,"Berserker (ร่าง 3)",7,259,4
+Warrior,mp+shop,9,,7,40,11,"Wuxia Hero (ร่าง 3)",6,243,4
+Warrior,mp+shop,7,3-2,24,24,,"Wuxia Hero (ร่าง 3)",5,237,4
+Warrior,mp+shop,9,,49,28,41,"Wuxia Hero (ร่าง 3)",7,289,4
+Warrior,mp+shop,8,3-3,24,5,0,"Wuxia Hero (ร่าง 3)",6,227,4
+Warrior,mp+shop,9,,42,37,20,"Wuxia Hero (ร่าง 3)",7,341,4
+Warrior,mp+shop,9,,88,41,17,"Wuxia Hero (ร่าง 3)",7,431,4
+Warrior,mp+shop,9,,60,35,1,"Wuxia Hero (ร่าง 3)",7,327,4
+Warrior,mp+shop,9,,7,28,15,"Wuxia Hero (ร่าง 3)",7,325,4
+Warrior,mp+shop,9,,24,40,5,"Wuxia Hero (ร่าง 3)",7,307,4
+Warrior,mp+shop,9,,18,50,1,"Wuxia Hero (ร่าง 3)",7,247,4
+Warrior,mp+shop,9,,18,21,43,"Wuxia Hero (ร่าง 3)",7,255,4
+Warrior,mp+shop,9,,68,46,12,"Wuxia Hero (ร่าง 3)",7,297,4
+Warrior,mp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,mp+shop,9,,18,38,14,"Wuxia Hero (ร่าง 3)",7,269,4
+Warrior,mp+shop,9,,42,27,4,"Wuxia Hero (ร่าง 3)",7,325,4
+Warrior,mp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,mp+shop,7,3-2,41,20,,"Wuxia Hero (ร่าง 3)",5,105,4
+Warrior,mp+shop,9,,59,39,14,"Wuxia Hero (ร่าง 3)",7,315,4
+Warrior,mp+shop,9,,63,34,14,"Wuxia Hero (ร่าง 3)",7,349,4
+Warrior,mp+shop,9,,24,35,36,"Wuxia Hero (ร่าง 3)",7,325,4
+Warrior,mp+shop,9,,43,35,9,"Wuxia Hero (ร่าง 3)",7,307,4
+Warrior,mp+shop,9,,14,25,21,"Wuxia Hero (ร่าง 3)",7,265,4
+Warrior,mp+shop,9,,55,29,17,"Wuxia Hero (ร่าง 3)",7,337,4
+Warrior,mp+shop,9,,60,39,8,"Wuxia Hero (ร่าง 3)",7,255,4
+Warrior,mp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,mp+shop,8,3-3,35,36,0,"Wuxia Hero (ร่าง 3)",6,309,4
+Warrior,mp+shop,8,3-3,16,27,0,"Wuxia Hero (ร่าง 3)",6,215,4
+Warrior,mp+shop,9,,24,33,11,"Wuxia Hero (ร่าง 3)",7,329,4
+Warrior,mp+shop,9,,73,44,20,"Wuxia Hero (ร่าง 3)",7,247,4
+Warrior,mp+shop,9,,41,46,22,"Wuxia Hero (ร่าง 3)",7,409,4
+Warrior,mp+shop,9,,14,22,31,"Wuxia Hero (ร่าง 3)",6,243,4
+Warrior,mp+shop,9,,55,42,19,"Wuxia Hero (ร่าง 3)",7,307,4
+Warrior,mp+shop,9,,41,33,20,"Wuxia Hero (ร่าง 3)",7,289,4
+Warrior,mp+shop,8,3-3,30,18,0,"Wuxia Hero (ร่าง 3)",6,229,4
+Warrior,mp+shop,7,3-2,7,18,,"Wuxia Hero (ร่าง 3)",5,147,4
+Warrior,mp+shop,9,,30,46,6,"Wuxia Hero (ร่าง 3)",6,273,4
+Warrior,mp+shop,9,,30,34,14,"Wuxia Hero (ร่าง 3)",7,345,4
+Warrior,mp+shop,7,3-2,59,26,,"Wuxia Hero (ร่าง 3)",5,105,4
+Warrior,mp+shop,9,,16,29,33,"Wuxia Hero (ร่าง 3)",7,157,4
+Warrior,mp+shop,9,,60,40,30,"Wuxia Hero (ร่าง 3)",7,385,4
+Warrior,mp+shop,9,,42,26,13,"Wuxia Hero (ร่าง 3)",7,157,4
+Warrior,mp+shop,8,3-3,42,28,0,"Wuxia Hero (ร่าง 3)",6,319,4
+Warrior,mp+shop,9,,52,38,11,"Wuxia Hero (ร่าง 3)",7,329,4
+Warrior,mp+shop,9,,7,25,8,"Wuxia Hero (ร่าง 3)",7,345,4
+Warrior,mp+shop,9,,82,39,22,"Wuxia Hero (ร่าง 3)",7,359,4
+Warrior,mp+shop,7,3-2,26,17,,"Wuxia Hero (ร่าง 3)",5,177,4
+Warrior,mp+shop,6,3-1,18,55,,"Wuxia Hero (ร่าง 3)",4,97,4
+Warrior,mp+shop,9,,51,24,2,"Wuxia Hero (ร่าง 3)",7,319,4
+Warrior,mp+shop,5,2-3,7,0,,"Wuxia Hero (ร่าง 2)",3,102,4
+Warrior,mp+shop,9,,86,46,26,"Wuxia Hero (ร่าง 3)",7,277,4
+Warrior,mp+shop,9,,41,9,11,"Wuxia Hero (ร่าง 3)",7,235,4
+Warrior,mp+shop,8,3-3,50,19,0,"Wuxia Hero (ร่าง 3)",6,195,4
+Warrior,mp+shop,8,3-3,7,36,0,"Wuxia Hero (ร่าง 3)",6,187,4
+Warrior,mp+shop,9,,65,34,35,"Wuxia Hero (ร่าง 3)",7,199,4
+Warrior,mp+shop,9,,3,29,14,"Wuxia Hero (ร่าง 3)",7,235,4
+Warrior,mp+shop,9,,30,21,11,"Wuxia Hero (ร่าง 3)",7,295,4
+Warrior,mp+shop,8,3-3,18,18,0,"Wuxia Hero (ร่าง 3)",6,165,4
+Warrior,mp+shop,9,,30,39,16,"Wuxia Hero (ร่าง 3)",7,207,4
+Warrior,mp+shop,9,,7,18,32,"Wuxia Hero (ร่าง 3)",7,217,4
+Warrior,mp+shop,8,3-3,41,14,0,"Wuxia Hero (ร่าง 3)",6,279,4
+Warrior,mp+shop,9,,18,28,1,"Wuxia Hero (ร่าง 3)",6,303,4
+Warrior,mp+shop,9,,3,27,16,"Wuxia Hero (ร่าง 3)",7,355,4
+Warrior,mp+shop,9,,70,30,20,"Wuxia Hero (ร่าง 3)",7,329,4
+Warrior,mp+shop,8,3-3,10,21,0,"Wuxia Hero (ร่าง 3)",6,207,4
+Warrior,mp+shop,9,,18,27,9,"Wuxia Hero (ร่าง 3)",7,359,4
+Warrior,mp+shop,9,,30,30,15,"Wuxia Hero (ร่าง 3)",7,247,4
+Warrior,mp+shop,9,,30,30,3,"Wuxia Hero (ร่าง 3)",7,349,4
+Warrior,mp+shop,9,,40,43,31,"Wuxia Hero (ร่าง 3)",7,359,4
+Warrior,mp+shop,9,,50,36,27,"Wuxia Hero (ร่าง 3)",7,307,4
+Warrior,mp+shop,9,,40,38,23,"Wuxia Hero (ร่าง 3)",7,367,4
+Warrior,mp+shop,7,3-2,30,24,,"Wuxia Hero (ร่าง 3)",5,177,4
+Warrior,mp+shop,7,3-2,42,24,,"Wuxia Hero (ร่าง 3)",5,157,4
+Warrior,mp+shop,7,3-2,3,28,,"Wuxia Hero (ร่าง 3)",5,147,4
+Warrior,mp+shop,9,,63,21,8,"Wuxia Hero (ร่าง 3)",7,409,4
+Warrior,mp+shop,9,,24,1,31,"Wuxia Hero (ร่าง 3)",7,207,4
+Warrior,mp+shop,9,,59,31,3,"Wuxia Hero (ร่าง 3)",7,267,4
+Warrior,mp+shop,9,,40,50,41,"Wuxia Hero (ร่าง 3)",7,307,4
+Warrior,mp+shop,8,3-3,18,28,0,"Wuxia Hero (ร่าง 3)",6,275,4
+Warrior,mp+shop,9,,43,29,13,"Wuxia Hero (ร่าง 3)",7,179,4
+Warrior,mp+shop,7,3-2,30,23,,"Wuxia Hero (ร่าง 3)",5,241,4
+Warrior,mp+shop,9,,7,6,32,"Wuxia Hero (ร่าง 3)",7,179,4
+Warrior,mp+shop,9,,34,31,3,"Wuxia Hero (ร่าง 3)",7,327,4
+Warrior,mp+shop,9,,24,30,26,"Wuxia Hero (ร่าง 3)",7,345,4
+Warrior,mp+shop,9,,29,30,32,"Wuxia Hero (ร่าง 3)",7,239,4
+Warrior,mp+shop,9,,60,29,5,"Wuxia Hero (ร่าง 3)",7,277,4
+Warrior,mp+shop,9,,7,33,15,"Wuxia Hero (ร่าง 3)",7,167,4
+Warrior,mp+shop,8,3-3,65,29,0,"Wuxia Hero (ร่าง 3)",6,219,4
+Warrior,mp+shop,9,,7,28,16,"Wuxia Hero (ร่าง 3)",7,299,4
+Warrior,mp+shop,9,,53,39,31,"Wuxia Hero (ร่าง 3)",7,325,4
+Warrior,mp+shop,9,,38,56,20,"Wuxia Hero (ร่าง 3)",7,371,4
+Warrior,mp+shop,6,3-1,40,2,,"Wuxia Hero (ร่าง 3)",4,127,4
+Warrior,mp+shop,9,,48,40,11,"Wuxia Hero (ร่าง 3)",7,397,4
+Warrior,mp+shop,5,2-3,7,0,,"Wuxia Hero (ร่าง 2)",3,54,4
+Warrior,mp+shop,9,,25,3,13,"Wuxia Hero (ร่าง 3)",7,247,4
+Warrior,mp+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,mp+shop,9,,50,14,5,"Wuxia Hero (ร่าง 3)",7,195,4
+Warrior,mp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,mp+shop,9,,18,32,7,"Wuxia Hero (ร่าง 3)",7,329,4
+Warrior,mp+shop,9,,42,36,11,"Wuxia Hero (ร่าง 3)",7,217,4
+Warrior,mp+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,random+shop,9,,30,17,32,"Wuxia Hero (ร่าง 3)",7,329,4
+Warrior,random+shop,9,,46,57,75,"Paladin (ร่าง 3)",7,431,4
+Warrior,random+shop,9,,85,50,50,"Paladin (ร่าง 3)",7,297,4
+Warrior,random+shop,9,,24,8,36,"Berserker (ร่าง 3)",7,217,4
+Warrior,random+shop,9,,7,34,31,"Berserker (ร่าง 3)",7,347,4
+Warrior,random+shop,9,,24,35,34,"Wuxia Hero (ร่าง 3)",7,177,4
+Warrior,random+shop,9,,52,27,29,"Berserker (ร่าง 3)",7,307,4
+Warrior,random+shop,9,,65,30,9,"Wuxia Hero (ร่าง 3)",7,205,4
+Warrior,random+shop,9,,60,32,35,"Wuxia Hero (ร่าง 3)",7,319,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,random+shop,9,,41,32,10,"Wuxia Hero (ร่าง 3)",7,397,4
+Warrior,random+shop,9,,65,40,34,"Wuxia Hero (ร่าง 3)",7,409,4
+Warrior,random+shop,9,,30,6,39,"Wuxia Hero (ร่าง 3)",7,299,4
+Warrior,random+shop,9,,48,41,31,"Paladin (ร่าง 3)",7,277,4
+Warrior,random+shop,8,3-3,10,29,0,"Wuxia Hero (ร่าง 3)",6,297,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,random+shop,9,,57,36,48,"Wuxia Hero (ร่าง 3)",7,145,4
+Warrior,random+shop,9,,24,21,24,"Berserker (ร่าง 3)",7,367,4
+Warrior,random+shop,9,,58,33,18,"Paladin (ร่าง 3)",7,205,4
+Warrior,random+shop,9,,42,20,16,"Wuxia Hero (ร่าง 3)",7,235,4
+Warrior,random+shop,9,,26,21,28,"Wuxia Hero (ร่าง 3)",7,325,4
+Warrior,random+shop,9,,14,27,18,"Wuxia Hero (ร่าง 3)",6,303,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,random+shop,9,,48,5,1,"Wuxia Hero (ร่าง 3)",6,243,4
+Warrior,random+shop,9,,76,48,50,"Paladin (ร่าง 3)",7,191,4
+Warrior,random+shop,9,,60,38,26,"Berserker (ร่าง 3)",7,367,4
+Warrior,random+shop,9,,85,47,28,"Wuxia Hero (ร่าง 3)",7,345,4
+Warrior,random+shop,9,,46,23,13,"Wuxia Hero (ร่าง 3)",7,319,4
+Warrior,random+shop,9,,20,23,38,"Berserker (ร่าง 3)",7,197,4
+Warrior,random+shop,9,,18,30,23,"Berserker (ร่าง 3)",7,337,4
+Warrior,random+shop,9,,34,28,33,"Paladin (ร่าง 3)",7,147,4
+Warrior,random+shop,9,,16,30,4,"Wuxia Hero (ร่าง 3)",7,247,4
+Warrior,random+shop,9,,40,35,24,"Wuxia Hero (ร่าง 3)",7,265,4
+Warrior,random+shop,9,,24,42,35,"Wuxia Hero (ร่าง 3)",7,367,4
+Warrior,random+shop,9,,51,38,16,"Berserker (ร่าง 3)",7,277,4
+Warrior,random+shop,9,,64,34,33,"Berserker (ร่าง 3)",7,371,4
+Warrior,random+shop,9,,49,64,54,"Berserker (ร่าง 3)",7,285,4
+Warrior,random+shop,9,,18,35,31,"Wuxia Hero (ร่าง 3)",7,247,4
+Warrior,random+shop,9,,42,42,20,"Paladin (ร่าง 3)",6,333,4
+Warrior,random+shop,9,,70,31,18,"Wuxia Hero (ร่าง 3)",7,319,4
+Warrior,random+shop,9,,35,1,18,"Berserker (ร่าง 3)",7,207,4
+Warrior,random+shop,9,,53,37,34,"Wuxia Hero (ร่าง 3)",7,295,4
+Warrior,random+shop,9,,24,20,52,"Berserker (ร่าง 3)",7,235,4
+Warrior,random+shop,5,2-3,38,0,,"Berserker (ร่าง 2)",3,132,4
+Warrior,random+shop,9,,7,48,40,"Berserker (ร่าง 3)",7,255,4
+Warrior,random+shop,9,,54,38,23,"Paladin (ร่าง 3)",7,317,4
+Warrior,random+shop,9,,18,38,41,"Wuxia Hero (ร่าง 3)",7,349,4
+Warrior,random+shop,9,,45,46,44,"Wuxia Hero (ร่าง 3)",7,285,4
+Warrior,random+shop,9,,53,37,34,"Wuxia Hero (ร่าง 3)",7,217,4
+Warrior,random+shop,9,,18,42,35,"Paladin (ร่าง 3)",7,401,4
+Warrior,random+shop,9,,25,51,42,"Wuxia Hero (ร่าง 3)",7,349,4
+Warrior,random+shop,9,,30,50,48,"Wuxia Hero (ร่าง 3)",7,175,4
+Warrior,random+shop,9,,24,27,28,"Wuxia Hero (ร่าง 3)",7,225,4
+Warrior,random+shop,9,,42,26,40,"Wuxia Hero (ร่าง 3)",7,307,4
+Warrior,random+shop,9,,61,29,13,"Berserker (ร่าง 3)",7,345,4
+Warrior,random+shop,9,,24,23,41,"Berserker (ร่าง 3)",7,265,4
+Warrior,random+shop,9,,13,35,34,"Paladin (ร่าง 3)",7,277,4
+Warrior,random+shop,9,,7,35,34,"Berserker (ร่าง 3)",7,235,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,random+shop,9,,53,33,31,"Paladin (ร่าง 3)",6,393,4
+Warrior,random+shop,9,,34,26,24,"Paladin (ร่าง 3)",7,317,4
+Warrior,random+shop,9,,18,28,26,"Paladin (ร่าง 3)",7,349,4
+Warrior,random+shop,9,,64,35,36,"Paladin (ร่าง 3)",7,357,4
+Warrior,random+shop,9,,18,23,26,"Berserker (ร่าง 3)",7,277,4
+Warrior,random+shop,9,,7,16,20,"Paladin (ร่าง 3)",7,295,4
+Warrior,random+shop,9,,24,37,42,"Wuxia Hero (ร่าง 3)",6,213,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,random+shop,9,,30,24,31,"Berserker (ร่าง 3)",7,337,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,28,3
+Warrior,random+shop,9,,7,24,29,"Paladin (ร่าง 3)",7,295,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,random+shop,9,,47,31,6,"Wuxia Hero (ร่าง 3)",7,349,4
+Warrior,random+shop,9,,83,50,38,"Paladin (ร่าง 3)",7,349,4
+Warrior,random+shop,9,,34,19,19,"Paladin (ร่าง 3)",7,225,4
+Warrior,random+shop,9,,75,35,26,"Wuxia Hero (ร่าง 3)",7,307,4
+Warrior,random+shop,9,,16,27,36,"Wuxia Hero (ร่าง 3)",7,285,4
+Warrior,random+shop,9,,38,50,33,"Wuxia Hero (ร่าง 3)",7,357,4
+Warrior,random+shop,2,1-3,0,,,"Warrior Trainee",1,16,3
+Warrior,random+shop,9,,35,22,16,"Wuxia Hero (ร่าง 3)",7,337,4
+Warrior,random+shop,9,,72,35,47,"Paladin (ร่าง 3)",7,329,4
+Warrior,random+shop,9,,46,34,24,"Paladin (ร่าง 3)",7,265,4
+Warrior,random+shop,9,,50,30,35,"Wuxia Hero (ร่าง 3)",7,299,4
+Warrior,random+shop,5,2-3,7,0,,"Wuxia Hero (ร่าง 2)",3,24,4
+Warrior,random+shop,9,,18,40,18,"Wuxia Hero (ร่าง 3)",7,295,4
+Warrior,random+shop,9,,26,46,19,"Wuxia Hero (ร่าง 3)",7,299,4
+Warrior,random+shop,9,,3,15,36,"Berserker (ร่าง 3)",7,265,4
+Warrior,random+shop,9,,66,54,27,"Berserker (ร่าง 3)",7,337,4
+Warrior,random+shop,5,2-3,30,0,,"Berserker (ร่าง 2)",3,96,4
+Warrior,random+shop,9,,42,26,24,"Paladin (ร่าง 3)",7,235,4
+Warrior,random+shop,9,,42,15,27,"Wuxia Hero (ร่าง 3)",7,175,4
+Warrior,random+shop,9,,7,13,7,"Berserker (ร่าง 3)",7,205,4
+Warrior,random+shop,9,,20,17,5,"Wuxia Hero (ร่าง 3)",7,347,4
+Warrior,random+shop,9,,37,24,14,"Wuxia Hero (ร่าง 3)",7,367,4
+Warrior,random+shop,9,,47,18,38,"Berserker (ร่าง 3)",7,341,4
+Warrior,random+shop,9,,7,21,14,"Wuxia Hero (ร่าง 3)",6,213,4
+Warrior,random+shop,9,,7,17,18,"Wuxia Hero (ร่าง 3)",7,167,4
+Warrior,random+shop,9,,3,32,39,"Paladin (ร่าง 3)",7,319,4
+Warrior,random+shop,9,,78,53,34,"Paladin (ร่าง 3)",7,315,4
+Warrior,random+shop,9,,30,35,25,"Paladin (ร่าง 3)",7,327,4
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,atk,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,hp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,spd,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mp,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,mixed,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,100,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,88,1
+Mage,random,2,1-3,0,,,"Mage Apprentice",1,76,1
+Mage,atk+shop,7,3-2,25,29,,"Archmage (ร่าง 3)",5,229,4
+Mage,atk+shop,9,,51,32,3,"Archmage (ร่าง 3)",7,337,4
+Mage,atk+shop,9,,44,59,34,"Archmage (ร่าง 3)",7,295,4
+Mage,atk+shop,9,,56,37,19,"Archmage (ร่าง 3)",7,401,4
+Mage,atk+shop,7,3-2,25,8,,"Archmage (ร่าง 3)",5,219,4
+Mage,atk+shop,9,,6,15,11,"Archmage (ร่าง 3)",7,295,4
+Mage,atk+shop,9,,33,8,23,"Archmage (ร่าง 3)",7,269,4
+Mage,atk+shop,9,,25,20,13,"Archmage (ร่าง 3)",7,247,4
+Mage,atk+shop,9,,6,18,13,"Archmage (ร่าง 3)",6,243,4
+Mage,atk+shop,9,,30,24,16,"Archmage (ร่าง 3)",7,347,4
+Mage,atk+shop,7,3-2,9,29,,"Archmage (ร่าง 3)",5,187,4
+Mage,atk+shop,9,,36,30,0,"Archmage (ร่าง 3)",7,289,4
+Mage,atk+shop,9,,44,46,13,"Archmage (ร่าง 3)",7,285,4
+Mage,atk+shop,9,,48,32,13,"Archmage (ร่าง 3)",7,319,4
+Mage,atk+shop,9,,47,13,11,"Archmage (ร่าง 3)",7,349,4
+Mage,atk+shop,9,,40,3,15,"Archmage (ร่าง 3)",7,259,4
+Mage,atk+shop,9,,25,33,5,"Archmage (ร่าง 3)",7,337,4
+Mage,atk+shop,9,,49,38,14,"Archmage (ร่าง 3)",7,385,4
+Mage,atk+shop,9,,6,13,13,"Archmage (ร่าง 3)",7,195,4
+Mage,atk+shop,8,3-3,44,29,0,"Archmage (ร่าง 3)",6,315,4
+Mage,atk+shop,9,,35,15,45,"Archmage (ร่าง 3)",7,167,4
+Mage,atk+shop,9,,6,30,16,"Archmage (ร่าง 3)",7,307,4
+Mage,atk+shop,9,,25,32,7,"Archmage (ร่าง 3)",7,389,4
+Mage,atk+shop,7,3-2,30,18,,"Archmage (ร่าง 3)",5,259,4
+Mage,atk+shop,7,3-2,6,15,,"Archmage (ร่าง 3)",5,181,4
+Mage,atk+shop,9,,44,40,8,"Archmage (ร่าง 3)",7,307,4
+Mage,atk+shop,9,,6,8,1,"Archmage (ร่าง 3)",7,329,4
+Mage,atk+shop,9,,25,8,8,"Archmage (ร่าง 3)",7,175,4
+Mage,atk+shop,7,3-2,40,18,,"Archmage (ร่าง 3)",5,135,4
+Mage,atk+shop,9,,17,23,3,"Archmage (ร่าง 3)",7,265,4
+Mage,atk+shop,9,,87,33,31,"Archmage (ร่าง 3)",7,349,4
+Mage,atk+shop,9,,51,26,9,"Archmage (ร่าง 3)",7,385,4
+Mage,atk+shop,9,,67,44,20,"Archmage (ร่าง 3)",7,359,4
+Mage,atk+shop,9,,30,35,7,"Archmage (ร่าง 3)",7,295,4
+Mage,atk+shop,7,3-2,40,11,,"Archmage (ร่าง 3)",5,247,4
+Mage,atk+shop,9,,44,45,37,"Archmage (ร่าง 3)",7,287,4
+Mage,atk+shop,9,,53,36,18,"Archmage (ร่าง 3)",7,419,4
+Mage,atk+shop,9,,44,39,11,"Archmage (ร่าง 3)",7,367,4
+Mage,atk+shop,9,,35,18,11,"Archmage (ร่าง 3)",7,359,4
+Mage,atk+shop,7,3-2,35,26,,"Archmage (ร่าง 3)",5,79,4
+Mage,atk+shop,9,,59,42,29,"Archmage (ร่าง 3)",6,393,4
+Mage,atk+shop,9,,6,9,3,"Archmage (ร่าง 3)",7,325,4
+Mage,atk+shop,9,,38,35,8,"Archmage (ร่าง 3)",7,267,4
+Mage,atk+shop,9,,50,32,25,"Archmage (ร่าง 3)",7,307,4
+Mage,atk+shop,9,,53,34,36,"Archmage (ร่าง 3)",7,225,4
+Mage,atk+shop,9,,33,8,49,"Archmage (ร่าง 3)",7,299,4
+Mage,atk+shop,9,,51,40,14,"Archmage (ร่าง 3)",7,289,4
+Mage,atk+shop,9,,58,13,26,"Archmage (ร่าง 3)",7,115,4
+Mage,atk+shop,2,1-3,0,,,"Mage Apprentice",1,16,2
+Mage,atk+shop,9,,48,32,1,"Archmage (ร่าง 3)",7,315,4
+Mage,atk+shop,9,,25,35,6,"Archmage (ร่าง 3)",7,325,4
+Mage,atk+shop,9,,6,25,21,"Archmage (ร่าง 3)",7,269,4
+Mage,atk+shop,9,,44,46,20,"Archmage (ร่าง 3)",7,315,4
+Mage,atk+shop,5,2-3,6,0,,"Archmage (ร่าง 2)",3,84,4
+Mage,atk+shop,9,,32,15,24,"Archmage (ร่าง 3)",7,347,4
+Mage,atk+shop,9,,25,26,40,"Archmage (ร่าง 3)",7,325,4
+Mage,atk+shop,9,,57,43,32,"Archmage (ร่าง 3)",7,325,4
+Mage,atk+shop,7,3-2,35,30,,"Archmage (ร่าง 3)",5,229,4
+Mage,atk+shop,9,,20,13,10,"Archmage (ร่าง 3)",7,235,4
+Mage,atk+shop,9,,40,59,43,"Archmage (ร่าง 3)",7,259,4
+Mage,atk+shop,9,,30,17,29,"Archmage (ร่าง 3)",7,175,4
+Mage,atk+shop,9,,32,18,13,"Archmage (ร่าง 3)",6,213,4
+Mage,atk+shop,9,,61,32,3,"Archmage (ร่าง 3)",7,315,4
+Mage,atk+shop,9,,33,23,18,"Archmage (ร่าง 3)",7,225,4
+Mage,atk+shop,9,,44,22,17,"Archmage (ร่าง 3)",7,225,4
+Mage,atk+shop,9,,25,22,17,"Archmage (ร่าง 3)",7,337,4
+Mage,atk+shop,9,,35,10,8,"Archmage (ร่าง 3)",7,325,4
+Mage,atk+shop,9,,35,28,14,"Archmage (ร่าง 3)",7,289,4
+Mage,atk+shop,9,,25,22,12,"Archmage (ร่าง 3)",7,307,4
+Mage,atk+shop,9,,30,29,23,"Archmage (ร่าง 3)",7,265,4
+Mage,atk+shop,9,,25,10,20,"Archmage (ร่าง 3)",6,183,4
+Mage,atk+shop,9,,32,28,23,"Archmage (ร่าง 3)",7,337,4
+Mage,atk+shop,9,,35,18,11,"Archmage (ร่าง 3)",7,385,4
+Mage,atk+shop,9,,60,54,47,"Archmage (ร่าง 3)",7,247,4
+Mage,atk+shop,9,,19,22,10,"Archmage (ร่าง 3)",7,247,4
+Mage,atk+shop,9,,44,35,5,"Archmage (ร่าง 3)",7,207,4
+Mage,atk+shop,9,,31,23,14,"Archmage (ร่าง 3)",7,277,4
+Mage,atk+shop,9,,25,24,28,"Archmage (ร่าง 3)",6,363,4
+Mage,atk+shop,9,,47,54,33,"Archmage (ร่าง 3)",7,225,4
+Mage,atk+shop,9,,39,37,30,"Archmage (ร่าง 3)",7,277,4
+Mage,atk+shop,9,,52,33,13,"Archmage (ร่าง 3)",7,267,4
+Mage,atk+shop,9,,54,46,20,"Archmage (ร่าง 3)",7,251,4
+Mage,atk+shop,9,,44,38,20,"Archmage (ร่าง 3)",7,327,4
+Mage,atk+shop,5,2-3,25,0,,"Archmage (ร่าง 2)",3,72,4
+Mage,atk+shop,9,,25,20,8,"Archmage (ร่าง 3)",7,341,4
+Mage,atk+shop,9,,65,42,14,"Archmage (ร่าง 3)",7,397,4
+Mage,atk+shop,9,,35,18,8,"Archmage (ร่าง 3)",7,217,4
+Mage,atk+shop,6,3-1,25,18,,"Archmage (ร่าง 3)",4,157,4
+Mage,atk+shop,9,,64,26,24,"Archmage (ร่าง 3)",7,349,4
+Mage,atk+shop,9,,60,30,9,"Archmage (ร่าง 3)",7,397,4
+Mage,atk+shop,9,,17,15,10,"Archmage (ร่าง 3)",6,333,4
+Mage,atk+shop,9,,6,10,1,"Archmage (ร่าง 3)",7,337,4
+Mage,atk+shop,9,,33,32,22,"Archmage (ร่าง 3)",7,289,4
+Mage,atk+shop,9,,6,22,18,"Archmage (ร่าง 3)",7,329,4
+Mage,atk+shop,9,,47,63,34,"Archmage (ร่าง 3)",7,359,4
+Mage,atk+shop,9,,34,20,18,"Archmage (ร่าง 3)",7,307,4
+Mage,atk+shop,8,3-3,48,28,0,"Archmage (ร่าง 3)",6,279,4
+Mage,atk+shop,9,,6,18,34,"Archmage (ร่าง 3)",7,289,4
+Mage,atk+shop,9,,40,20,8,"Archmage (ร่าง 3)",7,255,4
+Mage,atk+shop,8,3-3,63,22,0,"Archmage (ร่าง 3)",6,257,4
+Mage,hp+shop,9,,33,39,7,"Warden (ร่าง 3)",7,285,4
+Mage,hp+shop,7,3-2,44,39,,"Warden (ร่าง 3)",5,129,4
+Mage,hp+shop,9,,32,39,39,"Warden (ร่าง 3)",7,307,4
+Mage,hp+shop,9,,61,64,46,"Warden (ร่าง 3)",7,289,4
+Mage,hp+shop,9,,51,51,32,"Warden (ร่าง 3)",7,329,4
+Mage,hp+shop,6,3-1,45,12,,"Warden (ร่าง 3)",4,109,4
+Mage,hp+shop,9,,68,29,9,"Warden (ร่าง 3)",7,387,4
+Mage,hp+shop,9,,33,15,8,"Warden (ร่าง 3)",7,367,4
+Mage,hp+shop,9,,44,42,2,"Warden (ร่าง 3)",7,225,4
+Mage,hp+shop,9,,40,26,34,"Warden (ร่าง 3)",7,277,4
+Mage,hp+shop,9,,43,58,26,"Warden (ร่าง 3)",7,307,4
+Mage,hp+shop,7,3-2,6,49,,"Warden (ร่าง 3)",5,177,4
+Mage,hp+shop,9,,44,30,17,"Warden (ร่าง 3)",7,329,4
+Mage,hp+shop,9,,52,58,24,"Warden (ร่าง 3)",7,267,4
+Mage,hp+shop,9,,48,57,45,"Warden (ร่าง 3)",7,307,4
+Mage,hp+shop,9,,30,12,2,"Warden (ร่าง 3)",7,267,4
+Mage,hp+shop,9,,50,23,25,"Warden (ร่าง 3)",7,337,4
+Mage,hp+shop,9,,52,52,20,"Warden (ร่าง 3)",7,379,4
+Mage,hp+shop,9,,35,17,24,"Warden (ร่าง 3)",7,285,4
+Mage,hp+shop,9,,25,38,24,"Warden (ร่าง 3)",7,329,4
+Mage,hp+shop,7,3-2,44,37,,"Warden (ร่าง 3)",5,87,4
+Mage,hp+shop,8,3-3,48,35,0,"Warden (ร่าง 3)",6,285,4
+Mage,hp+shop,9,,25,8,16,"Warden (ร่าง 3)",6,243,4
+Mage,hp+shop,9,,50,36,4,"Warden (ร่าง 3)",7,195,4
+Mage,hp+shop,7,3-2,6,9,,"Warden (ร่าง 3)",5,147,4
+Mage,hp+shop,5,2-3,6,0,,"Warden (ร่าง 2)",3,114,4
+Mage,hp+shop,9,,33,39,14,"Warden (ร่าง 3)",6,303,4
+Mage,hp+shop,9,,44,17,39,"Warden (ร่าง 3)",7,307,4
+Mage,hp+shop,9,,17,27,40,"Warden (ร่าง 3)",7,165,4
+Mage,hp+shop,9,,64,17,29,"Warden (ร่าง 3)",7,327,4
+Mage,hp+shop,9,,40,48,57,"Warden (ร่าง 3)",7,195,4
+Mage,hp+shop,7,3-2,25,31,,"Warden (ร่าง 3)",5,169,4
+Mage,hp+shop,9,,48,49,7,"Warden (ร่าง 3)",7,375,4
+Mage,hp+shop,9,,33,42,1,"Warden (ร่าง 3)",7,401,4
+Mage,hp+shop,9,,32,15,10,"Warden (ร่าง 3)",7,255,4
+Mage,hp+shop,7,3-2,45,39,,"Warden (ร่าง 3)",5,109,4
+Mage,hp+shop,9,,35,29,16,"Warden (ร่าง 3)",6,303,4
+Mage,hp+shop,9,,44,51,42,"Warden (ร่าง 3)",7,431,4
+Mage,hp+shop,8,3-3,6,12,0,"Warden (ร่าง 3)",6,279,4
+Mage,hp+shop,9,,6,23,18,"Warden (ร่าง 3)",7,295,4
+Mage,hp+shop,9,,25,36,22,"Warden (ร่าง 3)",7,247,4
+Mage,hp+shop,7,3-2,32,45,,"Warden (ร่าง 3)",5,109,4
+Mage,hp+shop,9,,35,52,12,"Warden (ร่าง 3)",7,419,4
+Mage,hp+shop,9,,6,48,44,"Warden (ร่าง 3)",7,341,4
+Mage,hp+shop,9,,64,64,9,"Warden (ร่าง 3)",7,397,4
+Mage,hp+shop,8,3-3,42,5,0,"Warden (ร่าง 3)",6,317,4
+Mage,hp+shop,5,2-3,19,0,,"Warden (ร่าง 2)",3,54,4
+Mage,hp+shop,9,,60,60,16,"Warden (ร่าง 3)",7,367,4
+Mage,hp+shop,9,,48,48,29,"Warden (ร่าง 3)",7,247,4
+Mage,hp+shop,9,,52,40,44,"Warden (ร่าง 3)",7,207,4
+Mage,hp+shop,9,,36,36,19,"Warden (ร่าง 3)",7,347,4
+Mage,hp+shop,9,,44,17,20,"Warden (ร่าง 3)",7,341,4
+Mage,hp+shop,9,,40,40,25,"Warden (ร่าง 3)",7,327,4
+Mage,hp+shop,9,,25,35,25,"Warden (ร่าง 3)",7,247,4
+Mage,hp+shop,9,,6,47,26,"Warden (ร่าง 3)",7,347,4
+Mage,hp+shop,9,,56,55,33,"Warden (ร่าง 3)",7,277,4
+Mage,hp+shop,9,,60,33,23,"Warden (ร่าง 3)",7,319,4
+Mage,hp+shop,9,,25,38,8,"Warden (ร่าง 3)",7,329,4
+Mage,hp+shop,9,,35,42,9,"Warden (ร่าง 3)",7,367,4
+Mage,hp+shop,9,,50,44,39,"Warden (ร่าง 3)",7,251,4
+Mage,hp+shop,9,,35,17,23,"Warden (ร่าง 3)",7,287,4
+Mage,hp+shop,9,,60,49,44,"Warden (ร่าง 3)",7,359,4
+Mage,hp+shop,9,,40,34,7,"Warden (ร่าง 3)",7,329,4
+Mage,hp+shop,9,,48,38,26,"Warden (ร่าง 3)",7,257,4
+Mage,hp+shop,9,,35,42,32,"Warden (ร่าง 3)",7,319,4
+Mage,hp+shop,8,3-3,25,10,0,"Warden (ร่าง 3)",6,259,4
+Mage,hp+shop,9,,44,49,16,"Warden (ร่าง 3)",7,297,4
+Mage,hp+shop,8,3-3,6,36,0,"Warden (ร่าง 3)",6,267,4
+Mage,hp+shop,7,3-2,51,56,,"Warden (ร่าง 3)",5,181,4
+Mage,hp+shop,9,,20,33,21,"Warden (ร่าง 3)",7,315,4
+Mage,hp+shop,9,,6,35,19,"Warden (ร่าง 3)",7,337,4
+Mage,hp+shop,9,,25,22,19,"Warden (ร่าง 3)",7,295,4
+Mage,hp+shop,7,3-2,35,27,,"Warden (ร่าง 3)",5,135,4
+Mage,hp+shop,9,,25,52,30,"Warden (ร่าง 3)",7,367,4
+Mage,hp+shop,9,,22,51,32,"Warden (ร่าง 3)",7,337,4
+Mage,hp+shop,9,,6,36,20,"Warden (ร่าง 3)",7,355,4
+Mage,hp+shop,9,,51,47,26,"Warden (ร่าง 3)",7,285,4
+Mage,hp+shop,9,,25,32,33,"Warden (ร่าง 3)",7,317,4
+Mage,hp+shop,9,,7,52,4,"Warden (ร่าง 3)",7,325,4
+Mage,hp+shop,9,,33,33,35,"Warden (ร่าง 3)",7,285,4
+Mage,hp+shop,9,,30,47,30,"Warden (ร่าง 3)",7,277,4
+Mage,hp+shop,9,,6,52,40,"Warden (ร่าง 3)",7,277,4
+Mage,hp+shop,9,,53,27,12,"Warden (ร่าง 3)",7,229,4
+Mage,hp+shop,9,,33,51,30,"Warden (ร่าง 3)",7,375,4
+Mage,hp+shop,9,,35,31,13,"Warden (ร่าง 3)",7,307,4
+Mage,hp+shop,9,,6,57,34,"Warden (ร่าง 3)",7,295,4
+Mage,hp+shop,9,,60,57,12,"Warden (ร่าง 3)",7,229,4
+Mage,hp+shop,9,,61,20,11,"Warden (ร่าง 3)",7,379,4
+Mage,hp+shop,9,,55,42,34,"Warden (ร่าง 3)",6,183,4
+Mage,hp+shop,9,,19,26,13,"Warden (ร่าง 3)",7,239,4
+Mage,hp+shop,9,,44,38,36,"Warden (ร่าง 3)",7,295,4
+Mage,hp+shop,7,3-2,31,39,,"Warden (ร่าง 3)",5,217,4
+Mage,hp+shop,8,3-3,25,12,0,"Warden (ร่าง 3)",6,245,4
+Mage,hp+shop,9,,35,8,23,"Warden (ร่าง 3)",7,295,4
+Mage,hp+shop,7,3-2,43,22,,"Warden (ร่าง 3)",5,117,4
+Mage,hp+shop,9,,45,24,8,"Warden (ร่าง 3)",7,357,4
+Mage,hp+shop,9,,48,24,34,"Warden (ร่าง 3)",7,255,4
+Mage,hp+shop,9,,55,54,34,"Warden (ร่าง 3)",7,267,4
+Mage,hp+shop,9,,49,38,18,"Warden (ร่าง 3)",7,367,4
+Mage,hp+shop,9,,40,50,37,"Warden (ร่าง 3)",7,401,4
+Mage,spd+shop,9,,25,18,43,"Archmage (ร่าง 3)",7,325,4
+Mage,spd+shop,9,,25,40,30,"Archmage (ร่าง 3)",7,259,4
+Mage,spd+shop,9,,17,18,14,"Archmage (ร่าง 3)",7,359,4
+Mage,spd+shop,9,,70,61,65,"Archmage (ร่าง 3)",6,333,4
+Mage,spd+shop,9,,51,15,23,"Archmage (ร่าง 3)",7,389,4
+Mage,spd+shop,9,,67,49,40,"Archmage (ร่าง 3)",7,285,4
+Mage,spd+shop,9,,6,32,29,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,9,,35,24,38,"Archmage (ร่าง 3)",7,217,4
+Mage,spd+shop,9,,44,48,33,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,25,60,48,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,45,53,58,"Archmage (ร่าง 3)",7,209,4
+Mage,spd+shop,9,,52,27,26,"Archmage (ร่าง 3)",7,145,4
+Mage,spd+shop,9,,55,30,22,"Archmage (ร่าง 3)",7,349,4
+Mage,spd+shop,9,,56,41,36,"Archmage (ร่าง 3)",7,367,4
+Mage,spd+shop,9,,76,53,30,"Archmage (ร่าง 3)",7,327,4
+Mage,spd+shop,9,,48,26,36,"Archmage (ร่าง 3)",6,303,4
+Mage,spd+shop,9,,48,37,27,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,9,,6,28,26,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,36,63,63,"Archmage (ร่าง 3)",7,385,4
+Mage,spd+shop,9,,6,31,1,"Archmage (ร่าง 3)",6,303,4
+Mage,spd+shop,9,,51,44,34,"Archmage (ร่าง 3)",7,371,4
+Mage,spd+shop,9,,30,34,31,"Archmage (ร่าง 3)",7,315,4
+Mage,spd+shop,9,,6,36,36,"Archmage (ร่าง 3)",7,285,4
+Mage,spd+shop,9,,58,35,36,"Archmage (ร่าง 3)",7,207,4
+Mage,spd+shop,9,,25,13,40,"Archmage (ร่าง 3)",7,325,4
+Mage,spd+shop,9,,17,49,26,"Archmage (ร่าง 3)",7,325,4
+Mage,spd+shop,9,,65,30,43,"Archmage (ร่าง 3)",7,229,4
+Mage,spd+shop,9,,25,42,28,"Archmage (ร่าง 3)",7,187,4
+Mage,spd+shop,9,,6,13,20,"Archmage (ร่าง 3)",6,183,4
+Mage,spd+shop,9,,60,56,32,"Archmage (ร่าง 3)",7,337,4
+Mage,spd+shop,9,,51,68,50,"Archmage (ร่าง 3)",7,191,4
+Mage,spd+shop,9,,6,31,13,"Archmage (ร่าง 3)",6,273,4
+Mage,spd+shop,9,,56,68,64,"Archmage (ร่าง 3)",7,389,4
+Mage,spd+shop,9,,55,32,33,"Archmage (ร่าง 3)",7,297,4
+Mage,spd+shop,9,,44,39,47,"Archmage (ร่าง 3)",6,273,4
+Mage,spd+shop,9,,25,18,33,"Archmage (ร่าง 3)",7,175,4
+Mage,spd+shop,9,,31,24,29,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,35,25,26,"Archmage (ร่าง 3)",7,277,4
+Mage,spd+shop,9,,33,25,36,"Archmage (ร่าง 3)",7,265,4
+Mage,spd+shop,9,,25,24,17,"Archmage (ร่าง 3)",7,325,4
+Mage,spd+shop,9,,48,30,29,"Archmage (ร่าง 3)",6,243,4
+Mage,spd+shop,9,,62,51,40,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,8,3-3,35,27,0,"Archmage (ร่าง 3)",6,263,4
+Mage,spd+shop,9,,19,17,28,"Archmage (ร่าง 3)",7,145,4
+Mage,spd+shop,9,,56,34,13,"Archmage (ร่าง 3)",7,359,4
+Mage,spd+shop,9,,6,38,29,"Archmage (ร่าง 3)",7,287,4
+Mage,spd+shop,9,,73,51,36,"Archmage (ร่าง 3)",7,329,4
+Mage,spd+shop,9,,20,22,33,"Archmage (ร่าง 3)",7,337,4
+Mage,spd+shop,9,,60,39,33,"Archmage (ร่าง 3)",7,229,4
+Mage,spd+shop,9,,60,36,30,"Archmage (ร่าง 3)",7,315,4
+Mage,spd+shop,9,,48,32,23,"Archmage (ร่าง 3)",7,377,4
+Mage,spd+shop,9,,42,57,42,"Archmage (ร่าง 3)",7,319,4
+Mage,spd+shop,9,,15,64,70,"Archmage (ร่าง 3)",7,255,4
+Mage,spd+shop,9,,33,45,51,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,50,58,43,"Archmage (ร่าง 3)",7,407,4
+Mage,spd+shop,9,,40,29,44,"Archmage (ร่าง 3)",7,359,4
+Mage,spd+shop,9,,40,27,37,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,70,46,42,"Archmage (ร่าง 3)",7,299,4
+Mage,spd+shop,9,,65,32,29,"Archmage (ร่าง 3)",7,409,4
+Mage,spd+shop,9,,62,31,22,"Archmage (ร่าง 3)",7,401,4
+Mage,spd+shop,9,,61,39,31,"Archmage (ร่าง 3)",7,337,4
+Mage,spd+shop,9,,56,30,29,"Archmage (ร่าง 3)",7,281,4
+Mage,spd+shop,9,,4,67,34,"Archmage (ร่าง 3)",7,225,4
+Mage,spd+shop,9,,44,48,41,"Archmage (ร่าง 3)",7,349,4
+Mage,spd+shop,9,,47,30,36,"Archmage (ร่าง 3)",7,345,4
+Mage,spd+shop,9,,44,40,30,"Archmage (ร่าง 3)",7,337,4
+Mage,spd+shop,9,,71,52,40,"Archmage (ร่าง 3)",7,385,4
+Mage,spd+shop,9,,64,44,44,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,6,50,32,"Archmage (ร่าง 3)",7,347,4
+Mage,spd+shop,9,,55,54,54,"Archmage (ร่าง 3)",7,311,4
+Mage,spd+shop,9,,65,35,27,"Archmage (ร่าง 3)",7,289,4
+Mage,spd+shop,9,,17,48,36,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,9,,30,45,30,"Archmage (ร่าง 3)",7,377,4
+Mage,spd+shop,9,,57,46,49,"Archmage (ร่าง 3)",7,329,4
+Mage,spd+shop,9,,30,28,36,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,9,,25,28,36,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,17,23,10,"Archmage (ร่าง 3)",7,217,4
+Mage,spd+shop,9,,30,14,32,"Archmage (ร่าง 3)",7,277,4
+Mage,spd+shop,9,,52,63,17,"Archmage (ร่าง 3)",7,277,4
+Mage,spd+shop,7,3-2,25,28,,"Archmage (ร่าง 3)",5,151,4
+Mage,spd+shop,9,,6,27,20,"Archmage (ร่าง 3)",7,287,4
+Mage,spd+shop,9,,42,30,32,"Archmage (ร่าง 3)",7,299,4
+Mage,spd+shop,9,,40,41,45,"Archmage (ร่าง 3)",7,295,4
+Mage,spd+shop,9,,6,32,29,"Archmage (ร่าง 3)",7,287,4
+Mage,spd+shop,9,,63,66,32,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,9,,25,27,33,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,9,,25,24,33,"Archmage (ร่าง 3)",7,371,4
+Mage,spd+shop,9,,30,36,50,"Archmage (ร่าง 3)",7,389,4
+Mage,spd+shop,9,,39,53,47,"Archmage (ร่าง 3)",7,307,4
+Mage,spd+shop,9,,35,18,37,"Archmage (ร่าง 3)",7,247,4
+Mage,spd+shop,9,,48,22,31,"Archmage (ร่าง 3)",7,317,4
+Mage,spd+shop,9,,52,26,36,"Archmage (ร่าง 3)",7,277,4
+Mage,spd+shop,9,,25,49,31,"Archmage (ร่าง 3)",7,359,4
+Mage,spd+shop,9,,55,32,39,"Archmage (ร่าง 3)",7,375,4
+Mage,spd+shop,9,,6,20,26,"Archmage (ร่าง 3)",7,165,4
+Mage,spd+shop,9,,6,20,37,"Archmage (ร่าง 3)",7,195,4
+Mage,spd+shop,9,,6,15,19,"Archmage (ร่าง 3)",7,347,4
+Mage,spd+shop,9,,33,38,29,"Archmage (ร่าง 3)",7,269,4
+Mage,spd+shop,9,,67,32,23,"Archmage (ร่าง 3)",7,289,4
+Mage,spd+shop,9,,62,41,44,"Archmage (ร่าง 3)",7,419,4
+Mage,mp+shop,9,,45,31,21,"Warlock (ร่าง 3)",7,337,4
+Mage,mp+shop,8,3-3,6,16,0,"Warlock (ร่าง 3)",6,165,4
+Mage,mp+shop,9,,25,30,2,"Warlock (ร่าง 3)",7,317,4
+Mage,mp+shop,9,,6,14,8,"Warlock (ร่าง 3)",6,213,4
+Mage,mp+shop,9,,33,43,13,"Warlock (ร่าง 3)",7,367,4
+Mage,mp+shop,7,3-2,61,38,,"Warlock (ร่าง 3)",5,219,4
+Mage,mp+shop,2,1-3,0,,,"Mage Apprentice",1,16,2
+Mage,mp+shop,9,,60,34,22,"Warlock (ร่าง 3)",7,327,4
+Mage,mp+shop,8,3-3,35,17,0,"Warlock (ร่าง 3)",6,207,4
+Mage,mp+shop,9,,45,46,22,"Warlock (ร่าง 3)",7,355,4
+Mage,mp+shop,9,,55,29,23,"Warlock (ร่าง 3)",7,277,4
+Mage,mp+shop,9,,20,23,21,"Warlock (ร่าง 3)",7,337,4
+Mage,mp+shop,9,,25,43,28,"Warlock (ร่าง 3)",6,273,4
+Mage,mp+shop,9,,48,41,15,"Warlock (ร่าง 3)",7,297,4
+Mage,mp+shop,9,,6,8,2,"Warlock (ร่าง 3)",7,347,4
+Mage,mp+shop,9,,30,23,19,"Warlock (ร่าง 3)",7,169,4
+Mage,mp+shop,9,,63,41,27,"Warlock (ร่าง 3)",7,247,4
+Mage,mp+shop,9,,40,30,11,"Warlock (ร่าง 3)",7,259,4
+Mage,mp+shop,9,,25,25,7,"Warlock (ร่าง 3)",7,225,4
+Mage,mp+shop,8,3-3,6,8,0,"Warlock (ร่าง 3)",6,185,4
+Mage,mp+shop,6,3-1,6,11,,"Warlock (ร่าง 3)",4,127,4
+Mage,mp+shop,9,,25,41,25,"Warlock (ร่าง 3)",7,187,4
+Mage,mp+shop,9,,25,67,40,"Warlock (ร่าง 3)",7,347,4
+Mage,mp+shop,9,,77,57,31,"Warlock (ร่าง 3)",7,385,4
+Mage,mp+shop,9,,49,53,47,"Warlock (ร่าง 3)",7,265,4
+Mage,mp+shop,9,,51,41,22,"Warlock (ร่าง 3)",7,357,4
+Mage,mp+shop,9,,63,38,24,"Warlock (ร่าง 3)",7,307,4
+Mage,mp+shop,8,3-3,20,25,0,"Warlock (ร่าง 3)",6,245,4
+Mage,mp+shop,9,,49,32,23,"Warlock (ร่าง 3)",7,337,4
+Mage,mp+shop,9,,59,35,31,"Warlock (ร่าง 3)",7,259,4
+Mage,mp+shop,9,,59,44,4,"Warlock (ร่าง 3)",7,289,4
+Mage,mp+shop,6,3-1,42,36,,"Warlock (ร่าง 3)",4,169,4
+Mage,mp+shop,9,,25,36,22,"Warlock (ร่าง 3)",7,345,4
+Mage,mp+shop,9,,55,42,30,"Warlock (ร่าง 3)",7,229,4
+Mage,mp+shop,7,3-2,25,40,,"Warlock (ร่าง 3)",5,229,4
+Mage,mp+shop,7,3-2,49,35,,"Warlock (ร่าง 3)",5,117,4
+Mage,mp+shop,9,,13,39,21,"Warlock (ร่าง 3)",7,197,4
+Mage,mp+shop,9,,17,23,7,"Warlock (ร่าง 3)",7,325,4
+Mage,mp+shop,9,,35,20,20,"Warlock (ร่าง 3)",7,217,4
+Mage,mp+shop,9,,30,12,29,"Warlock (ร่าง 3)",7,269,4
+Mage,mp+shop,9,,25,18,15,"Warlock (ร่าง 3)",7,177,4
+Mage,mp+shop,8,3-3,25,32,0,"Warlock (ร่าง 3)",6,245,4
+Mage,mp+shop,7,3-2,35,34,,"Warlock (ร่าง 3)",5,259,4
+Mage,mp+shop,7,3-2,36,18,,"Warlock (ร่าง 3)",5,211,4
+Mage,mp+shop,7,3-2,23,16,,"Warlock (ร่าง 3)",5,45,4
+Mage,mp+shop,9,,25,42,28,"Warlock (ร่าง 3)",7,379,4
+Mage,mp+shop,9,,25,35,29,"Warlock (ร่าง 3)",7,315,4
+Mage,mp+shop,9,,49,20,25,"Warlock (ร่าง 3)",6,273,4
+Mage,mp+shop,9,,50,43,19,"Warlock (ร่าง 3)",7,337,4
+Mage,mp+shop,9,,25,48,26,"Warlock (ร่าง 3)",6,303,4
+Mage,mp+shop,9,,36,26,17,"Warlock (ร่าง 3)",7,187,4
+Mage,mp+shop,9,,47,34,10,"Warlock (ร่าง 3)",7,277,4
+Mage,mp+shop,9,,55,50,33,"Warlock (ร่าง 3)",7,307,4
+Mage,mp+shop,9,,7,26,15,"Warlock (ร่าง 3)",6,303,4
+Mage,mp+shop,9,,6,30,22,"Warlock (ร่าง 3)",7,277,4
+Mage,mp+shop,9,,60,48,38,"Warlock (ร่าง 3)",7,367,4
+Mage,mp+shop,9,,51,56,41,"Warlock (ร่าง 3)",7,225,4
+Mage,mp+shop,9,,25,22,9,"Warlock (ร่าง 3)",6,243,4
+Mage,mp+shop,9,,57,40,21,"Warlock (ร่าง 3)",7,379,4
+Mage,mp+shop,9,,47,26,21,"Warlock (ร่าง 3)",6,303,4
+Mage,mp+shop,9,,53,43,19,"Warlock (ร่าง 3)",7,235,4
+Mage,mp+shop,9,,40,20,21,"Warlock (ร่าง 3)",7,195,4
+Mage,mp+shop,9,,6,28,15,"Warlock (ร่าง 3)",7,355,4
+Mage,mp+shop,7,3-2,25,17,,"Warlock (ร่าง 3)",5,229,4
+Mage,mp+shop,9,,25,62,17,"Warlock (ร่าง 3)",7,277,4
+Mage,mp+shop,9,,49,31,9,"Warlock (ร่าง 3)",7,409,4
+Mage,mp+shop,9,,33,36,24,"Warlock (ร่าง 3)",7,337,4
+Mage,mp+shop,9,,65,34,22,"Warlock (ร่าง 3)",7,329,4
+Mage,mp+shop,7,3-2,25,43,,"Warlock (ร่าง 3)",5,165,4
+Mage,mp+shop,9,,23,55,15,"Warlock (ร่าง 3)",7,285,4
+Mage,mp+shop,9,,32,28,18,"Warlock (ร่าง 3)",7,195,4
+Mage,mp+shop,9,,40,22,11,"Warlock (ร่าง 3)",7,285,4
+Mage,mp+shop,9,,51,29,34,"Warlock (ร่าง 3)",7,401,4
+Mage,mp+shop,9,,53,38,33,"Warlock (ร่าง 3)",7,225,4
+Mage,mp+shop,9,,53,52,35,"Warlock (ร่าง 3)",7,349,4
+Mage,mp+shop,9,,17,48,16,"Warlock (ร่าง 3)",7,255,4
+Mage,mp+shop,9,,44,26,14,"Warlock (ร่าง 3)",7,265,4
+Mage,mp+shop,9,,64,48,14,"Warlock (ร่าง 3)",7,327,4
+Mage,mp+shop,9,,30,24,10,"Warlock (ร่าง 3)",7,277,4
+Mage,mp+shop,9,,25,16,11,"Warlock (ร่าง 3)",7,295,4
+Mage,mp+shop,9,,44,58,52,"Warlock (ร่าง 3)",7,251,4
+Mage,mp+shop,9,,25,56,17,"Warlock (ร่าง 3)",6,273,4
+Mage,mp+shop,8,3-3,40,18,0,"Warlock (ร่าง 3)",6,309,4
+Mage,mp+shop,9,,47,43,2,"Warlock (ร่าง 3)",7,375,4
+Mage,mp+shop,9,,25,21,36,"Warlock (ร่าง 3)",7,285,4
+Mage,mp+shop,7,3-2,56,30,,"Warlock (ร่าง 3)",5,199,4
+Mage,mp+shop,9,,51,36,11,"Warlock (ร่าง 3)",7,375,4
+Mage,mp+shop,9,,44,29,24,"Warlock (ร่าง 3)",7,197,4
+Mage,mp+shop,9,,71,49,22,"Warlock (ร่าง 3)",7,319,4
+Mage,mp+shop,9,,30,18,10,"Warlock (ร่าง 3)",7,325,4
+Mage,mp+shop,9,,25,31,19,"Warlock (ร่าง 3)",7,75,4
+Mage,mp+shop,9,,25,34,18,"Warlock (ร่าง 3)",7,247,4
+Mage,mp+shop,9,,40,20,17,"Warlock (ร่าง 3)",7,229,4
+Mage,mp+shop,9,,25,32,25,"Warlock (ร่าง 3)",7,307,4
+Mage,mp+shop,9,,53,38,9,"Warlock (ร่าง 3)",7,319,4
+Mage,mp+shop,9,,63,38,21,"Warlock (ร่าง 3)",7,267,4
+Mage,mp+shop,9,,30,22,6,"Warlock (ร่าง 3)",7,251,4
+Mage,mp+shop,9,,33,11,28,"Warlock (ร่าง 3)",7,295,4
+Mage,mp+shop,9,,45,30,7,"Warlock (ร่าง 3)",6,243,4
+Mage,mp+shop,9,,25,43,8,"Warlock (ร่าง 3)",7,267,4
+Mage,random+shop,9,,25,33,24,"Archmage (ร่าง 3)",7,97,4
+Mage,random+shop,9,,40,28,19,"Archmage (ร่าง 3)",6,213,4
+Mage,random+shop,9,,38,5,24,"Warden (ร่าง 3)",7,389,4
+Mage,random+shop,9,,25,17,27,"Archmage (ร่าง 3)",7,287,4
+Mage,random+shop,9,,31,31,24,"Warlock (ร่าง 3)",7,341,4
+Mage,random+shop,9,,25,17,46,"Archmage (ร่าง 3)",7,197,4
+Mage,random+shop,9,,55,22,19,"Archmage (ร่าง 3)",7,289,4
+Mage,random+shop,9,,25,24,14,"Warden (ร่าง 3)",7,347,4
+Mage,random+shop,9,,55,57,36,"Warden (ร่าง 3)",7,345,4
+Mage,random+shop,9,,48,61,34,"Warden (ร่าง 3)",7,307,4
+Mage,random+shop,9,,63,28,16,"Archmage (ร่าง 3)",7,277,4
+Mage,random+shop,9,,60,28,17,"Archmage (ร่าง 3)",7,401,4
+Mage,random+shop,9,,30,24,4,"Warden (ร่าง 3)",7,317,4
+Mage,random+shop,9,,44,44,35,"Warden (ร่าง 3)",6,273,4
+Mage,random+shop,9,,40,20,3,"Archmage (ร่าง 3)",7,255,4
+Mage,random+shop,9,,35,49,7,"Warden (ร่าง 3)",7,237,4
+Mage,random+shop,9,,50,59,48,"Archmage (ร่าง 3)",7,337,4
+Mage,random+shop,9,,25,42,19,"Warden (ร่าง 3)",7,207,4
+Mage,random+shop,9,,6,19,7,"Archmage (ร่าง 3)",7,377,4
+Mage,random+shop,9,,56,37,24,"Warden (ร่าง 3)",7,285,4
+Mage,random+shop,9,,52,11,25,"Archmage (ร่าง 3)",7,247,4
+Mage,random+shop,9,,25,47,31,"Warlock (ร่าง 3)",7,229,4
+Mage,random+shop,9,,58,56,28,"Warden (ร่าง 3)",7,229,4
+Mage,random+shop,9,,53,36,11,"Archmage (ร่าง 3)",7,357,4
+Mage,random+shop,9,,56,40,40,"Warlock (ร่าง 3)",7,307,4
+Mage,random+shop,9,,6,36,23,"Warlock (ร่าง 3)",7,295,4
+Mage,random+shop,7,3-2,25,30,,"Archmage (ร่าง 3)",5,109,4
+Mage,random+shop,9,,33,35,55,"Archmage (ร่าง 3)",7,345,4
+Mage,random+shop,9,,35,7,26,"Archmage (ร่าง 3)",7,311,4
+Mage,random+shop,9,,44,49,44,"Warden (ร่าง 3)",7,255,4
+Mage,random+shop,9,,44,31,40,"Archmage (ร่าง 3)",7,375,4
+Mage,random+shop,9,,50,39,15,"Archmage (ร่าง 3)",7,295,4
+Mage,random+shop,9,,73,53,30,"Warden (ร่าง 3)",7,357,4
+Mage,random+shop,9,,44,39,17,"Archmage (ร่าง 3)",7,379,4
+Mage,random+shop,9,,31,49,37,"Warden (ร่าง 3)",7,255,4
+Mage,random+shop,7,3-2,51,35,,"Warlock (ร่าง 3)",5,189,4
+Mage,random+shop,9,,6,31,36,"Warlock (ร่าง 3)",7,179,4
+Mage,random+shop,8,3-3,25,37,0,"Warden (ร่าง 3)",6,215,4
+Mage,random+shop,9,,36,31,27,"Warlock (ร่าง 3)",7,349,4
+Mage,random+shop,7,3-2,58,40,,"Warden (ร่าง 3)",5,189,4
+Mage,random+shop,9,,40,18,38,"Archmage (ร่าง 3)",7,277,4
+Mage,random+shop,9,,25,26,20,"Archmage (ร่าง 3)",7,295,4
+Mage,random+shop,9,,63,39,20,"Warlock (ร่าง 3)",7,371,4
+Mage,random+shop,9,,41,16,54,"Warden (ร่าง 3)",7,389,4
+Mage,random+shop,9,,45,29,26,"Archmage (ร่าง 3)",7,265,4
+Mage,random+shop,9,,25,31,12,"Archmage (ร่าง 3)",6,243,4
+Mage,random+shop,9,,56,33,27,"Archmage (ร่าง 3)",7,259,4
+Mage,random+shop,9,,38,25,14,"Archmage (ร่าง 3)",7,341,4
+Mage,random+shop,9,,6,10,13,"Archmage (ร่าง 3)",7,341,4
+Mage,random+shop,9,,47,32,14,"Archmage (ร่าง 3)",7,319,4
+Mage,random+shop,9,,65,56,19,"Warden (ร่าง 3)",7,449,4
+Mage,random+shop,9,,40,41,7,"Archmage (ร่าง 3)",7,307,4
+Mage,random+shop,9,,17,42,1,"Archmage (ร่าง 3)",7,277,4
+Mage,random+shop,9,,48,30,22,"Warlock (ร่าง 3)",7,327,4
+Mage,random+shop,9,,44,45,34,"Archmage (ร่าง 3)",7,225,4
+Mage,random+shop,9,,33,49,19,"Warden (ร่าง 3)",7,315,4
+Mage,random+shop,9,,25,25,3,"Archmage (ร่าง 3)",7,205,4
+Mage,random+shop,7,3-2,52,37,,"Warlock (ร่าง 3)",5,27,4
+Mage,random+shop,9,,53,37,9,"Archmage (ร่าง 3)",7,297,4
+Mage,random+shop,9,,6,41,18,"Warden (ร่าง 3)",6,243,4
+Mage,random+shop,9,,44,19,32,"Archmage (ร่าง 3)",7,229,4
+Mage,random+shop,9,,52,23,30,"Warlock (ร่าง 3)",7,367,4
+Mage,random+shop,9,,52,37,41,"Archmage (ร่าง 3)",7,371,4
+Mage,random+shop,9,,49,36,47,"Archmage (ร่าง 3)",7,247,4
+Mage,random+shop,9,,47,22,28,"Archmage (ร่าง 3)",7,229,4
+Mage,random+shop,5,2-3,6,0,,"Archmage (ร่าง 2)",3,12,4
+Mage,random+shop,9,,47,33,38,"Archmage (ร่าง 3)",7,359,4
+Mage,random+shop,9,,72,49,30,"Warlock (ร่าง 3)",7,349,4
+Mage,random+shop,9,,44,34,35,"Archmage (ร่าง 3)",7,379,4
+Mage,random+shop,9,,25,48,35,"Warden (ร่าง 3)",7,307,4
+Mage,random+shop,9,,62,44,36,"Archmage (ร่าง 3)",7,371,4
+Mage,random+shop,9,,40,30,7,"Archmage (ร่าง 3)",7,239,4
+Mage,random+shop,9,,53,53,14,"Warden (ร่าง 3)",7,329,4
+Mage,random+shop,9,,25,39,37,"Warlock (ร่าง 3)",7,225,4
+Mage,random+shop,9,,6,5,12,"Archmage (ร่าง 3)",7,277,4
+Mage,random+shop,9,,47,37,32,"Archmage (ร่าง 3)",7,329,4
+Mage,random+shop,9,,51,43,38,"Warden (ร่าง 3)",7,289,4
+Mage,random+shop,9,,53,72,53,"Warlock (ร่าง 3)",7,307,4
+Mage,random+shop,9,,6,42,46,"Warlock (ร่าง 3)",7,315,4
+Mage,random+shop,9,,64,33,25,"Warden (ร่าง 3)",7,379,4
+Mage,random+shop,9,,72,46,24,"Archmage (ร่าง 3)",7,349,4
+Mage,random+shop,7,3-2,49,30,,"Warlock (ร่าง 3)",5,259,4
+Mage,random+shop,9,,6,3,29,"Archmage (ร่าง 3)",7,347,4
+Mage,random+shop,7,3-2,51,53,,"Warden (ร่าง 3)",5,139,4
+Mage,random+shop,9,,51,41,31,"Warlock (ร่าง 3)",7,297,4
+Mage,random+shop,5,2-3,19,0,,"Warden (ร่าง 2)",3,54,4
+Mage,random+shop,6,3-1,44,39,,"Warden (ร่าง 3)",4,127,4
+Mage,random+shop,9,,60,55,21,"Archmage (ร่าง 3)",7,379,4
+Mage,random+shop,9,,35,7,8,"Archmage (ร่าง 3)",7,317,4
+Mage,random+shop,9,,38,30,23,"Warlock (ร่าง 3)",7,371,4
+Mage,random+shop,9,,30,31,30,"Archmage (ร่าง 3)",7,285,4
+Mage,random+shop,9,,6,34,31,"Warlock (ร่าง 3)",7,269,4
+Mage,random+shop,7,3-2,40,35,,"Warden (ร่าง 3)",5,199,4
+Mage,random+shop,9,,59,40,19,"Warlock (ร่าง 3)",7,409,4
+Mage,random+shop,9,,6,1,26,"Warden (ร่าง 3)",7,217,4
+Mage,random+shop,9,,6,13,43,"Archmage (ร่าง 3)",7,295,4
+Mage,random+shop,9,,6,21,4,"Warlock (ร่าง 3)",7,285,4
+Mage,random+shop,9,,45,36,21,"Archmage (ร่าง 3)",7,289,4
+Mage,random+shop,9,,35,2,16,"Archmage (ร่าง 3)",7,167,4
+Mage,random+shop,7,3-2,57,22,,"Archmage (ร่าง 3)",5,129,4
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,hp,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,spd,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,mp,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,mixed,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,6,3-1,22,2,,"Shadow (ร่าง 3)",4,289,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,4,2-2,22,,,"Duelist (ร่าง 2)",2,181,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,4,2-2,22,,,"Duelist (ร่าง 2)",2,181,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,4,2-2,22,,,"Duelist (ร่าง 2)",2,181,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,4,2-2,22,,,"Duelist (ร่าง 2)",2,169,2
+Rogue,random,4,2-2,22,,,"Duelist (ร่าง 2)",2,169,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,4,2-2,22,,,"Duelist (ร่าง 2)",2,169,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,222,2
+Rogue,random,6,3-1,22,2,,"Shadow (ร่าง 3)",4,277,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,234,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Shadow (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Duelist (ร่าง 2)",3,222,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,246,2
+Rogue,random,5,2-3,22,0,,"Assassin (ร่าง 2)",3,234,2
+Rogue,atk+shop,8,3-3,38,5,0,"Assassin (ร่าง 3)",6,185,4
+Rogue,atk+shop,9,,58,14,33,"Assassin (ร่าง 3)",7,247,4
+Rogue,atk+shop,8,3-3,28,5,0,"Assassin (ร่าง 3)",6,203,4
+Rogue,atk+shop,9,,46,15,22,"Assassin (ร่าง 3)",7,281,4
+Rogue,atk+shop,7,3-2,38,9,,"Assassin (ร่าง 3)",5,45,4
+Rogue,atk+shop,9,,38,18,9,"Assassin (ร่าง 3)",7,347,4
+Rogue,atk+shop,6,3-1,22,13,,"Assassin (ร่าง 3)",4,49,4
+Rogue,atk+shop,9,,30,13,22,"Assassin (ร่าง 3)",7,277,4
+Rogue,atk+shop,9,,56,21,16,"Assassin (ร่าง 3)",7,257,4
+Rogue,atk+shop,9,,56,34,31,"Assassin (ร่าง 3)",6,273,4
+Rogue,atk+shop,9,,38,13,17,"Assassin (ร่าง 3)",7,175,4
+Rogue,atk+shop,5,2-3,22,0,,"Assassin (ร่าง 2)",3,102,4
+Rogue,atk+shop,9,,38,28,41,"Assassin (ร่าง 3)",7,347,4
+Rogue,atk+shop,9,,66,31,20,"Assassin (ร่าง 3)",7,277,4
+Rogue,atk+shop,9,,66,26,28,"Assassin (ร่าง 3)",7,195,4
+Rogue,atk+shop,7,3-2,22,15,,"Assassin (ร่าง 3)",5,187,4
+Rogue,atk+shop,9,,71,21,27,"Assassin (ร่าง 3)",7,325,4
+Rogue,atk+shop,9,,45,35,26,"Assassin (ร่าง 3)",7,401,4
+Rogue,atk+shop,9,,22,25,19,"Assassin (ร่าง 3)",7,285,4
+Rogue,atk+shop,9,,62,13,27,"Assassin (ร่าง 3)",6,123,4
+Rogue,atk+shop,9,,22,5,4,"Assassin (ร่าง 3)",6,333,4
+Rogue,atk+shop,9,,47,12,15,"Assassin (ร่าง 3)",7,307,4
+Rogue,atk+shop,9,,28,15,7,"Assassin (ร่าง 3)",7,307,4
+Rogue,atk+shop,9,,50,15,13,"Assassin (ร่าง 3)",7,327,4
+Rogue,atk+shop,7,3-2,57,18,,"Assassin (ร่าง 3)",5,147,4
+Rogue,atk+shop,9,,22,15,4,"Assassin (ร่าง 3)",6,333,4
+Rogue,atk+shop,9,,33,23,25,"Assassin (ร่าง 3)",7,265,4
+Rogue,atk+shop,9,,30,18,22,"Assassin (ร่าง 3)",7,277,4
+Rogue,atk+shop,9,,56,40,22,"Assassin (ร่าง 3)",7,259,4
+Rogue,atk+shop,8,3-3,28,8,0,"Assassin (ร่าง 3)",6,275,4
+Rogue,atk+shop,9,,54,36,29,"Assassin (ร่าง 3)",7,247,4
+Rogue,atk+shop,9,,48,20,19,"Assassin (ร่าง 3)",7,179,4
+Rogue,atk+shop,9,,52,22,10,"Assassin (ร่าง 3)",7,397,4
+Rogue,atk+shop,9,,48,9,48,"Assassin (ร่าง 3)",7,217,4
+Rogue,atk+shop,9,,22,39,35,"Assassin (ร่าง 3)",6,303,4
+Rogue,atk+shop,9,,22,13,10,"Assassin (ร่าง 3)",7,315,4
+Rogue,atk+shop,9,,22,18,19,"Assassin (ร่าง 3)",7,345,4
+Rogue,atk+shop,7,3-2,56,24,,"Assassin (ร่าง 3)",5,147,4
+Rogue,atk+shop,9,,28,13,1,"Assassin (ร่าง 3)",7,337,4
+Rogue,atk+shop,9,,71,24,31,"Assassin (ร่าง 3)",7,379,4
+Rogue,atk+shop,9,,60,16,19,"Assassin (ร่าง 3)",7,259,4
+Rogue,atk+shop,9,,41,24,13,"Assassin (ร่าง 3)",7,269,4
+Rogue,atk+shop,7,3-2,52,12,,"Assassin (ร่าง 3)",5,105,4
+Rogue,atk+shop,9,,84,30,28,"Assassin (ร่าง 3)",7,337,4
+Rogue,atk+shop,9,,22,15,23,"Assassin (ร่าง 3)",7,299,4
+Rogue,atk+shop,9,,45,15,13,"Assassin (ร่าง 3)",7,277,4
+Rogue,atk+shop,9,,45,8,47,"Assassin (ร่าง 3)",6,213,4
+Rogue,atk+shop,9,,36,5,16,"Assassin (ร่าง 3)",7,307,4
+Rogue,atk+shop,9,,57,5,10,"Assassin (ร่าง 3)",7,349,4
+Rogue,atk+shop,9,,22,5,10,"Assassin (ร่าง 3)",7,359,4
+Rogue,atk+shop,9,,38,21,9,"Assassin (ร่าง 3)",6,183,4
+Rogue,atk+shop,9,,53,15,16,"Assassin (ร่าง 3)",7,195,4
+Rogue,atk+shop,5,2-3,22,0,,"Assassin (ร่าง 2)",3,84,4
+Rogue,atk+shop,9,,45,9,18,"Assassin (ร่าง 3)",7,225,4
+Rogue,atk+shop,9,,45,21,19,"Assassin (ร่าง 3)",7,307,4
+Rogue,atk+shop,7,3-2,40,8,,"Assassin (ร่าง 3)",5,75,4
+Rogue,atk+shop,9,,22,21,11,"Assassin (ร่าง 3)",7,247,4
+Rogue,atk+shop,5,2-3,38,0,,"Assassin (ร่าง 2)",3,84,4
+Rogue,atk+shop,5,2-3,44,0,,"Assassin (ร่าง 2)",3,54,4
+Rogue,atk+shop,9,,53,9,18,"Assassin (ร่าง 3)",7,199,4
+Rogue,atk+shop,9,,79,40,34,"Assassin (ร่าง 3)",7,247,4
+Rogue,atk+shop,9,,38,30,18,"Assassin (ร่าง 3)",7,385,4
+Rogue,atk+shop,9,,22,21,9,"Assassin (ร่าง 3)",7,359,4
+Rogue,atk+shop,7,3-2,22,6,,"Assassin (ร่าง 3)",5,181,4
+Rogue,atk+shop,9,,61,38,21,"Assassin (ร่าง 3)",7,401,4
+Rogue,atk+shop,9,,38,17,29,"Assassin (ร่าง 3)",7,255,4
+Rogue,atk+shop,9,,49,22,22,"Assassin (ร่าง 3)",7,199,4
+Rogue,atk+shop,7,3-2,22,22,,"Assassin (ร่าง 3)",5,109,4
+Rogue,atk+shop,7,3-2,22,6,,"Assassin (ร่าง 3)",5,199,4
+Rogue,atk+shop,9,,61,33,6,"Assassin (ร่าง 3)",7,349,4
+Rogue,atk+shop,9,,28,13,17,"Assassin (ร่าง 3)",7,315,4
+Rogue,atk+shop,5,2-3,22,0,,"Assassin (ร่าง 2)",3,102,4
+Rogue,atk+shop,9,,62,34,13,"Assassin (ร่าง 3)",7,345,4
+Rogue,atk+shop,9,,28,18,13,"Assassin (ร่าง 3)",7,315,4
+Rogue,atk+shop,8,3-3,78,26,0,"Assassin (ร่าง 3)",6,267,4
+Rogue,atk+shop,9,,22,9,25,"Assassin (ร่าง 3)",7,397,4
+Rogue,atk+shop,9,,38,18,19,"Assassin (ร่าง 3)",7,267,4
+Rogue,atk+shop,9,,71,29,18,"Assassin (ร่าง 3)",7,319,4
+Rogue,atk+shop,9,,53,25,10,"Assassin (ร่าง 3)",7,349,4
+Rogue,atk+shop,9,,22,19,21,"Assassin (ร่าง 3)",7,255,4
+Rogue,atk+shop,9,,73,18,14,"Assassin (ร่าง 3)",7,337,4
+Rogue,atk+shop,9,,42,28,16,"Assassin (ร่าง 3)",7,349,4
+Rogue,atk+shop,9,,44,28,25,"Assassin (ร่าง 3)",7,207,4
+Rogue,atk+shop,9,,63,30,21,"Assassin (ร่าง 3)",7,297,4
+Rogue,atk+shop,5,2-3,30,0,,"Assassin (ร่าง 2)",3,114,4
+Rogue,atk+shop,9,,56,14,28,"Assassin (ร่าง 3)",7,235,4
+Rogue,atk+shop,7,3-2,67,18,,"Assassin (ร่าง 3)",5,129,4
+Rogue,atk+shop,9,,57,13,27,"Assassin (ร่าง 3)",7,187,4
+Rogue,atk+shop,5,2-3,38,0,,"Assassin (ร่าง 2)",3,102,4
+Rogue,atk+shop,9,,22,27,21,"Assassin (ร่าง 3)",7,287,4
+Rogue,atk+shop,9,,22,8,17,"Assassin (ร่าง 3)",7,209,4
+Rogue,atk+shop,9,,33,3,12,"Assassin (ร่าง 3)",7,325,4
+Rogue,atk+shop,9,,49,21,27,"Assassin (ร่าง 3)",7,325,4
+Rogue,atk+shop,9,,54,19,8,"Assassin (ร่าง 3)",7,285,4
+Rogue,atk+shop,9,,30,11,14,"Assassin (ร่าง 3)",6,213,4
+Rogue,atk+shop,9,,22,9,7,"Assassin (ร่าง 3)",7,259,4
+Rogue,atk+shop,9,,22,15,37,"Assassin (ร่าง 3)",7,207,4
+Rogue,atk+shop,9,,45,18,19,"Assassin (ร่าง 3)",7,299,4
+Rogue,atk+shop,7,3-2,22,22,,"Assassin (ร่าง 3)",5,147,4
+Rogue,atk+shop,9,,53,1,31,"Assassin (ร่าง 3)",7,251,4
+Rogue,hp+shop,9,,30,15,10,"Duelist (ร่าง 3)",7,229,4
+Rogue,hp+shop,9,,53,32,15,"Duelist (ร่าง 3)",7,349,4
+Rogue,hp+shop,9,,36,34,26,"Duelist (ร่าง 3)",7,367,4
+Rogue,hp+shop,9,,52,41,25,"Duelist (ร่าง 3)",7,325,4
+Rogue,hp+shop,5,2-3,30,0,,"Duelist (ร่าง 2)",3,24,4
+Rogue,hp+shop,9,,36,20,23,"Duelist (ร่าง 3)",7,265,4
+Rogue,hp+shop,9,,52,15,15,"Duelist (ร่าง 3)",7,175,4
+Rogue,hp+shop,9,,22,8,20,"Duelist (ร่าง 3)",7,255,4
+Rogue,hp+shop,9,,56,61,64,"Duelist (ร่าง 3)",7,315,4
+Rogue,hp+shop,7,3-2,53,43,,"Duelist (ร่าง 3)",5,147,4
+Rogue,hp+shop,9,,53,31,14,"Duelist (ร่าง 3)",7,297,4
+Rogue,hp+shop,9,,49,56,59,"Duelist (ร่าง 3)",7,239,4
+Rogue,hp+shop,9,,44,32,15,"Duelist (ร่าง 3)",7,349,4
+Rogue,hp+shop,9,,69,26,22,"Duelist (ร่าง 3)",7,217,4
+Rogue,hp+shop,9,,22,10,25,"Duelist (ร่าง 3)",7,235,4
+Rogue,hp+shop,9,,22,1,23,"Duelist (ร่าง 3)",7,195,4
+Rogue,hp+shop,9,,40,0,18,"Duelist (ร่าง 3)",7,147,4
+Rogue,hp+shop,9,,62,46,29,"Duelist (ร่าง 3)",7,367,4
+Rogue,hp+shop,9,,53,34,33,"Duelist (ร่าง 3)",7,307,4
+Rogue,hp+shop,7,3-2,54,34,,"Duelist (ร่าง 3)",5,187,4
+Rogue,hp+shop,7,3-2,42,21,,"Duelist (ร่าง 3)",5,109,4
+Rogue,hp+shop,9,,36,22,22,"Duelist (ร่าง 3)",7,235,4
+Rogue,hp+shop,9,,50,14,19,"Duelist (ร่าง 3)",7,145,4
+Rogue,hp+shop,9,,42,34,31,"Duelist (ร่าง 3)",7,379,4
+Rogue,hp+shop,9,,22,29,26,"Duelist (ร่าง 3)",7,315,4
+Rogue,hp+shop,9,,44,26,26,"Duelist (ร่าง 3)",7,277,4
+Rogue,hp+shop,9,,22,33,26,"Duelist (ร่าง 3)",7,325,4
+Rogue,hp+shop,9,,70,25,24,"Duelist (ร่าง 3)",7,401,4
+Rogue,hp+shop,9,,28,32,32,"Duelist (ร่าง 3)",7,257,4
+Rogue,hp+shop,6,3-1,30,17,,"Duelist (ร่าง 3)",4,139,4
+Rogue,hp+shop,9,,38,25,9,"Duelist (ร่าง 3)",7,315,4
+Rogue,hp+shop,9,,28,8,37,"Duelist (ร่าง 3)",7,257,4
+Rogue,hp+shop,9,,42,40,28,"Duelist (ร่าง 3)",7,225,4
+Rogue,hp+shop,9,,36,14,22,"Duelist (ร่าง 3)",7,367,4
+Rogue,hp+shop,9,,28,10,26,"Duelist (ร่าง 3)",7,195,4
+Rogue,hp+shop,9,,22,21,20,"Duelist (ร่าง 3)",7,285,4
+Rogue,hp+shop,9,,57,58,49,"Duelist (ร่าง 3)",7,277,4
+Rogue,hp+shop,9,,22,19,15,"Duelist (ร่าง 3)",7,229,4
+Rogue,hp+shop,9,,22,11,30,"Duelist (ร่าง 3)",7,257,4
+Rogue,hp+shop,9,,59,22,24,"Duelist (ร่าง 3)",7,277,4
+Rogue,hp+shop,9,,22,20,18,"Duelist (ร่าง 3)",7,289,4
+Rogue,hp+shop,9,,38,22,24,"Duelist (ร่าง 3)",7,165,4
+Rogue,hp+shop,9,,22,21,27,"Duelist (ร่าง 3)",7,195,4
+Rogue,hp+shop,9,,38,11,1,"Duelist (ร่าง 3)",7,385,4
+Rogue,hp+shop,9,,42,11,25,"Duelist (ร่าง 3)",7,255,4
+Rogue,hp+shop,9,,22,17,41,"Duelist (ร่าง 3)",7,235,4
+Rogue,hp+shop,9,,40,40,35,"Duelist (ร่าง 3)",7,265,4
+Rogue,hp+shop,9,,65,35,29,"Duelist (ร่าง 3)",7,319,4
+Rogue,hp+shop,7,3-2,45,7,,"Duelist (ร่าง 3)",5,117,4
+Rogue,hp+shop,5,2-3,42,0,,"Duelist (ร่าง 2)",3,72,4
+Rogue,hp+shop,9,,45,14,22,"Duelist (ร่าง 3)",7,329,4
+Rogue,hp+shop,9,,49,19,17,"Duelist (ร่าง 3)",7,225,4
+Rogue,hp+shop,9,,42,32,21,"Duelist (ร่าง 3)",7,349,4
+Rogue,hp+shop,7,3-2,22,17,,"Duelist (ร่าง 3)",5,181,4
+Rogue,hp+shop,9,,42,31,17,"Duelist (ร่าง 3)",7,289,4
+Rogue,hp+shop,9,,48,37,20,"Duelist (ร่าง 3)",7,359,4
+Rogue,hp+shop,9,,40,20,43,"Duelist (ร่าง 3)",7,169,4
+Rogue,hp+shop,9,,38,21,27,"Duelist (ร่าง 3)",7,259,4
+Rogue,hp+shop,9,,45,25,17,"Duelist (ร่าง 3)",7,247,4
+Rogue,hp+shop,6,3-1,48,20,,"Duelist (ร่าง 3)",4,109,4
+Rogue,hp+shop,9,,42,34,17,"Duelist (ร่าง 3)",7,367,4
+Rogue,hp+shop,9,,65,41,24,"Duelist (ร่าง 3)",7,367,4
+Rogue,hp+shop,5,2-3,38,0,,"Duelist (ร่าง 2)",3,102,4
+Rogue,hp+shop,9,,53,30,27,"Duelist (ร่าง 3)",7,259,4
+Rogue,hp+shop,6,3-1,45,18,,"Duelist (ร่าง 3)",4,19,4
+Rogue,hp+shop,9,,67,68,59,"Duelist (ร่าง 3)",7,337,4
+Rogue,hp+shop,9,,38,7,28,"Duelist (ร่าง 3)",7,197,4
+Rogue,hp+shop,9,,59,19,12,"Duelist (ร่าง 3)",7,229,4
+Rogue,hp+shop,9,,63,40,26,"Duelist (ร่าง 3)",7,367,4
+Rogue,hp+shop,9,,22,7,48,"Duelist (ร่าง 3)",7,195,4
+Rogue,hp+shop,9,,64,49,37,"Duelist (ร่าง 3)",7,175,4
+Rogue,hp+shop,9,,45,14,12,"Duelist (ร่าง 3)",7,295,4
+Rogue,hp+shop,9,,47,30,32,"Duelist (ร่าง 3)",7,307,4
+Rogue,hp+shop,9,,50,26,18,"Duelist (ร่าง 3)",7,277,4
+Rogue,hp+shop,9,,54,28,31,"Duelist (ร่าง 3)",7,267,4
+Rogue,hp+shop,9,,66,29,16,"Duelist (ร่าง 3)",7,319,4
+Rogue,hp+shop,9,,52,41,26,"Duelist (ร่าง 3)",7,325,4
+Rogue,hp+shop,9,,22,36,37,"Duelist (ร่าง 3)",7,225,4
+Rogue,hp+shop,9,,73,20,22,"Duelist (ร่าง 3)",7,307,4
+Rogue,hp+shop,7,3-2,38,18,,"Duelist (ร่าง 3)",5,181,4
+Rogue,hp+shop,5,2-3,36,0,,"Duelist (ร่าง 2)",3,42,4
+Rogue,hp+shop,7,3-2,56,31,,"Duelist (ร่าง 3)",5,187,4
+Rogue,hp+shop,9,,42,5,29,"Duelist (ร่าง 3)",7,217,4
+Rogue,hp+shop,9,,53,23,8,"Duelist (ร่าง 3)",7,349,4
+Rogue,hp+shop,7,3-2,22,5,,"Duelist (ร่าง 3)",5,117,4
+Rogue,hp+shop,9,,52,28,27,"Duelist (ร่าง 3)",7,205,4
+Rogue,hp+shop,9,,22,10,26,"Duelist (ร่าง 3)",7,187,4
+Rogue,hp+shop,9,,22,5,27,"Duelist (ร่าง 3)",7,165,4
+Rogue,hp+shop,9,,45,17,30,"Duelist (ร่าง 3)",7,265,4
+Rogue,hp+shop,9,,22,52,61,"Duelist (ร่าง 3)",6,273,4
+Rogue,hp+shop,7,3-2,22,35,,"Duelist (ร่าง 3)",5,109,4
+Rogue,hp+shop,5,2-3,33,0,,"Duelist (ร่าง 2)",3,132,4
+Rogue,hp+shop,5,2-3,22,0,,"Duelist (ร่าง 2)",3,84,4
+Rogue,hp+shop,7,3-2,38,21,,"Duelist (ร่าง 3)",5,139,4
+Rogue,hp+shop,9,,38,5,10,"Duelist (ร่าง 3)",6,213,4
+Rogue,hp+shop,9,,42,10,25,"Duelist (ร่าง 3)",7,247,4
+Rogue,hp+shop,9,,28,24,38,"Duelist (ร่าง 3)",7,225,4
+Rogue,hp+shop,9,,22,21,22,"Duelist (ร่าง 3)",6,213,4
+Rogue,hp+shop,7,3-2,38,30,,"Duelist (ร่าง 3)",5,181,4
+Rogue,hp+shop,9,,22,15,29,"Duelist (ร่าง 3)",7,225,4
+Rogue,spd+shop,9,,35,13,17,"Assassin (ร่าง 3)",7,389,4
+Rogue,spd+shop,9,,45,6,13,"Assassin (ร่าง 3)",7,297,4
+Rogue,spd+shop,9,,22,15,39,"Assassin (ร่าง 3)",6,273,4
+Rogue,spd+shop,9,,50,22,28,"Assassin (ร่าง 3)",7,307,4
+Rogue,spd+shop,8,3-3,38,9,0,"Assassin (ร่าง 3)",6,215,4
+Rogue,spd+shop,9,,60,19,28,"Assassin (ร่าง 3)",7,247,4
+Rogue,spd+shop,9,,46,26,22,"Assassin (ร่าง 3)",7,297,4
+Rogue,spd+shop,7,3-2,38,7,,"Assassin (ร่าง 3)",5,159,4
+Rogue,spd+shop,9,,38,29,35,"Assassin (ร่าง 3)",7,355,4
+Rogue,spd+shop,9,,60,29,39,"Assassin (ร่าง 3)",7,267,4
+Rogue,spd+shop,9,,38,10,33,"Assassin (ร่าง 3)",7,295,4
+Rogue,spd+shop,9,,22,24,16,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,33,9,22,"Assassin (ร่าง 3)",6,213,4
+Rogue,spd+shop,9,,65,28,16,"Assassin (ร่าง 3)",7,315,4
+Rogue,spd+shop,9,,38,19,10,"Assassin (ร่าง 3)",7,247,4
+Rogue,spd+shop,9,,28,22,32,"Assassin (ร่าง 3)",7,177,4
+Rogue,spd+shop,9,,38,7,32,"Assassin (ร่าง 3)",7,217,4
+Rogue,spd+shop,9,,22,10,41,"Assassin (ร่าง 3)",7,247,4
+Rogue,spd+shop,9,,53,11,44,"Assassin (ร่าง 3)",6,183,4
+Rogue,spd+shop,9,,67,24,36,"Assassin (ร่าง 3)",7,285,4
+Rogue,spd+shop,5,2-3,38,0,,"Assassin (ร่าง 2)",3,96,4
+Rogue,spd+shop,9,,53,35,19,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,28,18,27,"Assassin (ร่าง 3)",7,371,4
+Rogue,spd+shop,9,,38,29,37,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,9,,45,18,35,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,9,,22,16,20,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,62,29,1,"Assassin (ร่าง 3)",7,337,4
+Rogue,spd+shop,9,,42,5,17,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,22,2,41,"Assassin (ร่าง 3)",7,165,4
+Rogue,spd+shop,9,,44,23,20,"Assassin (ร่าง 3)",7,341,4
+Rogue,spd+shop,9,,22,18,25,"Assassin (ร่าง 3)",7,285,4
+Rogue,spd+shop,7,3-2,22,12,,"Assassin (ร่าง 3)",5,169,4
+Rogue,spd+shop,9,,36,10,19,"Assassin (ร่าง 3)",7,347,4
+Rogue,spd+shop,9,,49,48,38,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,5,2-3,28,0,,"Assassin (ร่าง 2)",3,114,4
+Rogue,spd+shop,9,,28,8,35,"Assassin (ร่าง 3)",6,243,4
+Rogue,spd+shop,9,,22,18,8,"Assassin (ร่าง 3)",7,229,4
+Rogue,spd+shop,9,,33,8,35,"Assassin (ร่าง 3)",7,295,4
+Rogue,spd+shop,9,,22,22,32,"Assassin (ร่าง 3)",7,235,4
+Rogue,spd+shop,9,,35,21,38,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,5,2-3,45,0,,"Assassin (ร่าง 2)",3,54,4
+Rogue,spd+shop,9,,28,37,45,"Assassin (ร่าง 3)",7,225,4
+Rogue,spd+shop,9,,56,8,41,"Assassin (ร่าง 3)",7,229,4
+Rogue,spd+shop,9,,60,28,14,"Assassin (ร่าง 3)",7,289,4
+Rogue,spd+shop,9,,45,23,13,"Assassin (ร่าง 3)",7,377,4
+Rogue,spd+shop,9,,36,3,6,"Assassin (ร่าง 3)",7,285,4
+Rogue,spd+shop,9,,64,7,40,"Assassin (ร่าง 3)",7,371,4
+Rogue,spd+shop,9,,44,8,8,"Assassin (ร่าง 3)",7,345,4
+Rogue,spd+shop,9,,22,18,34,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,9,,50,15,42,"Assassin (ร่าง 3)",7,285,4
+Rogue,spd+shop,9,,33,26,18,"Assassin (ร่าง 3)",7,265,4
+Rogue,spd+shop,9,,38,10,10,"Assassin (ร่าง 3)",7,295,4
+Rogue,spd+shop,9,,42,35,19,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,5,2-3,22,0,,"Assassin (ร่าง 2)",3,54,4
+Rogue,spd+shop,9,,38,8,11,"Assassin (ร่าง 3)",7,259,4
+Rogue,spd+shop,9,,22,6,45,"Assassin (ร่าง 3)",7,257,4
+Rogue,spd+shop,9,,22,13,22,"Assassin (ร่าง 3)",7,327,4
+Rogue,spd+shop,9,,44,18,45,"Assassin (ร่าง 3)",7,247,4
+Rogue,spd+shop,9,,75,41,60,"Assassin (ร่าง 3)",7,251,4
+Rogue,spd+shop,9,,38,34,34,"Assassin (ร่าง 3)",7,299,4
+Rogue,spd+shop,9,,41,9,41,"Assassin (ร่าง 3)",7,239,4
+Rogue,spd+shop,7,3-2,30,15,,"Assassin (ร่าง 3)",5,139,4
+Rogue,spd+shop,9,,38,7,34,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,36,12,11,"Assassin (ร่าง 3)",7,247,4
+Rogue,spd+shop,9,,53,24,41,"Assassin (ร่าง 3)",7,307,4
+Rogue,spd+shop,9,,22,13,22,"Assassin (ร่าง 3)",7,311,4
+Rogue,spd+shop,9,,38,32,4,"Assassin (ร่าง 3)",7,307,4
+Rogue,spd+shop,9,,56,11,24,"Assassin (ร่าง 3)",7,147,4
+Rogue,spd+shop,9,,52,22,13,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,7,3-2,22,3,,"Assassin (ร่าง 3)",5,177,4
+Rogue,spd+shop,9,,66,28,16,"Assassin (ร่าง 3)",7,285,4
+Rogue,spd+shop,9,,36,5,22,"Assassin (ร่าง 3)",7,239,4
+Rogue,spd+shop,9,,36,15,22,"Assassin (ร่าง 3)",7,295,4
+Rogue,spd+shop,9,,45,16,5,"Assassin (ร่าง 3)",7,345,4
+Rogue,spd+shop,9,,42,19,26,"Assassin (ร่าง 3)",7,377,4
+Rogue,spd+shop,9,,53,33,43,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,63,44,49,"Assassin (ร่าง 3)",7,325,4
+Rogue,spd+shop,9,,36,24,13,"Assassin (ร่าง 3)",7,315,4
+Rogue,spd+shop,9,,65,40,22,"Assassin (ร่าง 3)",7,329,4
+Rogue,spd+shop,9,,42,31,49,"Assassin (ร่าง 3)",7,217,4
+Rogue,spd+shop,9,,22,22,33,"Assassin (ร่าง 3)",7,205,4
+Rogue,spd+shop,9,,22,30,23,"Assassin (ร่าง 3)",7,289,4
+Rogue,spd+shop,9,,33,21,4,"Assassin (ร่าง 3)",7,379,4
+Rogue,spd+shop,9,,46,23,24,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,60,20,10,"Assassin (ร่าง 3)",7,359,4
+Rogue,spd+shop,9,,45,11,11,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,22,10,22,"Assassin (ร่าง 3)",7,287,4
+Rogue,spd+shop,9,,30,34,41,"Assassin (ร่าง 3)",7,259,4
+Rogue,spd+shop,9,,56,6,25,"Assassin (ร่าง 3)",7,367,4
+Rogue,spd+shop,9,,42,15,13,"Assassin (ร่าง 3)",7,235,4
+Rogue,spd+shop,9,,49,18,13,"Assassin (ร่าง 3)",7,285,4
+Rogue,spd+shop,9,,22,13,13,"Assassin (ร่าง 3)",7,195,4
+Rogue,spd+shop,9,,56,15,29,"Assassin (ร่าง 3)",7,269,4
+Rogue,spd+shop,9,,30,13,31,"Assassin (ร่าง 3)",7,277,4
+Rogue,spd+shop,9,,38,3,10,"Assassin (ร่าง 3)",7,295,4
+Rogue,spd+shop,9,,30,13,31,"Assassin (ร่าง 3)",7,367,4
+Rogue,spd+shop,9,,22,13,15,"Assassin (ร่าง 3)",7,187,4
+Rogue,spd+shop,9,,22,31,30,"Assassin (ร่าง 3)",7,259,4
+Rogue,spd+shop,5,2-3,22,0,,"Assassin (ร่าง 2)",3,54,4
+Rogue,spd+shop,9,,60,19,33,"Assassin (ร่าง 3)",7,347,4
+Rogue,mp+shop,9,,52,47,59,"Shadow (ร่าง 3)",7,349,4
+Rogue,mp+shop,9,,22,39,35,"Shadow (ร่าง 3)",7,345,4
+Rogue,mp+shop,7,3-2,45,46,,"Shadow (ร่าง 3)",5,159,4
+Rogue,mp+shop,9,,22,38,44,"Shadow (ร่าง 3)",7,217,4
+Rogue,mp+shop,9,,28,24,36,"Shadow (ร่าง 3)",7,297,4
+Rogue,mp+shop,9,,50,45,41,"Shadow (ร่าง 3)",7,359,4
+Rogue,mp+shop,9,,22,67,54,"Shadow (ร่าง 3)",7,289,4
+Rogue,mp+shop,9,,22,42,51,"Shadow (ร่าง 3)",7,187,4
+Rogue,mp+shop,9,,60,51,48,"Shadow (ร่าง 3)",7,239,4
+Rogue,mp+shop,7,3-2,22,36,,"Shadow (ร่าง 3)",5,169,4
+Rogue,mp+shop,7,3-2,38,42,,"Shadow (ร่าง 3)",5,135,4
+Rogue,mp+shop,9,,60,47,37,"Shadow (ร่าง 3)",7,319,4
+Rogue,mp+shop,7,3-2,38,34,,"Shadow (ร่าง 3)",5,109,4
+Rogue,mp+shop,7,3-2,44,47,,"Shadow (ร่าง 3)",5,117,4
+Rogue,mp+shop,9,,22,37,50,"Shadow (ร่าง 3)",7,285,4
+Rogue,mp+shop,9,,30,35,50,"Shadow (ร่าง 3)",6,183,4
+Rogue,mp+shop,6,3-1,22,24,,"Shadow (ร่าง 3)",4,127,4
+Rogue,mp+shop,9,,71,54,50,"Shadow (ร่าง 3)",7,255,4
+Rogue,mp+shop,9,,46,47,18,"Shadow (ร่าง 3)",7,357,4
+Rogue,mp+shop,9,,64,44,32,"Shadow (ร่าง 3)",7,359,4
+Rogue,mp+shop,9,,38,45,51,"Shadow (ร่าง 3)",7,327,4
+Rogue,mp+shop,7,3-2,22,42,,"Shadow (ร่าง 3)",5,181,4
+Rogue,mp+shop,9,,30,30,42,"Shadow (ร่าง 3)",7,205,4
+Rogue,mp+shop,9,,42,38,33,"Shadow (ร่าง 3)",7,367,4
+Rogue,mp+shop,9,,56,46,34,"Shadow (ร่าง 3)",7,265,4
+Rogue,mp+shop,9,,36,42,48,"Shadow (ร่าง 3)",7,357,4
+Rogue,mp+shop,9,,38,57,27,"Shadow (ร่าง 3)",7,337,4
+Rogue,mp+shop,9,,40,49,20,"Shadow (ร่าง 3)",7,285,4
+Rogue,mp+shop,9,,38,42,46,"Shadow (ร่าง 3)",7,277,4
+Rogue,mp+shop,9,,22,36,49,"Shadow (ร่าง 3)",7,265,4
+Rogue,mp+shop,9,,62,64,43,"Shadow (ร่าง 3)",7,371,4
+Rogue,mp+shop,9,,38,39,23,"Shadow (ร่าง 3)",7,367,4
+Rogue,mp+shop,9,,82,81,66,"Shadow (ร่าง 3)",7,329,4
+Rogue,mp+shop,9,,53,50,29,"Shadow (ร่าง 3)",7,277,4
+Rogue,mp+shop,7,3-2,38,64,,"Shadow (ร่าง 3)",5,199,4
+Rogue,mp+shop,9,,22,42,34,"Shadow (ร่าง 3)",7,257,4
+Rogue,mp+shop,9,,28,36,54,"Shadow (ร่าง 3)",7,367,4
+Rogue,mp+shop,9,,41,17,51,"Shadow (ร่าง 3)",6,183,4
+Rogue,mp+shop,9,,36,53,45,"Shadow (ร่าง 3)",7,337,4
+Rogue,mp+shop,9,,38,44,46,"Shadow (ร่าง 3)",7,297,4
+Rogue,mp+shop,9,,45,45,50,"Shadow (ร่าง 3)",7,187,4
+Rogue,mp+shop,9,,64,50,65,"Shadow (ร่าง 3)",7,289,4
+Rogue,mp+shop,9,,36,32,38,"Shadow (ร่าง 3)",7,307,4
+Rogue,mp+shop,9,,30,41,51,"Shadow (ร่าง 3)",7,337,4
+Rogue,mp+shop,9,,42,49,49,"Shadow (ร่าง 3)",7,247,4
+Rogue,mp+shop,9,,52,66,42,"Shadow (ร่าง 3)",7,315,4
+Rogue,mp+shop,9,,42,47,59,"Shadow (ร่าง 3)",7,317,4
+Rogue,mp+shop,9,,22,48,62,"Shadow (ร่าง 3)",7,257,4
+Rogue,mp+shop,7,3-2,41,38,,"Shadow (ร่าง 3)",5,105,4
+Rogue,mp+shop,9,,42,47,34,"Shadow (ร่าง 3)",7,327,4
+Rogue,mp+shop,9,,45,34,64,"Shadow (ร่าง 3)",7,195,4
+Rogue,mp+shop,9,,36,38,22,"Shadow (ร่าง 3)",7,255,4
+Rogue,mp+shop,9,,22,22,50,"Shadow (ร่าง 3)",6,213,4
+Rogue,mp+shop,7,3-2,55,46,,"Shadow (ร่าง 3)",5,151,4
+Rogue,mp+shop,9,,47,40,39,"Shadow (ร่าง 3)",7,225,4
+Rogue,mp+shop,9,,49,64,37,"Shadow (ร่าง 3)",7,319,4
+Rogue,mp+shop,9,,60,44,63,"Shadow (ร่าง 3)",7,221,4
+Rogue,mp+shop,9,,22,48,40,"Shadow (ร่าง 3)",6,333,4
+Rogue,mp+shop,9,,56,50,55,"Shadow (ร่าง 3)",7,341,4
+Rogue,mp+shop,9,,30,32,53,"Shadow (ร่าง 3)",7,337,4
+Rogue,mp+shop,9,,36,49,40,"Shadow (ร่าง 3)",7,387,4
+Rogue,mp+shop,9,,56,61,66,"Shadow (ร่าง 3)",7,237,4
+Rogue,mp+shop,9,,22,36,46,"Shadow (ร่าง 3)",7,367,4
+Rogue,mp+shop,9,,56,42,52,"Shadow (ร่าง 3)",7,255,4
+Rogue,mp+shop,9,,38,48,45,"Shadow (ร่าง 3)",7,345,4
+Rogue,mp+shop,9,,36,56,43,"Shadow (ร่าง 3)",7,229,4
+Rogue,mp+shop,9,,38,51,44,"Shadow (ร่าง 3)",7,319,4
+Rogue,mp+shop,9,,22,45,15,"Shadow (ร่าง 3)",7,325,4
+Rogue,mp+shop,9,,52,42,52,"Shadow (ร่าง 3)",7,237,4
+Rogue,mp+shop,9,,30,43,49,"Shadow (ร่าง 3)",7,285,4
+Rogue,mp+shop,9,,36,54,45,"Shadow (ร่าง 3)",7,205,4
+Rogue,mp+shop,7,3-2,41,31,,"Shadow (ร่าง 3)",5,237,4
+Rogue,mp+shop,9,,78,57,51,"Shadow (ร่าง 3)",7,311,4
+Rogue,mp+shop,7,3-2,28,44,,"Shadow (ร่าง 3)",5,99,4
+Rogue,mp+shop,9,,60,38,47,"Shadow (ร่าง 3)",7,277,4
+Rogue,mp+shop,9,,42,36,36,"Shadow (ร่าง 3)",7,315,4
+Rogue,mp+shop,9,,22,3,33,"Shadow (ร่าง 3)",7,297,4
+Rogue,mp+shop,9,,52,51,44,"Shadow (ร่าง 3)",7,267,4
+Rogue,mp+shop,6,3-1,22,34,,"Shadow (ร่าง 3)",4,109,4
+Rogue,mp+shop,9,,28,37,56,"Shadow (ร่าง 3)",6,183,4
+Rogue,mp+shop,9,,22,56,49,"Shadow (ร่าง 3)",7,295,4
+Rogue,mp+shop,9,,22,22,37,"Shadow (ร่าง 3)",7,345,4
+Rogue,mp+shop,9,,66,63,50,"Shadow (ร่าง 3)",7,265,4
+Rogue,mp+shop,6,3-1,22,36,,"Shadow (ร่าง 3)",4,67,4
+Rogue,mp+shop,9,,22,36,38,"Shadow (ร่าง 3)",7,225,4
+Rogue,mp+shop,7,3-2,46,46,,"Shadow (ร่าง 3)",5,219,4
+Rogue,mp+shop,9,,22,22,38,"Shadow (ร่าง 3)",7,389,4
+Rogue,mp+shop,7,3-2,22,45,,"Shadow (ร่าง 3)",5,177,4
+Rogue,mp+shop,9,,22,48,40,"Shadow (ร่าง 3)",7,265,4
+Rogue,mp+shop,9,,53,60,62,"Shadow (ร่าง 3)",7,277,4
+Rogue,mp+shop,9,,22,36,44,"Shadow (ร่าง 3)",7,265,4
+Rogue,mp+shop,9,,58,50,55,"Shadow (ร่าง 3)",7,255,4
+Rogue,mp+shop,9,,22,38,16,"Shadow (ร่าง 3)",7,265,4
+Rogue,mp+shop,9,,56,53,26,"Shadow (ร่าง 3)",7,377,4
+Rogue,mp+shop,7,3-2,52,40,,"Shadow (ร่าง 3)",5,207,4
+Rogue,mp+shop,7,3-2,28,44,,"Shadow (ร่าง 3)",5,169,4
+Rogue,mp+shop,9,,36,32,48,"Shadow (ร่าง 3)",7,179,4
+Rogue,mp+shop,7,3-2,67,65,,"Shadow (ร่าง 3)",5,159,4
+Rogue,mp+shop,9,,61,33,49,"Shadow (ร่าง 3)",7,251,4
+Rogue,mp+shop,9,,22,38,47,"Shadow (ร่าง 3)",7,247,4
+Rogue,random+shop,9,,78,82,59,"Shadow (ร่าง 3)",7,371,4
+Rogue,random+shop,9,,22,59,53,"Shadow (ร่าง 3)",7,277,4
+Rogue,random+shop,8,3-3,28,25,0,"Duelist (ร่าง 3)",6,279,4
+Rogue,random+shop,9,,57,28,21,"Assassin (ร่าง 3)",7,319,4
+Rogue,random+shop,9,,54,32,25,"Assassin (ร่าง 3)",7,229,4
+Rogue,random+shop,5,2-3,38,0,,"Assassin (ร่าง 2)",3,72,4
+Rogue,random+shop,9,,53,19,34,"Assassin (ร่าง 3)",7,259,4
+Rogue,random+shop,9,,28,25,38,"Duelist (ร่าง 3)",7,307,4
+Rogue,random+shop,9,,36,5,10,"Duelist (ร่าง 3)",7,267,4
+Rogue,random+shop,9,,38,64,38,"Shadow (ร่าง 3)",6,303,4
+Rogue,random+shop,7,3-2,35,11,,"Duelist (ร่าง 3)",5,229,4
+Rogue,random+shop,9,,63,42,45,"Shadow (ร่าง 3)",7,267,4
+Rogue,random+shop,7,3-2,28,38,,"Shadow (ร่าง 3)",5,147,4
+Rogue,random+shop,9,,38,34,13,"Assassin (ร่าง 3)",7,341,4
+Rogue,random+shop,9,,22,34,48,"Shadow (ร่าง 3)",7,239,4
+Rogue,random+shop,9,,56,35,38,"Assassin (ร่าง 3)",7,287,4
+Rogue,random+shop,9,,22,40,47,"Shadow (ร่าง 3)",7,297,4
+Rogue,random+shop,6,3-1,42,12,,"Duelist (ร่าง 3)",4,79,4
+Rogue,random+shop,7,3-2,49,15,,"Assassin (ร่าง 3)",5,147,4
+Rogue,random+shop,7,3-2,30,36,,"Shadow (ร่าง 3)",5,87,4
+Rogue,random+shop,5,2-3,22,0,,"Duelist (ร่าง 2)",3,102,4
+Rogue,random+shop,8,3-3,33,13,0,"Assassin (ร่าง 3)",6,245,4
+Rogue,random+shop,9,,63,26,8,"Duelist (ร่าง 3)",7,285,4
+Rogue,random+shop,5,2-3,22,0,,"Duelist (ร่าง 2)",3,114,4
+Rogue,random+shop,6,3-1,41,10,,"Duelist (ร่าง 3)",4,97,4
+Rogue,random+shop,9,,22,7,22,"Assassin (ร่าง 3)",7,239,4
+Rogue,random+shop,9,,28,39,84,"Shadow (ร่าง 3)",7,205,4
+Rogue,random+shop,9,,38,49,55,"Duelist (ร่าง 3)",7,337,4
+Rogue,random+shop,9,,36,21,17,"Duelist (ร่าง 3)",7,337,4
+Rogue,random+shop,9,,22,26,13,"Assassin (ร่าง 3)",7,265,4
+Rogue,random+shop,9,,22,42,39,"Shadow (ร่าง 3)",6,273,4
+Rogue,random+shop,9,,22,18,16,"Assassin (ร่าง 3)",7,145,4
+Rogue,random+shop,9,,38,23,8,"Assassin (ร่าง 3)",7,337,4
+Rogue,random+shop,9,,36,52,66,"Duelist (ร่าง 3)",6,303,4
+Rogue,random+shop,9,,38,28,28,"Assassin (ร่าง 3)",7,379,4
+Rogue,random+shop,9,,33,45,36,"Shadow (ร่าง 3)",7,359,4
+Rogue,random+shop,7,3-2,48,22,,"Assassin (ร่าง 3)",5,217,4
+Rogue,random+shop,7,3-2,22,24,,"Duelist (ร่าง 3)",5,199,4
+Rogue,random+shop,9,,45,33,32,"Duelist (ร่าง 3)",7,401,4
+Rogue,random+shop,9,,52,20,23,"Assassin (ร่าง 3)",7,377,4
+Rogue,random+shop,9,,36,17,17,"Assassin (ร่าง 3)",7,289,4
+Rogue,random+shop,9,,38,15,32,"Duelist (ร่าง 3)",6,183,4
+Rogue,random+shop,5,2-3,28,0,,"Assassin (ร่าง 2)",3,126,4
+Rogue,random+shop,9,,68,37,32,"Assassin (ร่าง 3)",7,255,4
+Rogue,random+shop,6,3-1,46,6,,"Duelist (ร่าง 3)",4,109,4
+Rogue,random+shop,9,,28,10,11,"Duelist (ร่าง 3)",7,307,4
+Rogue,random+shop,9,,38,12,15,"Assassin (ร่าง 3)",7,295,4
+Rogue,random+shop,9,,22,46,50,"Shadow (ร่าง 3)",7,337,4
+Rogue,random+shop,9,,46,21,8,"Assassin (ร่าง 3)",7,299,4
+Rogue,random+shop,9,,22,10,0,"Duelist (ร่าง 3)",7,295,4
+Rogue,random+shop,9,,38,28,39,"Shadow (ร่าง 3)",6,273,4
+Rogue,random+shop,7,3-2,49,19,,"Assassin (ร่าง 3)",5,177,4
+Rogue,random+shop,9,,22,13,8,"Assassin (ร่าง 3)",7,329,4
+Rogue,random+shop,7,3-2,22,32,,"Shadow (ร่าง 3)",5,207,4
+Rogue,random+shop,9,,51,37,27,"Assassin (ร่าง 3)",7,247,4
+Rogue,random+shop,9,,28,41,37,"Shadow (ร่าง 3)",7,247,4
+Rogue,random+shop,9,,36,5,12,"Assassin (ร่าง 3)",7,195,4
+Rogue,random+shop,9,,30,46,71,"Duelist (ร่าง 3)",7,239,4
+Rogue,random+shop,7,3-2,42,10,,"Assassin (ร่าง 3)",5,177,4
+Rogue,random+shop,9,,45,19,19,"Assassin (ร่าง 3)",7,195,4
+Rogue,random+shop,9,,28,46,64,"Shadow (ร่าง 3)",7,167,4
+Rogue,random+shop,9,,45,13,30,"Duelist (ร่าง 3)",7,265,4
+Rogue,random+shop,9,,22,26,2,"Assassin (ร่าง 3)",7,359,4
+Rogue,random+shop,8,3-3,36,24,0,"Duelist (ร่าง 3)",6,155,4
+Rogue,random+shop,9,,41,19,13,"Duelist (ร่าง 3)",7,209,4
+Rogue,random+shop,9,,36,34,29,"Assassin (ร่าง 3)",7,195,4
+Rogue,random+shop,6,3-1,45,45,,"Shadow (ร่าง 3)",4,121,4
+Rogue,random+shop,9,,38,57,49,"Shadow (ร่าง 3)",7,401,4
+Rogue,random+shop,9,,56,18,20,"Assassin (ร่าง 3)",7,367,4
+Rogue,random+shop,5,2-3,22,0,,"Assassin (ร่าง 2)",3,24,4
+Rogue,random+shop,7,3-2,38,40,,"Shadow (ร่าง 3)",5,99,4
+Rogue,random+shop,9,,36,24,20,"Assassin (ร่าง 3)",7,257,4
+Rogue,random+shop,9,,22,20,2,"Duelist (ร่าง 3)",7,295,4
+Rogue,random+shop,9,,56,19,7,"Duelist (ร่าง 3)",7,397,4
+Rogue,random+shop,9,,42,24,28,"Assassin (ร่าง 3)",7,311,4
+Rogue,random+shop,9,,41,25,12,"Duelist (ร่าง 3)",6,363,4
+Rogue,random+shop,9,,36,60,82,"Shadow (ร่าง 3)",7,277,4
+Rogue,random+shop,6,3-1,45,22,,"Duelist (ร่าง 3)",4,109,4
+Rogue,random+shop,9,,41,34,26,"Assassin (ร่าง 3)",7,289,4
+Rogue,random+shop,9,,56,24,3,"Duelist (ร่าง 3)",7,225,4
+Rogue,random+shop,5,2-3,22,0,,"Assassin (ร่าง 2)",3,54,4
+Rogue,random+shop,9,,36,18,21,"Assassin (ร่าง 3)",7,265,4
+Rogue,random+shop,7,3-2,45,21,,"Assassin (ร่าง 3)",5,199,4
+Rogue,random+shop,9,,58,43,21,"Assassin (ร่าง 3)",7,285,4
+Rogue,random+shop,7,3-2,22,16,,"Assassin (ร่าง 3)",5,277,4
+Rogue,random+shop,7,3-2,22,17,,"Duelist (ร่าง 3)",5,105,4
+Rogue,random+shop,9,,22,22,28,"Assassin (ร่าง 3)",7,329,4
+Rogue,random+shop,9,,58,18,32,"Duelist (ร่าง 3)",7,337,4
+Rogue,random+shop,9,,38,7,28,"Duelist (ร่าง 3)",7,277,4
+Rogue,random+shop,9,,58,50,50,"Shadow (ร่าง 3)",7,371,4
+Rogue,random+shop,7,3-2,22,14,,"Assassin (ร่าง 3)",5,147,4
+Rogue,random+shop,7,3-2,41,19,,"Assassin (ร่าง 3)",5,211,4
+Rogue,random+shop,9,,28,50,45,"Shadow (ร่าง 3)",7,337,4
+Rogue,random+shop,7,3-2,66,60,,"Duelist (ร่าง 3)",5,187,4
+Rogue,random+shop,9,,22,16,33,"Assassin (ร่าง 3)",6,213,4
+Rogue,random+shop,7,3-2,42,13,,"Duelist (ร่าง 3)",5,241,4
+Rogue,random+shop,9,,30,18,29,"Duelist (ร่าง 3)",7,265,4
+Rogue,random+shop,9,,52,49,50,"Shadow (ร่าง 3)",7,277,4
+Rogue,random+shop,9,,45,34,31,"Assassin (ร่าง 3)",7,337,4
+Rogue,random+shop,9,,63,65,51,"Shadow (ร่าง 3)",7,325,4

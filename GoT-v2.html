@@ -22,6 +22,7 @@
         .fx-lunge-down { animation: fx-lunge-down 0.25s ease; }
         .fx-ult { animation: fx-ult 0.6s ease; }
         .fx-dmg { position: absolute; left: 50%; top: 10%; pointer-events: none; font-weight: 800; font-size: 14px; text-shadow: 0 1px 2px #000, 0 0 4px #000; animation: fx-float 0.8s ease-out forwards; z-index: 5; }
+        .fx-od { top: 45%; font-size: 9px !important; letter-spacing: 0.05em; }
         /* ผลการต่อสู้กลางกระดาน (เจ้านาย 2026-12-07): Victory มีพลุ · Defeat มีกะโหลกกับออร่าแดง */
         @keyframes fx-pop { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
         @keyframes fx-spark { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); } }
@@ -162,7 +163,8 @@
                         <div class="font-semibold text-slate-400 mb-1">สเตตัส <span class="font-normal text-slate-500">(ในวงเล็บ = จากอุปกรณ์ · <span class="text-emerald-300">สีเขียว</span> = ถ้ายืนยันแต้มที่เลือกไว้)</span></div>
                         <div class="flex justify-between"><span>ATK (พลังโจมตี)</span><span><span id="prep-stat-atk" class="font-bold text-red-400">0</span><span id="prep-stat-atk-new" class="ml-1 font-bold text-emerald-300"></span></span></div>
                         <div class="flex justify-between"><span>DEF (พลังป้องกัน)</span><span id="prep-stat-def" class="font-bold text-blue-400">0</span></div>
-                        <div class="flex justify-between"><span>SPD (ความเร็ว)</span><span id="prep-stat-spd" class="font-bold text-green-400">0</span></div>
+                        <div class="flex justify-between"><span>SPD (ความเร็ว)</span><span><span id="prep-stat-spd" class="font-bold text-green-400">0</span><span id="prep-stat-spd-new" class="ml-1 font-bold text-emerald-300"></span></span></div>
+                        <div id="prep-stat-extra" class="text-[10px] text-slate-400"></div>
                         <div class="flex justify-between"><span>HP Max (พลังชีวิต)</span><span><span id="prep-stat-hp" class="font-bold text-amber-400">0</span><span id="prep-stat-hp-new" class="ml-1 font-bold text-emerald-300"></span></span></div>
                         <div class="flex justify-between"><span>MP Max (มานา)</span><span><span id="prep-stat-mp" class="font-bold text-sky-400">0</span><span id="prep-stat-mp-new" class="ml-1 font-bold text-emerald-300"></span></span></div>
                     </div>
@@ -173,12 +175,13 @@
                         <div id="prep-evo-note" class="text-[10px] text-slate-400"></div>
                     </div>
                     <div id="prep-points" class="bg-slate-900/60 p-3 rounded-lg text-xs space-y-1 border border-slate-800">
-                        <!-- C3: ใส่แต้มอิสระ (ATK / HP / MP เท่านั้น) · เลือกแต้มก่อน แล้วกด "ยืนยันการอัปเกรด" จึงมีผลจริง -->
+                        <!-- C3: ใส่แต้มอิสระ (ATK / HP / SPD / MP เท่านั้น) · เลือกแต้มก่อน แล้วกด "ยืนยันการอัปเกรด" จึงมีผลจริง -->
                         <div class="flex justify-between font-semibold text-slate-400"><span>แต้มอิสระที่ยังเลือกได้:</span><span id="free-points" class="text-amber-300">0</span></div>
                         <div class="text-[10px] text-slate-500">key stat ของ Class: <span id="key-stat">-</span> (+3 แต้มอัตโนมัติทุกเลเวล)</div>
                         <div class="flex gap-1 pt-1">
                             <button id="btn-pt-atk" onclick="stagePoint('atk')" class="flex-1 py-1 bg-red-900/60 hover:bg-red-800 rounded disabled:opacity-40">+ATK</button>
                             <button id="btn-pt-hp" onclick="stagePoint('hp')" class="flex-1 py-1 bg-amber-900/60 hover:bg-amber-800 rounded disabled:opacity-40">+HP</button>
+                            <button id="btn-pt-spd" onclick="stagePoint('spd')" class="flex-1 py-1 bg-green-900/60 hover:bg-green-800 rounded disabled:opacity-40">+SPD</button>
                             <button id="btn-pt-mp" onclick="stagePoint('mp')" class="flex-1 py-1 bg-sky-900/60 hover:bg-sky-800 rounded disabled:opacity-40">+MP</button>
                         </div>
                         <div id="prep-pending" class="text-[10px] text-emerald-300"></div>
@@ -717,10 +720,13 @@
 
         // คืน key ของอาชีพ Lv2 (เช่น 'WuxiaHero') จากสาย Lv1 และแต้มที่ใส่ — ฟังก์ชันล้วน ทดสอบได้
         function pickEvolution(classGroup, points) {
-            const pts = { atk: points.atk || 0, hp: points.hp || 0, mp: points.mp || 0 };
-            const total = pts.atk + pts.hp + pts.mp;
+            // สเตตัสที่ตัดสินร่าง = EVOLUTION.TIE_ORDER (เจ้านาย 2026-12-07: ยังเป็น ATK / HP / MP · SPD ไม่นับ)
+            const pts = {};
+            EVOLUTION.TIE_ORDER.forEach(k => { pts[k] = points[k] || 0; });
+            const total = EVOLUTION.TIE_ORDER.reduce((a, k) => a + pts[k], 0);
+            const [h1, h2] = EVOLUTION.HYBRID_STATS || ['atk', 'mp'];
             if (classGroup === 'Warrior' && total > 0
-                && pts.atk / total >= EVOLUTION.HYBRID_MIN && pts.mp / total >= EVOLUTION.HYBRID_MIN) {
+                && (pts[h1] || 0) / total >= EVOLUTION.HYBRID_MIN && (pts[h2] || 0) / total >= EVOLUTION.HYBRID_MIN) {
                 return 'WuxiaHero';
             }
             let best = EVOLUTION.TIE_ORDER[0];
@@ -738,10 +744,12 @@
             const zero = () => ({ atk: 0, def: 0, spd: 0, hp: 0, mp: 0 });
             const items = zero(), passive = zero(), points = zero();
             // C2/C3: แต้มจาก key stat + แต้มที่ผู้เล่นใส่ แปลงเป็นสเตตัส
-            LEVEL_UP.POINT_STATS.forEach(k => {
+            // (นับทุกสเตตัสที่มี POINT_VALUE เพื่อให้แต้ม key stat ของสเตตัสที่ไม่มีปุ่มแล้วยังมีผล)
+            Object.keys(LEVEL_UP.POINT_VALUE).forEach(k => {
                 const n = ((player.points && player.points[k]) || 0) + ((player.keyPoints && player.keyPoints[k]) || 0);
                 points[k] = n * LEVEL_UP.POINT_VALUE[k];
             });
+            const hpPoints = ((player.points && player.points.hp) || 0) + ((player.keyPoints && player.keyPoints.hp) || 0);
             // C4: นับเฉพาะอุปกรณ์ที่สวมอยู่ (ของในกระเป๋าไม่มีผล)
             Object.values(player.equipment || {}).forEach(i => {
                 if (i) STAT_KEYS.forEach(k => { items[k] += i[k] || 0; });
@@ -761,6 +769,7 @@
             });
             const total = {};
             STAT_KEYS.forEach(k => { total[k] = (player.base[k] || 0) + points[k] + passive[k] + items[k]; });
+            total.spd = Math.round(total.spd * 10) / 10;   // SPD +0.5 ต่อแต้ม
             return {
                 name: player.name,
                 avatar: player.avatar,
@@ -768,6 +777,10 @@
                 baseDefPct: player.base.def + passive.def, // ส่วนที่เป็น %
                 equipDef: items.def,                       // ส่วนที่หักตรงๆ
                 provoke: PROVOKE_BASE[player.classGroup] != null ? PROVOKE_BASE[player.classGroup] : 100,
+                // เจ้านาย 2026-12-07: แต้ม HP ฟื้น HP ต่อวินาทีจำลอง · MP ลดคูลดาวน์สกิล · SPD เกินเพดานเป็นดาเมจ Overdrive
+                hpRegen: hpPoints * (LEVEL_UP.HP_REGEN_PER_POINT || 0),
+                cdr: cdrOf(total.mp),
+                overdrive: overdriveOf(total.spd),
                 base: { ...player.base },
                 items,
                 passive,
@@ -831,8 +844,20 @@
         // คืน: { winner: 'player'|'enemy'|'draw', win, time (วินาทีจำลอง), playerHp, enemyHp,
         //        playerMaxHp, enemyMaxHp, turns, events: [...] }
         // D2: SPD สูง = ลงมือถี่ขึ้น (K ÷ SPD) ไม่มี SPD = ใช้ TURN_INTERVAL
+        // เจ้านาย 2026-12-07: ลงมือได้เร็วสุด 1 ครั้งต่อ MIN_ACTION_INTERVAL วินาทีจำลอง (แอนิเมชันอ่านออก ระบบไม่หนัก)
         function actionInterval(spd, rules = BATTLE_RULES) {
-            return spd > 0 ? rules.SPD_K / spd : rules.TURN_INTERVAL;
+            return spd > 0 ? Math.max(rules.MIN_ACTION_INTERVAL || 0, rules.SPD_K / spd) : rules.TURN_INTERVAL;
+        }
+        // Overdrive (ชื่อเจ้านายเลือก 2026-12-07): SPD ที่เกินเพดานแปลงเป็นดาเมจเพิ่มทุกครั้งที่ตี (ไม่ใช่คริแบบสุ่ม)
+        // โบนัส = (ความถี่ที่ SPD ทำได้ ÷ ความถี่เพดาน − 1) × OVERDRIVE_RATE · เช่น SPD 15 (K 10, เพดาน 1 วิ) = 50% เกิน × 0.5 = +25%
+        function overdriveOf(spd, rules = BATTLE_RULES) {
+            const cap = rules.MIN_ACTION_INTERVAL || 0;
+            if (!(spd > 0) || !cap) return 0;
+            return Math.round(Math.max(0, spd * cap / rules.SPD_K - 1) * (rules.OVERDRIVE_RATE || 0) * 1000) / 1000;
+        }
+        // ลดคูลดาวน์จาก MP: CDR_PER_MP ต่อ 1 MP สูงสุด CDR_MAX
+        function cdrOf(mp, rules = BATTLE_RULES) {
+            return Math.min(rules.CDR_MAX || 0, Math.max(0, (mp || 0) * (rules.CDR_PER_MP || 0)));
         }
 
         function simulateBattle(playerStats, enemyStats, opts = {}) {
@@ -855,6 +880,8 @@
                 gauge: 0,
                 // D6: MP เริ่มเต็ม ใช้ตาม mpUse ของสกิล ฟื้นตามเวลา
                 maxMp: st.mp || 0, mp: st.mp || 0, mpAt: 0,
+                regen: st.hpRegen || 0, hpAt: 0, regenAcc: 0, cdr: cdrOf(st.mp, rules),
+                od: overdriveOf(st.spd, rules),
                 interval: actionInterval(st.spd, rules), next: actionInterval(st.spd, rules)
             });
             const p = buildSide(playerStats, 'player', true);
@@ -866,7 +893,7 @@
             const es = foeSrc.map((m, i) => ({
                 side: i ? `enemy${i}` : 'enemy', isFoe: true, name: m.name, atk: m.atk,
                 baseDefPct: m.def, equipDef: m.equipDef || 0,
-                maxHp: m.hp, hp: m.hp, hits: 0, spec: m.status || null, immune: m.immune || [],
+                maxHp: m.hp, hp: m.hp, hits: 0, spec: m.status || null, immune: m.immune || [], od: overdriveOf(m.spd, rules),
                 interval: actionInterval(m.spd, rules), next: actionInterval(m.spd, rules)
             }));
             const e = es[0];
@@ -944,6 +971,13 @@
                     // D6: ฟื้น MP ตามเวลาที่ผ่านไปตั้งแต่ครั้งก่อน แล้วใช้ได้เฉพาะสกิลที่ MP พอ
                     actor.mp = Math.min(actor.maxMp, actor.mp + actor.maxMp * rules.MP_REGEN_RATE * (t - actor.mpAt));
                     actor.mpAt = t;
+                    // ฟื้น HP จากแต้ม HP (สะสมเศษไว้ เพิ่มเป็นจำนวนเต็ม)
+                    if (actor.regen && actor.hp < actor.maxHp) {
+                        actor.regenAcc += actor.maxHp * actor.regen * (t - actor.hpAt);
+                        const heal = Math.floor(actor.regenAcc);
+                        if (heal > 0) { actor.hp = Math.min(actor.maxHp, actor.hp + heal); actor.regenAcc -= heal; }
+                    }
+                    actor.hpAt = t;
                     const slot = actor.order.find(i => (actor.cdReady[i] || 0) <= t && actor.mp >= (actor.skills[i].mpUse || 0) && !(actor.skills[i].summon && (actor !== p || (p.summon && p.summon.hp > 0) || !SUMMON_DB[actor.skills[i].summon] || 1 + allies.length + 1 > (rules.TEAM_MAX || 3))));
                     let power = actor.atk;
                     if (actor.ult && actor.gauge >= actor.ult.gauge) {
@@ -956,7 +990,7 @@
                         const sk = actor.skills[slot];
                         action = sk.name;
                         power = actor.atk + sk.dmg;
-                        actor.cdReady[slot] = t + sk.cd;
+                        actor.cdReady[slot] = t + Math.round(sk.cd * (1 - (actor.cdr || 0)) * 100) / 100;
                         actor.mp -= sk.mpUse || 0;
                         spec = sk.status || null;
                         if (sk.summon) summonId = sk.summon;
@@ -986,8 +1020,9 @@
                     if (target === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
                     spec = actor.spec;
                 }
+                if (actor.od > 0) dmg = Math.round(dmg * (1 + actor.od));   // Overdrive
                 target.hp -= dmg;
-                emit({ turn: turns, actor: actor.side, actorName: actor.name, targetName: target.name, targetSide: target.side,
+                emit({ turn: turns, od: actor.od > 0 ? actor.od : 0, actorHp: actor.isFoe ? undefined : Math.max(0, actor.hp), actor: actor.side, actorName: actor.name, targetName: target.name, targetSide: target.side,
                        action, dmg, targetHp: Math.max(0, target.hp), ult: isUlt,
                        gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null,
                        mp: Math.floor(actor.mp), maxMp: actor.maxMp });
@@ -996,7 +1031,7 @@
                     const d = SUMMON_DB[summonId], iv = actionInterval(d.spd, rules);
                     const sm = { side: 'sum', name: d.name, avatar: d.avatar, atk: d.atk, provoke: d.provoke != null ? d.provoke : 100, baseDefPct: d.def || 0, equipDef: 0,
                         maxHp: d.hp, hp: d.hp, order: [], skills: [], cdReady: {}, ult: null, gauge: 0, maxMp: 0, mp: 0, mpAt: 0,
-                        interval: iv, next: t + iv, until: t + (d.duration || 10), spec: d.status || null, status: {}, deathStacks: 0, immune: [] };
+                        interval: iv, next: t + iv, until: t + (d.duration || 10), spec: d.status || null, status: {}, deathStacks: 0, immune: [], od: overdriveOf(d.spd, rules) };
                     p.summon = sm; all.splice(all.indexOf(es[0]), 0, sm);   // ก่อนศัตรู: ลำดับเสมอเหมือน Companion
                     emit({ kind: 'summon', targetSide: 'sum', name: d.name, avatar: d.avatar, hp: d.hp, maxHp: d.hp, until: sm.until });
                 }
@@ -1066,8 +1101,8 @@
                 evolutions: 0, // งาน A6
                 line: null,    // สายวิวัฒนาการ (Berserker/Paladin/Shadow ตามกติกาเดิม)
                 base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp, mp: c.mp },
-                points: { atk: 0, hp: 0, mp: 0 },    // C3: แต้มที่ผู้เล่นใส่เอง (ติดตัวหลังวิวัฒนาการ)
-                keyPoints: { atk: 0, hp: 0, mp: 0 }, // C2: แต้ม key stat ที่ได้อัตโนมัติ
+                points: { atk: 0, hp: 0, spd: 0, mp: 0 },    // C3: แต้มที่ผู้เล่นใส่เอง (ติดตัวหลังวิวัฒนาการ)
+                keyPoints: { atk: 0, hp: 0, spd: 0, mp: 0 }, // C2: แต้ม key stat ที่ได้อัตโนมัติ
                 freePoints: 0,
                 skills: [c.skill, null, null, null], // เก็บเป็น id: [ทั่วไป 1, ทั่วไป 2, ช่อง 3, Ultimate]
                 skillMerge: [0, 0, 0, 0],            // ระดับการรวมสกิลต่อช่อง (× 1.2 ต่อระดับ)
@@ -1115,7 +1150,7 @@
             document.getElementById('stat-atk').innerText = `${s.atk} (+${s.items.atk})`;
             // Q8: DEF = base DEF% + DEF จากไอเทม (หักตรง)
             document.getElementById('stat-def').innerText = `${s.baseDefPct}% (+${s.equipDef})`;
-            document.getElementById('stat-spd').innerText = s.spd;
+            document.getElementById('stat-spd').innerText = `${s.spd}${s.overdrive ? ` ⚡+${Math.round(s.overdrive * 100)}%` : ''}`;
             document.getElementById('stat-hp').innerText = `${s.hp} (+${s.items.hp})`;
             document.getElementById('stat-mp').innerText = s.mp;
 
@@ -1132,10 +1167,10 @@
             document.getElementById('btn-pt-reset').disabled = pendTotal === 0 || gameState.inBattle;
             document.getElementById('prep-pending').innerText = pendTotal
                 ? `รอยืนยัน: ${LEVEL_UP.POINT_STATS.map(k => `${k.toUpperCase()} +${pend[k]}`).join(' · ')} (ยังไม่มีผลจนกว่าจะกด "ยืนยันการอัปเกรด")`
-                : (p.freePoints > 0 ? 'กด +ATK / +HP / +MP เพื่อเลือกแต้ม ดูผลก่อน แล้วกด "ยืนยันการอัปเกรด"' : '');
+                : (p.freePoints > 0 ? 'กด +ATK / +HP / +SPD / +MP เพื่อเลือกแต้ม ดูผลก่อน แล้วกด "ยืนยันการอัปเกรด"' : '');
             // ทำนายสเตตัสและคลาสถัดไปถ้ายืนยันแต้มที่เลือกไว้
             const ps = pendTotal ? computeStats({ ...p, points: pointsWithPending() }) : s;
-            ['atk', 'hp', 'mp'].forEach(k => {
+            ['atk', 'hp', 'spd', 'mp'].forEach(k => {
                 document.getElementById(`prep-stat-${k}-new`).innerText = pendTotal && ps[k] !== s[k] ? `→ ${ps[k]}` : '';
             });
             const evo = evolutionPreview(pointsWithPending()), evoNow = evolutionPreview(p.points);
@@ -1171,6 +1206,7 @@
             document.getElementById('prep-stat-spd').innerText = `${s.spd}${plus(it.spd)}`;
             document.getElementById('prep-stat-hp').innerText = `${s.hp}${plus(it.hp)}`;
             document.getElementById('prep-stat-mp').innerText = `${s.mp}${plus(it.mp)}`;
+            document.getElementById('prep-stat-extra').innerText = statExtraText(s);
             prepTab(gameState.prepTab === 'comp' && !gameState.companions.length ? 'char' : (gameState.prepTab || 'char'));
 
             updateInventoryUI();
@@ -1283,7 +1319,7 @@
                 const note = pend ? `\n(มี ${pend} แต้มที่เลือกไว้ แต่ยังไม่ได้กด "ยืนยันการอัปเกรด" จึงยังไม่มีผล)` : '';
                 const msg = won
                     ? `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้${note}\nแต้มที่ใส่จะเป็นตัวกำหนดร่างวิวัฒนาการใหม่ของคุณ\nต้องการวิวัฒนาการโดยไม่ใช้แต้มที่เหลือหรือไม่?`
-                    : `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้${note}\nแต้มช่วยเพิ่ม ATK / HP / MP ให้แข็งแกร่งขึ้น\nต้องการเริ่มสู้โดยไม่ใช้แต้มที่เหลือหรือไม่?`;
+                    : `ยังมีแต้มอัปเกรดเหลือ ${p.freePoints} แต้ม ที่ยังไม่ได้ใช้${note}\nแต้มช่วยเพิ่ม ATK / HP / SPD / MP ให้แข็งแกร่งขึ้น\nต้องการเริ่มสู้โดยไม่ใช้แต้มที่เหลือหรือไม่?`;
                 confirmDialog(msg, go);
                 return;
             }
@@ -1343,6 +1379,15 @@
         const STATUS_LOG = { sleep: 'หลับ', poison: 'พิษ', burn: 'ไหม้', frost: 'แช่แข็ง (ช้าลง)', death: 'Death' };
         // ---- เอฟเฟกต์การต่อสู้ (CSS ล้วน): ผู้โจมตีพุ่ง · เป้าสั่น+แวบแดง · ตัวเลขดาเมจลอย · Ultimate มีแสงทอง ----
         const FX = { ON: true, DMG_MS: 800, CLASS_MS: 600 };
+        const OVERDRIVE_LABEL = 'OVERDRIVE';   // ชื่อ: เจ้านายเลือก 2026-12-07
+        // บรรทัดสรุปผลพิเศษของสเตตัส (Overdrive / ลดคูลดาวน์ / ฟื้น HP) ใต้สเตตัสในแท็บตัวละคร
+        function statExtraText(s) {
+            const parts = [];
+            parts.push(s.overdrive ? `⚡ Overdrive +${Math.round(s.overdrive * 100)}% ดาเมจ (SPD เกิน ${BATTLE_RULES.SPD_K / (BATTLE_RULES.MIN_ACTION_INTERVAL || 1)})` : `⚡ SPD เกิน ${BATTLE_RULES.SPD_K / (BATTLE_RULES.MIN_ACTION_INTERVAL || 1)} = ดาเมจ Overdrive`);
+            parts.push(`⏱️ CD −${Math.round((s.cdr || 0) * 1000) / 10}% (จาก MP)`);
+            parts.push(`💚 ฟื้น HP ${Math.round((s.hpRegen || 0) * 10000) / 100}%/วิ (จากแต้ม HP)`);
+            return parts.join(' · ');
+        }
         function fxPlay(el, cls) {
             if (!el) return;
             el.classList.remove(cls);
@@ -1365,6 +1410,13 @@
             num.style && (num.style.fontSize = ev.ult ? '20px' : skill ? '16px' : '14px');
             num.innerText = `-${ev.dmg}${ev.ult ? '!' : ''}`;
             if (target) target.appendChild(num);
+            if (ev.od > 0 && target) {   // Overdrive: ป้ายเล็กใต้ตัวเลขดาเมจ
+                const tag = document.createElement('div');
+                tag.className = 'fx-dmg fx-od text-amber-300';
+                tag.innerText = `⚡${OVERDRIVE_LABEL} +${Math.round(ev.od * 100)}%`;
+                target.appendChild(tag);
+                setTimeout(() => tag.remove && tag.remove(), FX.DMG_MS);
+            }
             setTimeout(() => num.remove && num.remove(), FX.DMG_MS);
         }
 
@@ -1489,6 +1541,7 @@
                     if (gameState.hpView) {
                         const ts = ev.targetSide || (ev.actor === 'player' ? 'enemy' : 'player');
                         viewSetHp(gameState.hpView, ts, ev.targetHp);
+                        if (ev.actorHp !== undefined) viewSetHp(gameState.hpView, ev.actor, ev.actorHp);   // ฟื้น HP จากแต้ม HP
                         updateBoard();
                     }
                     fxHit(ev); paintStatus();
@@ -1497,7 +1550,7 @@
                         log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
                     } else if (!isFoeSide(ev.actor)) {
                         const m = ev.maxMp ? ` [MP ${ev.mp}/${ev.maxMp}]` : '';
-                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}${m}`);
+                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg${ev.od ? ` (⚡${OVERDRIVE_LABEL} +${Math.round(ev.od * 100)}%)` : ''} (เหลือ HP: ${ev.targetHp})${g}${m}`);
                     } else {
                         log(`Turn ${ev.turn}: ${ev.actorName} โจมตีกลับใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
                     }
@@ -1558,7 +1611,7 @@
                 const dead = c.dead ? `<div class="p-2 bg-red-950/50 border border-red-800 rounded flex items-center justify-between gap-2"><span class="text-red-300">💀 ตายแล้ว ไม่ลงสนามจนกว่าจะชุบ</span><button ${gameState.inBattle || gameState.gold < rc ? 'disabled' : ''} onclick="reviveCompanion(${i})" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded disabled:opacity-40">✨ ชุบ (${rc}G)</button></div>` : '';
                 return `<div class="space-y-2 ${i ? 'border-t border-slate-700 pt-3' : ''}"><div class="flex items-center gap-3"><span class="text-3xl">${c.avatar}</span><div><div class="font-bold text-amber-300 text-sm">Companion ${i + 1}: ${c.name}</div><div class="text-slate-400">${c.classGroup} · LV ${c.lvl} · EXP ${c.exp}/${PROGRESSION.EXP_PER_LEVEL}</div></div></div>${dead}
                 <div class="text-slate-200">ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp} · 🎯 Provoke ${s.provoke}</div>
-                <div><div class="text-slate-400 mb-1">⭐ แต้มอิสระ <b class="text-emerald-300">${c.freePoints}</b> <span class="text-slate-500">(ใส่แล้ว ATK ${c.points.atk} · HP ${c.points.hp} · MP ${c.points.mp} · ใส่แล้วมีผลทันที)</span></div><div class="flex gap-1">${LEVEL_UP.POINT_STATS.map(pts).join('')}</div></div>
+                <div><div class="text-slate-400 mb-1">⭐ แต้มอิสระ <b class="text-emerald-300">${c.freePoints}</b> <span class="text-slate-500">(ใส่แล้ว ATK ${c.points.atk} · HP ${c.points.hp} · SPD ${c.points.spd || 0} · MP ${c.points.mp} · ใส่แล้วมีผลทันที)</span></div><div class="flex gap-1">${LEVEL_UP.POINT_STATS.map(pts).join('')}</div></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${slots}</div>
                 <div class="p-2 bg-slate-800 border border-slate-700 rounded">📘 สกิล (1 ช่อง): ${sk ? `<b data-skill="${sk.id}" class="cursor-help ${rankClass(skillRank(sk.id))}">${sk.name}${sk.merge ? ` +${sk.merge}` : ''}</b>` : '<span class="text-slate-500">- ว่าง -</span>'}</div>
                 <div class="text-slate-300">🧬 ${evo}</div></div>`;
@@ -1597,15 +1650,15 @@
             });
         }
 
-        // ---- C3: ใส่แต้มอิสระทีละ 1 แต้ม (ATK/HP/MP เท่านั้น, ห้ามเกินแต้มที่มี, ห้ามระหว่างสู้) ----
+        // ---- C3: ใส่แต้มอิสระทีละ 1 แต้ม (ATK/HP/SPD/MP เท่านั้น, ห้ามเกินแต้มที่มี, ห้ามระหว่างสู้) ----
         // UX (เจ้านาย 2026-12-07): เลือกแต้มก่อน (ยังไม่มีผล) → เห็นสเตตัส/คลาสถัดไปที่จะได้ → กด "ยืนยันการอัปเกรด" จึงใช้แต้มจริง
         // assignPoint ด้านล่างยังใช้ใส่แต้มทันทีได้ (บอททดสอบ/runner ใช้)
         function getPending() {
-            if (!gameState.pending) gameState.pending = { atk: 0, hp: 0, mp: 0 };
+            if (!gameState.pending) gameState.pending = { atk: 0, hp: 0, spd: 0, mp: 0 };
             return gameState.pending;
         }
         function pendingTotal() { const pd = getPending(); return LEVEL_UP.POINT_STATS.reduce((a, k) => a + (pd[k] || 0), 0); }
-        function clearPending() { gameState.pending = { atk: 0, hp: 0, mp: 0 }; }
+        function clearPending() { gameState.pending = { atk: 0, hp: 0, spd: 0, mp: 0 }; }
         // แต้มที่เลือกไว้เกินแต้มที่มี (เช่น แต้มอิสระลดลงจากการใส่ทันที) ให้ตัดส่วนเกินออก
         function normalizePending() {
             const p = gameState.player, pd = getPending();
@@ -1886,7 +1939,7 @@
                 classGroup: className, name: c.name, avatar: c.avatar,
                 lvl: 1, exp: 0, totalExp: 0, evolutions: 0, line: null,
                 base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp, mp: c.mp },
-                points: { atk: 0, hp: 0, mp: 0 }, keyPoints: { atk: 0, hp: 0, mp: 0 }, freePoints: 0,
+                points: { atk: 0, hp: 0, spd: 0, mp: 0 }, keyPoints: { atk: 0, hp: 0, spd: 0, mp: 0 }, freePoints: 0,
                 skills: [null, null, null, null], skillMerge: [0, 0, 0, 0], skillOrder: [0, 1, 2],
                 equipment: { weapon: null, body: null, hands: null, shoes: null, ring: null, necklace: null }
             };
@@ -2132,13 +2185,13 @@
         const HELP_STEPS = [
             ['⚔️ เป้าหมาย', 'ชนะ 9 ด่าน (3 Phase × 3 ด่าน) ด่านสุดท้ายของแต่ละ Phase คือบอส ชนะครบแล้วเข้ารอบ Tournament'],
             ['🛠️ หน้าเตรียมตัว', 'ขึ้นก่อนทุกด่าน การต่อสู้เป็นแบบอัตโนมัติ และเปลี่ยนอะไรระหว่างสู้ไม่ได้ จึงต้องจัดให้พร้อมก่อนกด "เริ่มสู้"'],
-            ['👤 แท็บตัวละคร', 'ดูสเตตัส เลือกแต้มอัปเกรด (ATK / HP / MP) แล้วกด "ยืนยัน" ใส่หรือถอดอุปกรณ์ 6 ช่อง และดูว่าจะวิวัฒนาการเป็นคลาสอะไร'],
+            ['👤 แท็บตัวละคร', 'ดูสเตตัส เลือกแต้มอัปเกรด (ATK / HP / SPD / MP) แล้วกด "ยืนยัน" ใส่หรือถอดอุปกรณ์ 6 ช่อง และดูว่าจะวิวัฒนาการเป็นคลาสอะไร'],
             ['📘 แท็บสกิล', 'เรียนสกิลจาก Skill Book (สกิลเดิมในช่องนั้นจะหาย) จัดลำดับการใช้สกิลด้วยลูกศรหรือลากวาง ชี้ที่ชื่อสกิลเพื่อดูรายละเอียด'],
             ['🛒 แท็บร้านค้า', 'ซื้อของด้วยทองที่ได้จากการชนะ และขายของในกระเป๋า ปุ่มซื้อสีแดงหรือมี ✕ แปลว่าคลาสของคุณใช้ของนั้นไม่ได้'],
-            ['⭐ แต้มและเลเวล', 'ชนะแล้วได้ EXP ทุกเลเวลได้แต้ม key stat ของคลาสอัตโนมัติ + แต้มอิสระให้เลือกลง ATK / HP / MP เอง'],
-            ['🧬 วิวัฒนาการ', 'จบ Phase 1 และ 2 ตัวละครจะเปลี่ยนร่าง คลาสใหม่ขึ้นกับแต้มที่คุณลงเอง (ไม่นับแต้ม key stat) ดูคำทำนายได้ที่แท็บตัวละคร'],
+            ['⭐ แต้มและเลเวล', 'ชนะแล้วได้ EXP ทุกเลเวลได้แต้ม key stat ของคลาสอัตโนมัติ + แต้มอิสระให้เลือกลง ATK / HP / SPD / MP เอง · 1 แต้ม = +1 ATK / +4 HP (และฟื้น HP ทุกวินาที) / +0.5 SPD / +3 MP (MP ช่วยลดคูลดาวน์สกิล 0.2% ต่อ MP)'],
+            ['🧬 วิวัฒนาการ', 'จบ Phase 1 และ 2 ตัวละครจะเปลี่ยนร่าง คลาสใหม่ขึ้นกับแต้ม ATK / HP / MP ที่คุณลงเอง (ไม่นับ SPD และแต้ม key stat) ดูคำทำนายได้ที่แท็บตัวละคร'],
             ['🎁 ของดรอป', 'ชนะแล้วได้สกิลหรืออุปกรณ์ 1 ชิ้น สีบอก rank: เขียว C · ฟ้า B · ม่วง A · ทอง S'],
-            ['💥 ระหว่างสู้', 'ความเร็ว (SPD) กำหนดว่าตีถี่แค่ไหน สกิลใช้ MP และมีคูลดาวน์ ตีและโดนตีเพื่อเติมเกจ Ultimate พอเต็มจะใช้เองอัตโนมัติ']
+            ['💥 ระหว่างสู้', 'ความเร็ว (SPD) กำหนดว่าตีถี่แค่ไหน เร็วสุด 1 ครั้งต่อวินาที (SPD 10) ส่วนที่เกินกลายเป็นดาเมจเพิ่ม ⚡OVERDRIVE ทุกครั้งที่ตี สกิลใช้ MP และมีคูลดาวน์ ตีและโดนตีเพื่อเติมเกจ Ultimate พอเต็มจะใช้เองอัตโนมัติ']
         ];
         const HELP_CLASSES = {
             Warrior: { color: 'text-red-400', strong: 'อึดที่สุดตอนเริ่ม (HP และ DEF สูง) เล่นง่ายและปลอดภัย',

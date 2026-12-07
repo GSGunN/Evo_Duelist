@@ -679,16 +679,16 @@ function playtest() {
 
 // ---------- จำลองการสู้ (พอร์ตจาก ai-docs/tools/runner.js · บอทชุดเดียวกัน) ----------
 const SIM_CLASSES = ['Warrior', 'Mage', 'Rogue'];
-const SIM_BOTS = ['atk', 'hp', 'mp', 'mixed', 'random', 'atk+shop', 'hp+shop', 'random+shop'];
+const SIM_BOTS = ['atk', 'hp', 'spd', 'mp', 'mixed', 'random', 'atk+shop', 'hp+shop', 'spd+shop', 'mp+shop', 'random+shop'];
 function simRunner(w) {
     const run = c => w.eval(c);
     run('log = function () {}');
-    const STATS = ['atk', 'hp', 'mp'];
+    const STATS = ['atk', 'hp', 'spd', 'mp'];
     function spendPoints(bot, st) {
         while (run('gameState.player.freePoints') > 0) {
             let k = bot;
-            if (bot === 'mixed') k = STATS[st.mix++ % 3];
-            if (bot === 'random') k = STATS[Math.floor(Math.random() * 3)];
+            if (bot === 'mixed') k = STATS[st.mix++ % STATS.length];
+            if (bot === 'random') k = STATS[Math.floor(Math.random() * STATS.length)];
             run(`assignPoint('${k}')`);
         }
     }

@@ -7,7 +7,7 @@
 //   e.g. node ai-docs/tools/runner.js GoT-v2.html 100 data/runs/latest.csv
 //
 // Bots (how a run spends free points, and whether it shops):
-//   atk / hp / mp  – all free points into one stat (single-focus build)
+//   atk / hp / spd / mp – all free points into one stat (single-focus build)
 //   mixed          – rotate ATK → HP → MP
 //   random         – each point into a random stat
 //   *+shop         – same, and before each fight buys the best book it can afford and learns it
@@ -39,12 +39,12 @@ const run = c => vm.runInContext(c, ctx);
 // keep the combat log from growing forever
 run(`log = function () {}`);
 
-const STATS = ['atk', 'hp', 'mp'];
+const STATS = ['atk', 'hp', 'spd', 'mp'];
 function spendPoints(bot, st) {
   while (run('gameState.player.freePoints') > 0) {
     let k = bot;
-    if (bot === 'mixed') k = STATS[st.mix++ % 3];
-    if (bot === 'random') k = STATS[Math.floor(Math.random() * 3)];
+    if (bot === 'mixed') k = STATS[st.mix++ % STATS.length];
+    if (bot === 'random') k = STATS[Math.floor(Math.random() * STATS.length)];
     run(`assignPoint('${k}')`);
   }
 }
@@ -100,7 +100,7 @@ function playRun(cls, bot) {
 }
 
 const CLASSES = ['Warrior', 'Mage', 'Rogue'];
-const BOTS = ['atk', 'hp', 'mp', 'mixed', 'random', 'atk+shop', 'hp+shop', 'random+shop'];
+const BOTS = ['atk', 'hp', 'spd', 'mp', 'mixed', 'random', 'atk+shop', 'hp+shop', 'spd+shop', 'mp+shop', 'random+shop'];
 const rows = [];
 const t0 = Date.now();
 for (const cls of CLASSES) for (const bot of BOTS) for (let n = 0; n < RUNS; n++) rows.push(playRun(cls, bot));
