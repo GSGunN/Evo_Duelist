@@ -908,6 +908,8 @@ run('MONSTER_LEVEL.ENABLED = true');
 const lvRows = run(`[1, 2, 3, 4].map(s => enemyRow(2, s, 4))`);
 check('Monster level: stage level grows with the stage, boss is the last stage and stronger', lvRows.every((r, i) => i === 0 || r.level >= lvRows[i - 1].level) && lvRows[3].hp > lvRows[2].hp && lvRows[3].unique === run(`ENEMY_TABLE['2-3'].unique`), lvRows.map(r => `L${r.level} hp${r.hp} atk${r.atk}`).join(' / '));
 check('Monster level: stats follow START × GROWTH^(level − 1)', lvRows[0].atk === run(`Math.round(MONSTER_LEVEL.START.atk * Math.pow(MONSTER_LEVEL.GROWTH.atk, stageLevel(2, 1) - 1))`));
+check('Monster level: never above player level + MAX_ABOVE_PLAYER (boss + BOSS_MAX_ABOVE_PLAYER)', run(`(() => { MONSTER_LEVEL.MAX_ABOVE_PLAYER = 2; MONSTER_LEVEL.BOSS_MAX_ABOVE_PLAYER = 2; return [enemyRow(3, 1, 4, 1).level, enemyRow(3, 4, 4, 1).level, enemyRow(3, 1, 4).level]; })()`).join() === `3,3,${run('stageLevel(3, 1, 4)')}`, run('[enemyRow(3, 1, 4, 1).level, enemyRow(3, 4, 4, 1).level, enemyRow(3, 1, 4).level].join()'));
+check('Monster level: auto step keeps the boss level the same for 3, 4 or 6 stages', run('[3, 4, 6].map(n => stageLevel(2, n, n)).join()') === run('[3, 3, 3].map(n => stageLevel(2, n, n)).join()'), run('[3, 4, 6].map(n => stageLevel(2, n, n)).join()'));
 run('BATTLE_RULES.RANDOM_MONSTERS = true');
 check('Monster level: monster names show the level', run(`makeEnemy(2, 1, 4, { rng: Math.random }).monsters[0].name`).includes(' Lv'), run(`makeEnemy(2, 1, 4, { rng: Math.random }).monsters[0].name`));
 run('MONSTER_LEVEL.ENABLED = false; BATTLE_RULES.RANDOM_MONSTERS = false');
