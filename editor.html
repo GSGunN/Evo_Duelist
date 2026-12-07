@@ -101,6 +101,7 @@ const TABLES = [
     { group: '⚙️ กติกา', path: 'BATTLE_RULES', kind: 'settings', title: 'กติกาการต่อสู้', help: 'SPD_K: ระยะห่างต่อ action = K ÷ SPD · MP_REGEN_RATE: ฟื้น MP ต่อวินาที = MP สูงสุด × ค่านี้' },
     { group: '☠️ สถานะผิดปกติ', path: 'STATUS.DB', kind: 'records', title: 'สถานะผิดปกติ', help: 'duration = วินาทีจำลอง · tick = ทุกกี่วินาทีโดนดาเมจ · pctMaxHp (พิษ) = % ของ HP สูงสุดต่อ tick · atkPct (ไหม้) = % ของ ATK ผู้ร่ายต่อ tick · slow (แช่แข็ง) = ลดความเร็ว · stacksToKill (Death) = กี่ครั้งตายทันที · ใส่สถานะให้สกิลที่คอลัมน์ status.id / status.chance ในตารางสกิล' },
     { group: '☠️ สถานะผิดปกติ', path: 'STATUS', kind: 'settings', skip: ['DB'], title: 'กติกาสถานะ', help: 'BOSS_IMMUNE = สถานะที่บอสต้านทาน (เช่น death)' },
+    { group: '✨ สกิล', path: 'SUMMON_DB', kind: 'records', title: 'ตัวช่วย (Summon)', help: 'ใส่ id ในคอลัมน์ summon ของตารางสกิล · duration = วินาทีที่อยู่ในสนาม · provoke = โอกาสโดนศัตรูเลือกตี · def = base DEF% · status.id/status.chance = สถานะที่โจมตีติดให้ศัตรู (ฮีโร่เรียกได้ทีละ 1 ตัว)' },
     { group: '⚙️ กติกา', path: 'ULT_RULES', kind: 'settings', title: 'เกจ Ultimate', help: '' },
     { group: '⚙️ กติกา', path: 'COMPANION', kind: 'settings', title: 'Companion', help: '' }
 ];

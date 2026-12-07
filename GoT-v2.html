@@ -104,7 +104,7 @@
                         
                         <!-- Neutral zone (Row 2) -->
                         <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
-                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
+                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700 relative" id="cell-4">.</div>
                         <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
 
                         <!-- Player side (Row 3) -->
@@ -660,6 +660,7 @@
         // exp / gold = รางวัลเมื่อชนะ (บอสให้มากกว่า)
         // สถานะผิดปกติ (เจ้านาย 2026-12-07): sleep / poison / burn / frost / death · ค่าทั้งหมดอยู่ใน data/game-data.js (STATUS) แก้ได้ใน Data Editor
         // ⚠️ ASSUMPTION: ระยะเวลา ดาเมจต่อวินาที ตัวชะลอ และสกิลไหนติดสถานะอะไร (เจ้านายยังไม่ได้กำหนดตัวเลข)
+        const SUMMON_DB = EVO_GAME_DATA.SUMMON_DB || {};
         const STATUS = EVO_GAME_DATA.STATUS || { DB: {}, BOSS_IMMUNE: [] };
         const ENEMY_TABLE = EVO_GAME_DATA.ENEMY_TABLE;
 
@@ -882,7 +883,14 @@
                 t = Math.round(actor.next * 100) / 100; // ปัดกันเลขทศนิยมเพี้ยน (K ÷ SPD ไม่ลงตัว)
                 all.forEach(x => ['sleep', 'frost'].forEach(id => { if (x.status[id] && x.status[id].until <= t) { delete x.status[id]; emit({ kind: 'status-end', status: id, targetSide: x.side }); } }));
 
-                let dmg, action, isUlt = false, target, spec = null;
+                const sm0 = p.summon;
+                if (sm0 && !sm0.ended && (sm0.hp <= 0 || sm0.until <= t)) {   // ตัวช่วยตายหรือหมดเวลา
+                    sm0.ended = true; const why = sm0.hp <= 0 ? 'dead' : 'time'; sm0.hp = 0;
+                    all.splice(all.indexOf(sm0), 1);
+                    emit({ kind: 'summon-end', targetSide: 'sum', name: sm0.name, reason: why, targetHp: 0 });
+                    if (actor === sm0) continue;
+                }
+                let dmg, action, isUlt = false, target, spec = null, summonId = null;
                 if (actor !== e) {
                     target = e;
                     // D4: เกจเต็มแล้วใช้ Ultimate อัตโนมัติก่อนสกิลอื่น แล้วรีเซ็ตเกจ
@@ -890,7 +898,7 @@
                     // D6: ฟื้น MP ตามเวลาที่ผ่านไปตั้งแต่ครั้งก่อน แล้วใช้ได้เฉพาะสกิลที่ MP พอ
                     actor.mp = Math.min(actor.maxMp, actor.mp + actor.maxMp * rules.MP_REGEN_RATE * (t - actor.mpAt));
                     actor.mpAt = t;
-                    const slot = actor.order.find(i => (actor.cdReady[i] || 0) <= t && actor.mp >= (actor.skills[i].mpUse || 0));
+                    const slot = actor.order.find(i => (actor.cdReady[i] || 0) <= t && actor.mp >= (actor.skills[i].mpUse || 0) && !(actor.skills[i].summon && (actor !== p || (p.summon && p.summon.hp > 0) || !SUMMON_DB[actor.skills[i].summon])));
                     let power = actor.atk;
                     if (actor.ult && actor.gauge >= actor.ult.gauge) {
                         isUlt = true;
@@ -905,8 +913,10 @@
                         actor.cdReady[slot] = t + sk.cd;
                         actor.mp -= sk.mpUse || 0;
                         spec = sk.status || null;
+                        if (sk.summon) summonId = sk.summon;
                     } else {
                         action = 'โจมตีธรรมดา';
+                        spec = actor.spec || null;   // ตัวช่วยที่มีสถานะติดมากับการโจมตี
                     }
                     dmg = calcDamage(power, e, rules);
                     if (actor === p && !isUlt) addGauge(ultRules.GAUGE_PER_HIT_DEALT);
@@ -914,7 +924,7 @@
                 } else {
                     // ศัตรูเลือกเป้าหมายตาม Provoke Rate (ดู BATTLE_RULES.ENEMY_TARGET)
                     const idx = e.hits++;
-                    const team = [p, ...allies].filter(x => x.hp > 0);
+                    const team = [p, ...allies, ...(p.summon && !p.summon.ended ? [p.summon] : [])].filter(x => x.hp > 0);
                     const mode = rules.ENEMY_TARGET;
                     if (mode === 'hero' || team.length === 1) target = p;
                     else if (mode === 'alternate') target = team[idx % team.length];
@@ -936,6 +946,14 @@
                        gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null,
                        mp: Math.floor(actor.mp), maxMp: actor.maxMp });
                 if (spec && target.hp > 0) applyStatus(actor, target, spec);
+                if (summonId && p.hp > 0) {   // สกิล Summon: เรียกตัวช่วยลงสนาม (ฮีโร่ 1 ตัวต่อครั้ง) ตัวช่วยเริ่มลงมือหลังผ่านไป 1 จังหวะ
+                    const d = SUMMON_DB[summonId], iv = actionInterval(d.spd, rules);
+                    const sm = { side: 'sum', name: d.name, avatar: d.avatar, atk: d.atk, provoke: d.provoke != null ? d.provoke : 100, baseDefPct: d.def || 0, equipDef: 0,
+                        maxHp: d.hp, hp: d.hp, order: [], skills: [], cdReady: {}, ult: null, gauge: 0, maxMp: 0, mp: 0, mpAt: 0,
+                        interval: iv, next: t + iv, until: t + (d.duration || 10), spec: d.status || null, status: {}, deathStacks: 0, immune: [] };
+                    p.summon = sm; all.splice(all.length - 1, 0, sm);   // ก่อนศัตรู: ลำดับเสมอเหมือน Companion
+                    emit({ kind: 'summon', targetSide: 'sum', name: d.name, avatar: d.avatar, hp: d.hp, maxHp: d.hp, until: sm.until });
+                }
                 actor.next += stepOf(actor);
             }
 
@@ -1247,7 +1265,7 @@
         // gameState.hpView = HP ที่แสดงตอนเล่นภาพการต่อสู้ · null = เลือดเต็ม (นอกการต่อสู้)
         function hpCellHtml(avatar, hp, max, side) {
             const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(100 * hp / max))) : 0;
-            const bar = side === 'player' ? 'bg-emerald-500' : side.startsWith('ally') ? 'bg-sky-500' : 'bg-red-500';
+            const bar = side === 'player' ? 'bg-emerald-500' : (side.startsWith('ally') || side === 'sum') ? 'bg-sky-500' : 'bg-red-500';
             return `<div class="flex flex-col items-center justify-center w-full h-full px-1 gap-0.5">
                 <div class="hp-text text-[9px] leading-none text-slate-200 font-mono">${hp}/${max}</div>
                 <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="hp-bar h-full ${bar} transition-all duration-200" style="width:${pct}%"></div></div>
@@ -1257,8 +1275,8 @@
         // ไอคอนสถานะผิดปกติเหนือตัวละคร (gameState.hpView.st = { side: { statusId: stacks|true } })
         function paintStatus() {
             const view = gameState.hpView, st = (view && view.st) || {};
-            const cellOf = side => side === 'enemy' ? document.getElementById('cell-1') : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : document.getElementById(`cell-${gameState.playerPos}`);
-            ['player', 'ally0', 'ally1', 'enemy'].forEach(side => {
+            const cellOf = side => side === 'enemy' ? document.getElementById('cell-1') : side === 'sum' ? document.getElementById('cell-4') : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : document.getElementById(`cell-${gameState.playerPos}`);
+            ['player', 'ally0', 'ally1', 'sum', 'enemy'].forEach(side => {
                 const cell = cellOf(side), el = cell && cell.querySelector && cell.querySelector('.st-icons');
                 if (!el) return;
                 el.textContent = Object.keys(st[side] || {}).map(id => (STATUS.DB[id] ? STATUS.DB[id].icon : '❔') + (id === 'death' && st[side][id] > 1 ? st[side][id] : '')).join('');
@@ -1277,7 +1295,7 @@
         function fxHit(ev) {
             if (!FX.ON || gameState.playerPos === null) return;
             const playerCell = document.getElementById(`cell-${gameState.playerPos}`), enemyCell = document.getElementById('cell-1');
-            const cellOf = side => side === 'enemy' ? enemyCell : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
+            const cellOf = side => side === 'enemy' ? enemyCell : side === 'sum' ? document.getElementById('cell-4') : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
             const fromPlayer = ev.actor !== 'enemy';
             const attacker = cellOf(ev.actor), target = cellOf(ev.targetSide || (fromPlayer ? 'enemy' : 'player'));
             fxPlay(attacker, fromPlayer ? 'fx-lunge-up' : 'fx-lunge-down');
@@ -1322,6 +1340,10 @@
                 setCellHp(document.getElementById(`cell-${gameState.playerPos}`), gameState.player.avatar, view ? view.player : max, max, 'player');
                 used[gameState.playerPos] = true;
             }
+            if (view && view.sum) {   // ตัวช่วยที่ Summon (ลงสนามช่องกลาง)
+                setCellHp(document.getElementById('cell-4'), view.sum.avatar, view.sum.hp, view.sum.max, 'sum');
+                used[4] = true;
+            }
             const enemyCell = document.getElementById('cell-1');
             if(enemyCell && gameState.enemy) {
                 const max = view ? view.enemyMax : gameState.enemy.hp;
@@ -1330,7 +1352,7 @@
             }
             for(let i=0; i<9; i++) {
                 const cell = document.getElementById(`cell-${i}`);
-                if(cell && !used[i]) { cell.innerText = ''; if (cell.dataset) cell.dataset.hpKey = ''; }
+                if(cell && !used[i]) { cell.innerText = i === 4 ? '.' : ''; if (cell.dataset) cell.dataset.hpKey = ''; }
             }
         }
 
@@ -1380,12 +1402,18 @@
             const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
             result.events.forEach(ev => {
                 setTimeout(() => {
+                    if (ev.kind === 'summon' || ev.kind === 'summon-end') {
+                        const v = gameState.hpView;
+                        if (v) { v.sum = ev.kind === 'summon' ? { avatar: ev.avatar, hp: ev.hp, max: ev.maxHp } : null; if (v.st) delete v.st.sum; updateBoard(); paintStatus(); }
+                        log(ev.kind === 'summon' ? `✨ เรียก ${ev.avatar} ${ev.name} ลงสนาม (HP ${ev.hp}, อยู่ ${Math.round(ev.until - ev.t)} วิ)` : `💨 ${ev.name} ${ev.reason === 'dead' ? 'ถูกกำจัด' : 'หมดเวลา หายไป'}`);
+                        return;
+                    }
                     if (ev.kind) { // สถานะผิดปกติ: status / tick / status-end
                         const v = gameState.hpView;
                         if (v) {
                             v.st = v.st || {};
                             const set = v.st[ev.targetSide] = v.st[ev.targetSide] || {};
-                            if (ev.targetHp !== undefined) { if (ev.targetSide.startsWith('ally')) { const a = v.allies[+ev.targetSide.slice(4)]; if (a) a.hp = ev.targetHp; } else v[ev.targetSide] = ev.targetHp; }
+                            if (ev.targetHp !== undefined) { if (ev.targetSide === 'sum') { if (v.sum) v.sum.hp = ev.targetHp; } else if (ev.targetSide.startsWith('ally')) { const a = v.allies[+ev.targetSide.slice(4)]; if (a) a.hp = ev.targetHp; } else v[ev.targetSide] = ev.targetHp; }
                             if (ev.kind === 'status' && !ev.immune) set[ev.status] = ev.stacks || true;
                             if (ev.kind === 'status-end') delete set[ev.status];
                             updateBoard(); paintStatus();
@@ -1400,7 +1428,7 @@
                     }
                     if (gameState.hpView) {
                         const ts = ev.targetSide || (ev.actor === 'player' ? 'enemy' : 'player');
-                        if (ts.startsWith('ally')) { const a = gameState.hpView.allies[+ts.slice(4)]; if (a) a.hp = ev.targetHp; } else gameState.hpView[ts] = ev.targetHp;
+                        if (ts === 'sum') { if (gameState.hpView.sum) gameState.hpView.sum.hp = ev.targetHp; } else if (ts.startsWith('ally')) { const a = gameState.hpView.allies[+ts.slice(4)]; if (a) a.hp = ev.targetHp; } else gameState.hpView[ts] = ev.targetHp;
                         updateBoard();
                     }
                     fxHit(ev); paintStatus();
@@ -2163,7 +2191,7 @@
         (function () {
             const ROOTS = { CLASS_DATA, CLASS_LV2, EVOLUTION, LEVEL_UP, PROGRESSION, PROVOKE_BASE, ENEMY_TABLE,
                             SKILL_DB, SKILL_LEARN, CLASS_WEAPON, EQUIP_DB, EQUIP_RANKS, MERGE, DROP, SHOP, BAG,
-                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS };
+                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS, SUMMON_DB };
             const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
             // 'SHOP.ITEMS' → SHOP.ITEMS (เฉพาะชื่อใน ROOTS ไม่ eval ข้อความ)
             function resolve(path) {
