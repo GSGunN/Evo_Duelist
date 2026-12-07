@@ -259,11 +259,11 @@ const odHit = spd => { run(`setStat('spd', ${spd}); setStat('atk', 100)`); retur
 const h10 = odHit(10), h20 = odHit(20);
 check('Overdrive: SPD 20 hits for +50% and the hit is tagged for the OVERDRIVE label', h10.od === 0 && h20.od === 0.5 && h20.dmg === Math.round(h10.dmg * 1.5), `${h10.dmg} -> ${h20.dmg}`);
 // boss 2026-12-07: MP cuts cooldowns (0.05% per MP, cap 40%) and HP points regenerate HP
-check('CDR: 0.05% per MP, capped at 40%', run('cdrOf(100)') === 0.05 && run('cdrOf(5000)') === 0.4);
+check('CDR: 0.05% per MP, capped at 35% (boss)', run('cdrOf(100)') === 0.05 && run('cdrOf(5000)') === 0.35);
 run(`setStat('spd', 10); setStat('mp', 800)`);
 const castN = cdrMax => run(`simulateBattle(getPlayerStats(), { name: 'Dummy', hp: 999999, atk: 1, def: 0, spd: 5 }, { rules: { MAX_TIME: 30, CDR_MAX: ${cdrMax} } }).events.filter(e => e.actor === 'player' && e.action !== 'โจมตีธรรมดา').length`);
-const castsNoCdr = castN(0), casts = castN(0.4);
-check('CDR: 800 MP (40% cap) casts the skill more often in 30 s than with CDR off', casts > castsNoCdr, `${castsNoCdr} -> ${casts}`);
+const castsNoCdr = castN(0), casts = castN(0.35);
+check('CDR: 800 MP (35% cap) casts the skill more often in 30 s than with CDR off', casts > castsNoCdr, `${castsNoCdr} -> ${casts}`);
 run(`setStat('mp', 25); gameState.player.keyPoints.hp = 0; gameState.player.points.hp = 50`);
 check('HP regen: 50 HP points = 0.5% max HP per second', Math.abs(run('getPlayerStats().hpRegen') - 0.005) < 1e-9);
 const hpLeft = regen => run(`simulateBattle({ ...getPlayerStats(), hpRegen: ${regen} }, { name: 'Hitter', hp: 999999, atk: 30, def: 0, spd: 5 }, { rules: { MAX_TIME: 20 } }).playerHp`);

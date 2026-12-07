@@ -848,7 +848,7 @@
         function actionInterval(spd, rules = BATTLE_RULES) {
             return spd > 0 ? Math.max(rules.MIN_ACTION_INTERVAL || 0, rules.SPD_K / spd) : rules.TURN_INTERVAL;
         }
-        // Overdrive (⚠️ ASSUMPTION ชื่อ): SPD ที่เกินเพดานแปลงเป็นดาเมจเพิ่มทุกครั้งที่ตี (ไม่ใช่คริแบบสุ่ม)
+        // Overdrive (ชื่อเจ้านายเลือก 2026-12-07): SPD ที่เกินเพดานแปลงเป็นดาเมจเพิ่มทุกครั้งที่ตี (ไม่ใช่คริแบบสุ่ม)
         // โบนัส = (ความถี่ที่ SPD ทำได้ ÷ ความถี่เพดาน − 1) × OVERDRIVE_RATE · เช่น SPD 15 (K 10, เพดาน 1 วิ) = 50% เกิน × 0.5 = +25%
         function overdriveOf(spd, rules = BATTLE_RULES) {
             const cap = rules.MIN_ACTION_INTERVAL || 0;
@@ -1379,7 +1379,7 @@
         const STATUS_LOG = { sleep: 'หลับ', poison: 'พิษ', burn: 'ไหม้', frost: 'แช่แข็ง (ช้าลง)', death: 'Death' };
         // ---- เอฟเฟกต์การต่อสู้ (CSS ล้วน): ผู้โจมตีพุ่ง · เป้าสั่น+แวบแดง · ตัวเลขดาเมจลอย · Ultimate มีแสงทอง ----
         const FX = { ON: true, DMG_MS: 800, CLASS_MS: 600 };
-        const OVERDRIVE_LABEL = 'OVERDRIVE';   // ⚠️ ASSUMPTION ชื่อ (เจ้านายยังไม่ได้ตั้งชื่อ)
+        const OVERDRIVE_LABEL = 'OVERDRIVE';   // ชื่อ: เจ้านายเลือก 2026-12-07
         // บรรทัดสรุปผลพิเศษของสเตตัส (Overdrive / ลดคูลดาวน์ / ฟื้น HP) ใต้สเตตัสในแท็บตัวละคร
         function statExtraText(s) {
             const parts = [];
