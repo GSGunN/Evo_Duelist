@@ -4,6 +4,8 @@
 const fs = require('fs'), vm = require('vm');
 const html = fs.readFileSync(process.argv[2] || 'GoT-v2.html', 'utf8');
 const scripts = [...html.matchAll(/<script(?: id="[^"]*")?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+// the game's numbers live in data/game-data.js next to the game file (loaded first, like <script src> in the page)
+scripts.unshift(require('fs').readFileSync(require('path').join(require('path').dirname(process.argv[2] || 'GoT-v2.html'), 'data/game-data.js'), 'utf8'));
 let els = {};
 const mk = () => { let h = ''; const e = { innerText: '', disabled: false, scrollTop: 0, scrollHeight: 0, kids: [],
   cls: new Set(), get classList() { const c = this.cls; return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x) }; }, appendChild(c){ this.kids.push(c); },
@@ -686,6 +688,19 @@ check('Provoke: only living characters can be picked (shares re-normalised)', w2
 check('Provoke: rates need not sum to 100 and all-zero falls back to equal chances', (() => { const st = run('getPlayerStats()'); const a = { ...run('computeStats(gameState.companions[1])'), provoke: 0 }; const r = run(`simulateBattle({ ...getPlayerStats(), provoke: 0 }, ${dummy}, { allies: [{ ...computeStats(gameState.companions[1]), provoke: 0 }], seed: 5, rules: { MAX_TIME: 100 } })`); const n = r.events.filter(e => e.actor === 'enemy'); return n.some(e => e.targetSide === 'ally0') && n.some(e => e.targetSide === 'player'); })());
 run('gameState.companions[0].dead = false; gameState.enemy = makeEnemy(1,1); gameState.screen = "prep"; startBattle()'); flush();
 check('Provoke: the battle log shows each character\'s hit chance', logText().some(x => x.includes('🎯 Provoke') && x.includes('%')));
+}
+
+
+// ---------- Data Editor hook (editor.html) ----------
+{
+const before = run('ENEMY_TABLE["3-3"].hp');
+check('Data Editor: game is untouched without ?devdata=1', run('EvoDevData.active') === false && before === 480);
+const n = run(`EvoDevData.apply({ entries: [
+  { path: 'ENEMY_TABLE', mode: 'replace', value: Object.assign({}, ENEMY_TABLE, { '3-3': Object.assign({}, ENEMY_TABLE['3-3'], { hp: 999 }) }) },
+  { path: 'SHOP', mode: 'merge', value: { REROLL_COST: 5 } },
+  { path: 'NOT_A_TABLE', mode: 'merge', value: { x: 1 } } ] })`);
+check('Data Editor: apply edits tables in place (replace + merge), unknown paths ignored', n === 2 && run('makeEnemy(3,3).hp') === 999 && run('SHOP.REROLL_COST') === 5 && run('SHOP.ITEMS.slash.rank') === 'C');
+run(`ENEMY_TABLE['3-3'].hp = ${before}; SHOP.REROLL_COST = 20`);
 }
 
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
