@@ -843,7 +843,19 @@ check('Prep timer: paused while the help window is open', run('gameState.prepTim
 run('closeHelp()');
 run('gameState.player.freePoints = 1'); run(`stagePoint('hp')`);
 flush();
-check('Prep timer: at 0 the fight starts by itself, selected points are confirmed first', run('gameState.player.points.hp') === 1 && logText().some(x => x.includes('หมดเวลาเตรียมตัว')) && ['result', 'prep', 'stage'].includes(run('gameState.screen')) && run('gameState.runStats.fights') === 1, run('gameState.screen'));
+check('Prep timer: at 0 the fight starts by itself; selected but unconfirmed points are NOT spent (still free)', run('gameState.player.points.hp') === 0 && run('gameState.player.freePoints') >= 1 && logText().some(x => x.includes('หมดเวลาเตรียมตัว')) && ['result', 'prep', 'stage'].includes(run('gameState.screen')) && run('gameState.runStats.fights') === 1, run('gameState.screen'));
+newGame('Warrior'); hideModals();
+check('Prep timer: at ≤ 10 s left it shows a caution (pulsing red label + flashing window border)', els['prep-timer'].className.includes('fx-timer-warn') && els['prep-timer'].innerText.includes('ใกล้หมด') && els['prep-panel'].classList.contains('fx-prep-warn'));
+run('BATTLE_RULES.PREP_TIMER_WARN_SEC = 1'); run('paintPrepTimer()');
+check('Prep timer: no caution while more time is left', !els['prep-timer'].className.includes('fx-timer-warn') && !els['prep-panel'].classList.contains('fx-prep-warn'));
+run('BATTLE_RULES.PREP_TIMER_WARN_SEC = 10');
+// evolution phase: after winning the last stage of Phase 1, the prep screen also counts down; at 0 the hero evolves with the confirmed points
+newGame('Warrior'); hideModals(); timers = [];
+run(`gameState.prepTimer = null; gameState.subStage = gameState.maxSubStage; gameState.screen = 'result'; gameState.player.freePoints = 2; gameState.player.points.atk = 3; stagePoint('hp')`);
+check('Prep timer: runs on the post-win prep screen before an evolution', run('openPrep()') === true && run('gameState.prepTimer && gameState.prepTimer.left') === 3);
+for (let i = 0; i < 3; i++) { const t = timers.shift(); if (t) t.f(); }
+check('Prep timer: at 0 before an evolution the hero evolves on the confirmed stats, free points kept', run('gameState.phase') === 2 && run('gameState.player.evolutions') === 1 && run('gameState.player.name').includes('Berserker') && run('gameState.player.freePoints') === 2 && run('gameState.player.points.hp') === 0 && logText().some(x => x.includes('วิวัฒนาการตามค่าสถานะปัจจุบัน')), run('gameState.player.name + " free " + gameState.player.freePoints + " ph " + gameState.phase'));
+check('Prep timer: the new stage gets a fresh countdown', run('gameState.screen') === 'prep' && run('gameState.prepTimer && gameState.prepTimer.left') === 3);
 newGame('Warrior'); hideModals();
 check('Prep timer: ⏸ turns it off (no countdown, no auto start)', run('togglePrepTimer()') === false && run('gameState.prepTimer') === null && els['btn-prep-timer'].innerText.includes('เปิดเวลา'));
 flush();
