@@ -535,4 +535,12 @@ flush();
 check('Result fx: after a loss the prep screen still opens (after the delay)', els['battle-status'].innerText.includes('พ่ายแพ้') && run('gameState.screen') === 'prep');
 }
 
+// ---------- Bouncy key buttons (boss 2026-12-07) ----------
+{
+const hasBounce = id => new RegExp('<button id="' + id + '"[^>]*class="fx-bounce ').test(html);
+check('Bounce: start, next-stage, prep fight and confirm-points buttons bounce', ['btn-start-battle', 'btn-next-stage', 'btn-prep-fight', 'btn-pt-confirm'].every(hasBounce));
+check('Bounce: disabled buttons do not bounce, hover stops it, reduced-motion turns it off', html.includes('.fx-bounce:not(:disabled) {') && html.includes('.fx-bounce:not(:disabled):hover { animation: none') && html.includes('prefers-reduced-motion: reduce'));
+check('Bounce: merge-all button bounces, class cards lift on hover', html.includes('class="fx-bounce px-2 py-0.5 bg-emerald-600') && (html.match(/fx-lift/g) || []).length >= 3);
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);

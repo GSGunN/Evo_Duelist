@@ -27,6 +27,13 @@
         .fx-result { animation: fx-pop 0.5s ease both; text-shadow: 0 2px 6px #000, 0 0 18px currentColor; }
         .fx-spark { position: absolute; width: 6px; height: 6px; border-radius: 9999px; animation: fx-spark 1.1s ease-out infinite both; }
         .fx-aura { position: absolute; inset: 0; border-radius: 0.5rem; background: rgba(69,10,10,0.55); animation: fx-aura 1s ease-in-out infinite; }
+        /* ปุ่มสำคัญเด้งเบาๆ นำสายตา (เจ้านาย 2026-12-07): วนซ้ำ · ปุ่มที่กดไม่ได้ไม่เด้ง · ชี้เมาส์แล้วหยุดเด้งและลอยขึ้น · ปิดเองถ้าระบบตั้งค่าลดการเคลื่อนไหว */
+        @keyframes fx-bounce { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } 55% { transform: translateY(0); } 70% { transform: translateY(-2px); } 85% { transform: translateY(0); } }
+        .fx-bounce:not(:disabled) { animation: fx-bounce 1.6s ease-in-out infinite; }
+        .fx-bounce:not(:disabled):hover { animation: none; transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.45); }
+        .fx-lift { transition: transform 0.15s ease; }
+        .fx-lift:hover { transform: translateY(-3px); }
+        @media (prefers-reduced-motion: reduce) { .fx-bounce:not(:disabled) { animation: none; } }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
@@ -115,10 +122,10 @@
 
                 <!-- Actions / Controls -->
                 <div class="flex gap-2">
-                    <button id="btn-start-battle" onclick="openPrep()" disabled class="flex-1 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
+                    <button id="btn-start-battle" onclick="openPrep()" disabled class="fx-bounce flex-1 py-2 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
                         🛠️ หน้าเตรียมตัว / เริ่มสู้
                     </button>
-                    <button id="btn-next-stage" onclick="goNextStage()" disabled class="hidden flex-1 py-2 px-4 bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
+                    <button id="btn-next-stage" onclick="goNextStage()" disabled class="fx-bounce hidden flex-1 py-2 px-4 bg-purple-600 hover:bg-purple-500 disabled:bg-slate-700 disabled:text-slate-500 font-bold rounded-lg transition text-sm">
                         ไปด่านถัดไป ➔
                     </button>
                 </div>
@@ -173,7 +180,7 @@
                         </div>
                         <div id="prep-pending" class="text-[10px] text-emerald-300"></div>
                         <div class="flex gap-1">
-                            <button id="btn-pt-confirm" onclick="confirmPoints()" class="flex-1 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded disabled:opacity-40">✔ ยืนยันการอัปเกรด</button>
+                            <button id="btn-pt-confirm" onclick="confirmPoints()" class="fx-bounce flex-1 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded disabled:opacity-40">✔ ยืนยันการอัปเกรด</button>
                             <button id="btn-pt-reset" onclick="resetPending()" class="px-3 py-1.5 bg-slate-600 hover:bg-slate-500 text-white rounded disabled:opacity-40">รีเซ็ต</button>
                         </div>
                         <div class="text-[10px] text-slate-500">ยืนยันแล้ว: <span id="points-spent">ATK 0 · HP 0 · MP 0</span></div>
@@ -240,7 +247,7 @@
                     </div>
                 </div>
             </div>
-            <button id="btn-prep-fight" onclick="prepMainAction()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">⚔️ เริ่มสู้</button>
+            <button id="btn-prep-fight" onclick="prepMainAction()" class="fx-bounce w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-bold rounded-lg transition">⚔️ เริ่มสู้</button>
         </div>
     </div>
 
@@ -297,19 +304,19 @@
             <p class="text-xs text-slate-300">การเติบโตและร่างวิวัฒนาการจะขึ้นอยู่กับสเตตัสที่คุณสร้างในแต่ละ Phase</p>
             
             <div class="grid grid-cols-3 gap-3 pt-2">
-                <button onclick="selectClass('Warrior')" class="p-3 bg-slate-700 hover:bg-red-900/60 border border-slate-600 hover:border-red-500 rounded-xl flex flex-col items-center gap-1 transition group">
+                <button onclick="selectClass('Warrior')" class="p-3 bg-slate-700 hover:bg-red-900/60 border border-slate-600 hover:border-red-500 rounded-xl flex flex-col items-center gap-1 transition group fx-lift">
                     <span class="text-3xl">⚔️</span>
                     <span class="font-bold text-sm text-red-400">Warrior</span>
                     <span class="text-[10px] text-slate-400">เน้น ATK & HP</span>
                 </button>
 
-                <button onclick="selectClass('Mage')" class="p-3 bg-slate-700 hover:bg-purple-900/60 border border-slate-600 hover:border-purple-500 rounded-xl flex flex-col items-center gap-1 transition group">
+                <button onclick="selectClass('Mage')" class="p-3 bg-slate-700 hover:bg-purple-900/60 border border-slate-600 hover:border-purple-500 rounded-xl flex flex-col items-center gap-1 transition group fx-lift">
                     <span class="text-3xl">🔮</span>
                     <span class="font-bold text-sm text-purple-400">Mage</span>
                     <span class="text-[10px] text-slate-400">เน้น สกิลแรง</span>
                 </button>
 
-                <button onclick="selectClass('Rogue')" class="p-3 bg-slate-700 hover:bg-green-900/60 border border-slate-600 hover:border-green-500 rounded-xl flex flex-col items-center gap-1 transition group">
+                <button onclick="selectClass('Rogue')" class="p-3 bg-slate-700 hover:bg-green-900/60 border border-slate-600 hover:border-green-500 rounded-xl flex flex-col items-center gap-1 transition group fx-lift">
                     <span class="text-3xl">🗡️</span>
                     <span class="font-bold text-sm text-green-400">Rogue</span>
                     <span class="text-[10px] text-slate-400">เน้น SPD & Crit</span>
@@ -1740,7 +1747,7 @@
                 .filter(r => mode !== 'skills' || r.item.type === 'book');
             // ปุ่มรวมทั้งหมด (เขียว) มุมขวาบนของกระเป๋าในแต่ละแท็บ
             const off = gameState.inBattle || !canMergeAny(mode) ? 'disabled' : '';
-            const head = `<div class="flex justify-end"><button ${off} onclick="mergeAll('${mode}')" class="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold disabled:opacity-40">🔗 รวมทั้งหมด</button></div>`;
+            const head = `<div class="flex justify-end"><button ${off} onclick="mergeAll('${mode}')" class="fx-bounce px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold disabled:opacity-40">🔗 รวมทั้งหมด</button></div>`;
             box.innerHTML = head + (rows.length ? '' : `<span class="text-xs text-slate-500">${mode === 'skills' ? 'ไม่มี Skill Book ในกระเป๋า' : 'กระเป๋าว่าง'}</span>`);
             rows.forEach(r => box.appendChild(bagRow(r.item, r.index, mode)));
         }
