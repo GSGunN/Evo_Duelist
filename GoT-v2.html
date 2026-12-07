@@ -690,6 +690,9 @@
         const SUMMON_DB = EVO_GAME_DATA.SUMMON_DB || {};
         const MONSTER_DB = EVO_GAME_DATA.MONSTER_DB || {};
         const ENCOUNTERS = EVO_GAME_DATA.ENCOUNTERS || {};
+        // สกิลมอนสเตอร์ (เจ้านาย 2026-12-07): MONSTER_SKILL_DB = สกิล (tier basic / medium / unique) · MONSTER_SKILL_RULES = แต่ละ tier ของมอนสเตอร์ได้สกิลกี่อัน + ฟื้นคืนชีพกี่ % (undead)
+        const MONSTER_SKILL_DB = EVO_GAME_DATA.MONSTER_SKILL_DB || {};
+        const MONSTER_SKILL_RULES = EVO_GAME_DATA.MONSTER_SKILL_RULES || {};
         const STATUS = EVO_GAME_DATA.STATUS || { DB: {}, BOSS_IMMUNE: [] };
         const ENEMY_TABLE = EVO_GAME_DATA.ENEMY_TABLE;
 
@@ -809,7 +812,7 @@
             const row = ENEMY_TABLE[`${phase}-${subStage}`] || {
                 hp: (40 + subStage * 25) * phase, atk: (8 + subStage * 4) * phase, def: (2 + subStage * 2) * phase, exp: 40, gold: 25
             };
-            return {
+            const one = {
                 name: isBoss ? `Boss Phase ${phase}` : `Mob ${phase}-${subStage}`,
                 avatar: isBoss ? '👹' : '👾',
                 hp: row.hp,
@@ -822,8 +825,50 @@
                 status: row.status || null,   // สถานะที่ศัตรูตัวนี้ติดให้ฝ่ายผู้เล่นเมื่อตีโดน {id, chance} (ว่าง = ไม่มี)
                 immune: [...(isBoss ? STATUS.BOSS_IMMUNE || [] : []), ...(row.immune || [])]
             };
+            if (isBoss && opts.rng) giveMonsterSkills(one, 'boss', opts.rng, row.unique, row.undead);
+            if (isBoss && opts.rng && BATTLE_RULES.RANDOM_MONSTERS !== false && Object.keys(MONSTER_DB).length) return addBossEscort(one, phase, subStage, opts.rng);
+            return one;
         }
 
+        // ให้สกิลมอนสเตอร์ตาม tier (weak / medium / boss) จาก MONSTER_SKILL_RULES: basic / medium / unique = จำนวนสกิลจาก pool นั้น, basicOrMedium = สุ่มจาก basic + medium
+        // unique = id สกิลเฉพาะ (บอส: คอลัมน์ unique ใน ENEMY_TABLE · ไม่ใส่ = สุ่มจาก pool unique) · ไม่ซ้ำกันในตัวเดียว · undead = ฟื้นคืนชีพ 1 ครั้ง ที่ revivePct ของ tier
+        function giveMonsterSkills(unit, tier, rng, uniqueId, undead) {
+            const rule = MONSTER_SKILL_RULES[tier];
+            if (!rule || BATTLE_RULES.MONSTER_SKILLS === false) return unit;
+            const ids = [], pool = tiers => Object.keys(MONSTER_SKILL_DB).filter(id => tiers.includes(MONSTER_SKILL_DB[id].tier) && !ids.includes(id));
+            const take = (tiers, n) => { for (let i = 0; i < (n | 0); i++) { const l = pool(tiers); if (!l.length) break; ids.push(l[Math.floor(rng() * l.length)]); } };
+            if ((rule.unique | 0) > 0 && uniqueId && MONSTER_SKILL_DB[uniqueId]) ids.push(uniqueId);
+            take(['unique'], (rule.unique | 0) - ids.length);
+            take(['medium'], rule.medium); take(['basic'], rule.basic); take(['basic', 'medium'], rule.basicOrMedium);
+            unit.skills = ids;
+            if (undead && rule.revivePct > 0) unit.revivePct = rule.revivePct;
+            return unit;
+        }
+        // มอนสเตอร์ 1 ตัว = แถวของด่าน × ตัวคูณใน MONSTER_DB
+        function monsterFrom(id, row) {
+            const m = MONSTER_DB[id];
+            return { id, name: m.name, avatar: m.avatar, tier: m.tier,
+                hp: Math.max(1, Math.round(row.hp * (m.hpMult != null ? m.hpMult : 1))), atk: Math.max(1, Math.round(row.atk * (m.atkMult != null ? m.atkMult : 1))),
+                def: Math.round(row.def * (m.defMult != null ? m.defMult : 1)), equipDef: 0, spd: Math.max(1, Math.round((row.spd || 5) * (m.spdMult != null ? m.spdMult : 1))),
+                status: m.status || null, immune: (m.immune || []).slice(), reward: m.reward != null ? m.reward : 1, undead: !!m.undead };
+        }
+        // ลูกน้องบอส (เจ้านาย 2026-12-07: ตั้งแต่ Phase 2 มอนสเตอร์มากกว่า 1 ตัว): ENCOUNTERS[phase].bossEscortMin/Max ตัว tier weak
+        // ค่าของลูกน้อง = แถวด่านก่อนบอส (เช่น 2-2) × ตัวคูณ · รางวัลบวกเพิ่มตาม reward ของลูกน้อง · ⚠️ ASSUMPTION: จำนวน 1 ตัวใน Phase 2–3
+        function addBossEscort(boss, phase, subStage, rng) {
+            const enc = ENCOUNTERS[phase] || {}, weak = Object.keys(MONSTER_DB).filter(id => MONSTER_DB[id].tier === 'weak');
+            const lo = enc.bossEscortMin | 0, hi = Math.max(lo, enc.bossEscortMax | 0);
+            let n = Math.min(lo + Math.floor(rng() * (hi - lo + 1)), (BATTLE_RULES.MONSTER_TEAM_MAX || 3) - 1);
+            const row = ENEMY_TABLE[`${phase}-${subStage - 1}`] || ENEMY_TABLE[`${phase}-${subStage}`];
+            if (n <= 0 || !weak.length || !row) return boss;
+            const escorts = [];
+            for (let i = 0; i < n; i++) { const id = weak[Math.floor(rng() * weak.length)]; escorts.push(giveMonsterSkills(monsterFrom(id, row), 'weak', rng, null, MONSTER_DB[id].undead)); }
+            const rw = escorts.reduce((a, m) => a + m.reward, 0);
+            const bossUnit = { ...boss, id: 'boss', tier: 'boss', reward: 0 };
+            delete bossUnit.monsters;
+            const monsters = [bossUnit, ...escorts];
+            return { ...boss, name: monsters.map(m => m.name).join(' + '), hp: monsters.reduce((a, m) => a + m.hp, 0),
+                exp: boss.exp + Math.round(row.exp * rw), gold: boss.gold + Math.round(row.gold * rw), monsters };
+        }
         // ทีมมอนสเตอร์สุ่ม: ค่าของมอนสเตอร์ = แถวของด่านใน ENEMY_TABLE × ตัวคูณใน MONSTER_DB · จำนวนต่อ tier จาก ENCOUNTERS[phase] · รวมไม่เกิน BATTLE_RULES.MONSTER_TEAM_MAX
         function makeMonsterTeam(phase, subStage, rng) {
             const row = ENEMY_TABLE[`${phase}-${subStage}`], enc = ENCOUNTERS[phase];
@@ -837,13 +882,7 @@
             const ids = [];
             for (let i = 0; i < nMed; i++) { const l = pool('medium'); ids.push(l[Math.floor(rng() * l.length)]); }
             for (let i = 0; i < nWeak; i++) { const l = pool('weak'); ids.push(l[Math.floor(rng() * l.length)]); }
-            const monsters = ids.map(id => {
-                const m = MONSTER_DB[id];
-                return { id, name: m.name, avatar: m.avatar, tier: m.tier,
-                    hp: Math.max(1, Math.round(row.hp * (m.hpMult != null ? m.hpMult : 1))), atk: Math.max(1, Math.round(row.atk * (m.atkMult != null ? m.atkMult : 1))),
-                    def: Math.round(row.def * (m.defMult != null ? m.defMult : 1)), equipDef: 0, spd: Math.max(1, Math.round((row.spd || 5) * (m.spdMult != null ? m.spdMult : 1))),
-                    status: m.status || null, immune: (m.immune || []).slice(), reward: m.reward != null ? m.reward : 1 };
-            });
+            const monsters = ids.map(id => giveMonsterSkills(monsterFrom(id, row), MONSTER_DB[id].tier, rng, null, MONSTER_DB[id].undead));
             const rw = monsters.reduce((a, m) => a + m.reward, 0);
             return { name: monsters.map(m => m.name).join(' + '), avatar: monsters[0].avatar, hp: monsters.reduce((a, m) => a + m.hp, 0),
                 atk: monsters[0].atk, def: monsters[0].def, equipDef: 0, spd: monsters[0].spd,
@@ -877,7 +916,7 @@
 
             // ผู้ต่อสู้ฝั่งผู้เล่น (ฮีโร่ หรือ Companion): withUlt = มีเกจ Ultimate หรือไม่ (Companion ไม่มี)
             const buildSide = (st, side, withUlt) => ({
-                side, name: st.name, atk: st.atk, provoke: st.provoke != null ? st.provoke : 100,
+                side, name: st.name, atk: st.atk, spd: st.spd, provoke: st.provoke != null ? st.provoke : 100,
                 baseDefPct: st.baseDefPct, equipDef: st.equipDef,
                 maxHp: st.hp, hp: st.hp,
                 // Q5: ลำดับสกิลที่ผู้เล่นเลือก (เลขช่อง) เฉพาะสกิล active ที่ไม่ใช่ Ultimate
@@ -902,9 +941,10 @@
             // ศัตรู 1–3 ตัว (ทีมมอนสเตอร์ = enemyStats.monsters · ไม่มี = ตัวเดียวจาก enemyStats เอง) · ตัวแรก side 'enemy' ตัวถัดไป 'enemy1','enemy2'
             const foeSrc = (enemyStats.monsters && enemyStats.monsters.length) ? enemyStats.monsters : [enemyStats];
             const es = foeSrc.map((m, i) => ({
-                side: i ? `enemy${i}` : 'enemy', isFoe: true, name: m.name, atk: m.atk,
+                side: i ? `enemy${i}` : 'enemy', isFoe: true, name: m.name, atk: m.atk, spd: m.spd,
                 baseDefPct: m.def, equipDef: m.equipDef || 0,
                 maxHp: m.hp, hp: m.hp, hits: 0, spec: m.status || null, immune: m.immune || [], od: overdriveOf(m.spd, rules),
+                mskills: (m.skills || []).map(id => MONSTER_SKILL_DB[id] && { ...MONSTER_SKILL_DB[id], id }).filter(Boolean), cdReady: {}, revivePct: m.revivePct || 0, revived: false,
                 interval: actionInterval(m.spd, rules), next: actionInterval(m.spd, rules)
             }));
             const e = es[0];
@@ -917,7 +957,7 @@
 
             // ---- สถานะผิดปกติ ----
             const all = [p, ...allies, ...es];
-            all.forEach(x => { x.status = {}; x.deathStacks = 0; x.immune = x.immune || []; });
+            all.forEach(x => { x.status = {}; x.deathStacks = 0; x.immune = x.immune || []; x.buffs = {}; x.shield = null; });
             const emit = ev => { if (keepEvents) events.push({ t, ...ev }); };
             const stepOf = x => x.status.frost ? x.interval / (1 - ((STATUS.DB.frost || {}).slow || 0)) : x.interval;
             const applyStatus = (src, target, spec) => {
@@ -947,7 +987,66 @@
                 emit({ ...base, applied: true, until });
             };
 
-            while (p.hp > 0 && es.some(x => x.hp > 0)) {
+            // ---- ฟื้น HP/MP ตามเวลา (แต้ม HP + บัฟ regen) คิดถึงเวลา t ----
+            const settle = x => {
+                if (x.maxMp) x.mp = Math.min(x.maxMp, x.mp + x.maxMp * (rules.MP_REGEN_RATE + (x.bMp || 0)) * (t - (x.mpAt || 0)));
+                x.mpAt = t;
+                const r = (x.regen || 0) + (x.bHp || 0);
+                if (r && x.hp > 0 && x.hp < x.maxHp) {
+                    x.regenAcc = (x.regenAcc || 0) + x.maxHp * r * (t - (x.hpAt || 0));
+                    const heal = Math.floor(x.regenAcc);
+                    if (heal > 0) { x.hp = Math.min(x.maxHp, x.hp + heal); x.regenAcc -= heal; }
+                }
+                x.hpAt = t;
+            };
+            // ---- สกิลสนับสนุน (เจ้านาย 2026-12-07): skill.support = { target: 'self'|'team', duration, atk, def, spd, hpRegen, mpRegen, shield } ----
+            // atk/spd = สัดส่วนที่เพิ่ม (0.2 = +20%) · def = base DEF% ที่บวกเพิ่ม · hpRegen/mpRegen = สัดส่วนของ HP/MP สูงสุดต่อวินาที · shield = โล่ = สัดส่วนของ HP สูงสุดของคนที่ได้รับ
+            // ใช้ซ้ำ = ต่อเวลาใหม่ (ไม่ซ้อน) · บัฟคนละสกิลซ้อนกันได้ · โล่ไม่ซ้อน (เอาค่าที่มากกว่า) ดูดซับดาเมจจากการโจมตี (ไม่กันพิษ/ไฟ)
+            const SUP_KEYS = ['atk', 'def', 'spd', 'hpRegen', 'mpRegen'];
+            const removeBuff = (x, id) => {
+                const b = x.buffs[id]; if (!b) return;
+                settle(x);
+                x.atk -= b.dAtk; x.baseDefPct -= b.dDef; x.bHp = (x.bHp || 0) - b.hpRegen; x.bMp = (x.bMp || 0) - b.mpRegen;
+                if (b.spd) { x.spdMult = (x.spdMult || 1) - b.spd; x.interval = actionInterval((x.spd || 0) * x.spdMult, rules); x.od = overdriveOf((x.spd || 0) * x.spdMult, rules); }
+                delete x.buffs[id];
+            };
+            const applySupport = (caster, sk) => {
+                const sup = sk.support, until = t + (sup.duration || 5);
+                const team = sup.target === 'team' ? (caster.isFoe ? es : [p, ...allies, ...(p.summon && !p.summon.ended ? [p.summon] : [])]).filter(x => x.hp > 0) : [caster];
+                const out = [];
+                team.forEach(x => {
+                    settle(x);
+                    if (SUP_KEYS.some(k => sup[k])) {
+                        removeBuff(x, sk.id);
+                        const b = { until, dAtk: Math.round((x.atk) * (sup.atk || 0)), dDef: sup.def || 0, spd: sup.spd || 0, hpRegen: sup.hpRegen || 0, mpRegen: sup.mpRegen || 0, name: sk.name };
+                        x.atk += b.dAtk; x.baseDefPct += b.dDef; x.bHp = (x.bHp || 0) + b.hpRegen; x.bMp = (x.bMp || 0) + b.mpRegen;
+                        if (b.spd) { x.spdMult = (x.spdMult || 1) + b.spd; x.interval = actionInterval((x.spd || 0) * x.spdMult, rules); x.od = overdriveOf((x.spd || 0) * x.spdMult, rules); }
+                        x.buffs[sk.id] = b;
+                    }
+                    let shield = 0;
+                    if (sup.shield) {
+                        shield = Math.round(x.maxHp * sup.shield);
+                        if (!x.shield || x.shield.hp < shield || x.shield.until < until) x.shield = { hp: Math.max(shield, x.shield ? x.shield.hp : 0), until };
+                    }
+                    out.push({ side: x.side, name: x.name, shield, hp: Math.max(0, x.hp) });
+                });
+                return out;
+            };
+            // ดาเมจจากการโจมตี: โล่ดูดซับก่อน คืนค่าที่ดูดซับ
+            const hurt = (x, dmg) => {
+                let absorbed = 0;
+                if (x.shield && x.shield.hp > 0) { absorbed = Math.min(x.shield.hp, dmg); x.shield.hp -= absorbed; if (x.shield.hp <= 0) x.shield = null; }
+                x.hp -= dmg - absorbed;
+                return absorbed;
+            };
+
+            // undead: ฟื้นคืนชีพ 1 ครั้งต่อไฟต์ ที่ revivePct ของ HP สูงสุด (ล้างสถานะผิดปกติ)
+            const reviveFoes = () => es.forEach(x => {
+                if (x.hp > 0 || !x.revivePct || x.revived) return;
+                x.revived = true; x.hp = Math.max(1, Math.round(x.maxHp * x.revivePct)); x.status = {}; x.deathStacks = 0; x.next = Math.max(x.next, t + x.interval);
+                emit({ kind: 'revive', targetSide: x.side, targetName: x.name, targetHp: x.hp, pct: x.revivePct });
+            });
+            while (p.hp > 0 && (reviveFoes(), es.some(x => x.hp > 0))) {
                 // ใครถึงเวลาก่อนได้ลงมือก่อน ถ้าพร้อมกันลำดับ ฮีโร่ → Companion → ศัตรู (เหมือนเกมเดิมเมื่อไม่มี Companion)
                 const alive = all.filter(x => x.hp > 0);
                 let actor = alive[0];
@@ -966,6 +1065,10 @@
                 if (actor.next > rules.MAX_TIME) break;
                 t = Math.round(actor.next * 100) / 100; // ปัดกันเลขทศนิยมเพี้ยน (K ÷ SPD ไม่ลงตัว)
                 all.forEach(x => ['sleep', 'frost'].forEach(id => { if (x.status[id] && x.status[id].until <= t) { delete x.status[id]; emit({ kind: 'status-end', status: id, targetSide: x.side }); } }));
+                all.forEach(x => {
+                    Object.keys(x.buffs).forEach(id => { if (x.buffs[id].until <= t) { const nm = x.buffs[id].name; removeBuff(x, id); emit({ kind: 'buff-end', buff: 'buff', name: nm, targetSide: x.side, targetName: x.name, left: Object.keys(x.buffs).length }); } });
+                    if (x.shield && x.shield.until <= t) { x.shield = null; emit({ kind: 'buff-end', buff: 'shield', targetSide: x.side, targetName: x.name }); }
+                });
 
                 const sm0 = p.summon;
                 if (sm0 && !sm0.ended && (sm0.hp <= 0 || sm0.until <= t)) {   // ตัวช่วยตายหรือหมดเวลา
@@ -974,21 +1077,14 @@
                     emit({ kind: 'summon-end', targetSide: 'sum', name: sm0.name, reason: why, targetHp: 0 });
                     if (actor === sm0) continue;
                 }
-                let dmg, action, isUlt = false, target, spec = null, summonId = null;
+                let dmg, action, isUlt = false, target, spec = null, summonId = null, used = null;
                 if (!actor.isFoe) {
                     target = es.find(x => x.hp > 0);
                     // D4: เกจเต็มแล้วใช้ Ultimate อัตโนมัติก่อนสกิลอื่น แล้วรีเซ็ตเกจ
                     // Q5: ไม่งั้นไล่ตามลำดับที่ผู้เล่นจัด ใช้สกิลแรกที่คูลดาวน์หมด ถ้าไม่มีให้โจมตีธรรมดา
                     // D6: ฟื้น MP ตามเวลาที่ผ่านไปตั้งแต่ครั้งก่อน แล้วใช้ได้เฉพาะสกิลที่ MP พอ
-                    actor.mp = Math.min(actor.maxMp, actor.mp + actor.maxMp * rules.MP_REGEN_RATE * (t - actor.mpAt));
-                    actor.mpAt = t;
-                    // ฟื้น HP จากแต้ม HP (สะสมเศษไว้ เพิ่มเป็นจำนวนเต็ม)
-                    if (actor.regen && actor.hp < actor.maxHp) {
-                        actor.regenAcc += actor.maxHp * actor.regen * (t - actor.hpAt);
-                        const heal = Math.floor(actor.regenAcc);
-                        if (heal > 0) { actor.hp = Math.min(actor.maxHp, actor.hp + heal); actor.regenAcc -= heal; }
-                    }
-                    actor.hpAt = t;
+                    // ฟื้น HP จากแต้ม HP + บัฟ regen (สะสมเศษไว้ เพิ่มเป็นจำนวนเต็ม)
+                    settle(actor);
                     const slot = actor.order.find(i => (actor.cdReady[i] || 0) <= t && actor.mp >= (actor.skills[i].mpUse || 0) && !(actor.skills[i].summon && (actor !== p || (p.summon && p.summon.hp > 0) || !SUMMON_DB[actor.skills[i].summon] || 1 + allies.length + 1 > (rules.TEAM_MAX || 3))));
                     let power = actor.atk;
                     if (actor.ult && actor.gauge >= actor.ult.gauge) {
@@ -997,6 +1093,7 @@
                         power = actor.atk + actor.ult.dmg;
                         actor.gauge = 0;
                         spec = actor.ult.status || null;
+                        used = actor.ult;
                     } else if (slot !== undefined) {
                         const sk = actor.skills[slot];
                         action = sk.name;
@@ -1005,13 +1102,38 @@
                         actor.mp -= sk.mpUse || 0;
                         spec = sk.status || null;
                         if (sk.summon) summonId = sk.summon;
+                        used = sk;
                     } else {
                         action = 'โจมตีธรรมดา';
                         spec = actor.spec || null;   // ตัวช่วยที่มีสถานะติดมากับการโจมตี
                     }
+                    turns++;
+                    // สกิลสนับสนุน: ใส่บัฟ/โล่ก่อน · ถ้า dmg ของสกิลไม่มากกว่า 0 = ไม่โจมตี (บัฟอย่างเดียว)
+                    if (used && used.support) {
+                        const got = applySupport(actor, used);
+                        emit({ kind: 'support', actor: actor.side, actorName: actor.name, action, ult: isUlt, support: used.support, targets: got, actorHp: Math.max(0, actor.hp), mp: Math.floor(actor.mp || 0), maxMp: actor.maxMp });
+                        if (!(used.dmg > 0)) { actor.next += stepOf(actor); continue; }
+                        power = actor.atk + used.dmg;   // ATK หลังบัฟ
+                    }
+                    // AOE (เจ้านาย 2026-12-07): ตีศัตรูทุกตัวที่ยังมีชีวิต แต่แรงต่อเป้าน้อยกว่าสกิลเดี่ยว (power × AOE_DMG_MULT หรือ aoeMult ของสกิล)
+                    if (used && used.aoe) {
+                        const mult = used.aoeMult != null ? used.aoeMult : (rules.AOE_DMG_MULT != null ? rules.AOE_DMG_MULT : 0.6);
+                        const foes = es.filter(x => x.hp > 0);
+                        foes.forEach((x, k) => {
+                            let d = calcDamage(power * mult, x, rules);
+                            if (actor.od > 0) d = Math.round(d * (1 + actor.od));
+                            const ab = hurt(x, d);
+                            if (actor === p && !isUlt && k === 0) addGauge(ultRules.GAUGE_PER_HIT_DEALT);   // เกจ +1 ครั้งต่อการใช้ ไม่ใช่ต่อเป้า
+                            emit({ turn: turns, od: actor.od > 0 ? actor.od : 0, actorHp: Math.max(0, actor.hp), actor: actor.side, actorName: actor.name, targetName: x.name, targetSide: x.side,
+                                   action, dmg: d - ab, absorbed: ab || undefined, shieldLeft: x.shield ? x.shield.hp : 0, targetHp: Math.max(0, x.hp), ult: isUlt, aoe: true, aoeIdx: k,
+                                   gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null, mp: Math.floor(actor.mp), maxMp: actor.maxMp });
+                            if (spec && x.hp > 0) applyStatus(actor, x, spec);
+                        });
+                        actor.next += stepOf(actor);
+                        continue;
+                    }
                     dmg = calcDamage(power, target, rules);
                     if (actor === p && !isUlt) addGauge(ultRules.GAUGE_PER_HIT_DEALT);
-                    turns++;
                 } else {
                     // ศัตรูเลือกเป้าหมายตาม Provoke Rate (ดู BATTLE_RULES.ENEMY_TARGET)
                     const idx = actor.hits++;
@@ -1027,20 +1149,52 @@
                         for (const x of team) { r -= total ? Math.max(0, x.provoke) : 1; if (r < 0) { target = x; break; } }
                     }
                     action = 'attack';
-                    dmg = calcDamage(actor.atk, target, rules);
-                    if (target === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
                     spec = actor.spec;
+                    // สกิลมอนสเตอร์: ใช้สกิลแรกที่คูลดาวน์หมด (เริ่มไฟต์ทุกสกิลรอ cd ครึ่งหนึ่งก่อน) · power = ATK × atkMult
+                    const msk = actor.mskills.find(sk => (actor.cdReady[sk.id] != null ? actor.cdReady[sk.id] : (sk.cd || 0) / 2) <= t);
+                    let power = actor.atk;
+                    if (msk) {
+                        actor.cdReady[msk.id] = t + (msk.cd || 5);
+                        action = msk.name;
+                        if (msk.status) spec = msk.status;
+                        power = Math.round(actor.atk * (msk.atkMult != null ? msk.atkMult : 1));
+                        turns++;
+                        if (msk.support) {
+                            const got = applySupport(actor, msk);
+                            emit({ kind: 'support', actor: actor.side, actorName: actor.name, action, support: msk.support, targets: got });
+                            if (!(msk.atkMult > 0)) { actor.next += stepOf(actor); continue; }
+                            power = Math.round(actor.atk * msk.atkMult);
+                        }
+                        if (msk.aoe) {   // AOE ของมอนสเตอร์: ตีทุกคนในทีมฮีโร่ แรงต่อเป้า × aoeMult / AOE_DMG_MULT
+                            const mult = msk.aoeMult != null ? msk.aoeMult : (rules.AOE_DMG_MULT != null ? rules.AOE_DMG_MULT : 0.6);
+                            const team = [p, ...allies, ...(p.summon && !p.summon.ended ? [p.summon] : [])].filter(x => x.hp > 0);
+                            team.forEach((x, k) => {
+                                let d = calcDamage(power * mult, x, rules);
+                                if (actor.od > 0) d = Math.round(d * (1 + actor.od));
+                                const ab = hurt(x, d);
+                                if (x === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
+                                emit({ turn: turns, od: actor.od > 0 ? actor.od : 0, actor: actor.side, actorName: actor.name, targetName: x.name, targetSide: x.side,
+                                       action, dmg: d - ab, absorbed: ab || undefined, shieldLeft: x.shield ? x.shield.hp : 0, targetHp: Math.max(0, x.hp), aoe: true, aoeIdx: k, skill: true,
+                                       gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null });
+                                if (spec && x.hp > 0) applyStatus(actor, x, spec);
+                            });
+                            actor.next += stepOf(actor);
+                            continue;
+                        }
+                    }
+                    dmg = calcDamage(power, target, rules);
+                    if (target === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
                 }
                 if (actor.od > 0) dmg = Math.round(dmg * (1 + actor.od));   // Overdrive
-                target.hp -= dmg;
+                const absorbed = hurt(target, dmg);
                 emit({ turn: turns, od: actor.od > 0 ? actor.od : 0, actorHp: actor.isFoe ? undefined : Math.max(0, actor.hp), actor: actor.side, actorName: actor.name, targetName: target.name, targetSide: target.side,
-                       action, dmg, targetHp: Math.max(0, target.hp), ult: isUlt,
+                       action, dmg: dmg - absorbed, absorbed: absorbed || undefined, shieldLeft: target.shield ? target.shield.hp : 0, targetHp: Math.max(0, target.hp), ult: isUlt,
                        gauge: p.ult ? p.gauge : null, gaugeMax: p.ult ? p.ult.gauge : null,
                        mp: Math.floor(actor.mp), maxMp: actor.maxMp });
                 if (spec && target.hp > 0) applyStatus(actor, target, spec);
                 if (summonId && p.hp > 0) {   // สกิล Summon: เรียกตัวช่วยลงสนาม (ฮีโร่ 1 ตัวต่อครั้ง) ตัวช่วยเริ่มลงมือหลังผ่านไป 1 จังหวะ
                     const d = SUMMON_DB[summonId], iv = actionInterval(d.spd, rules);
-                    const sm = { side: 'sum', name: d.name, avatar: d.avatar, atk: d.atk, provoke: d.provoke != null ? d.provoke : 100, baseDefPct: d.def || 0, equipDef: 0,
+                    const sm = { side: 'sum', name: d.name, avatar: d.avatar, atk: d.atk, spd: d.spd, buffs: {}, shield: null, provoke: d.provoke != null ? d.provoke : 100, baseDefPct: d.def || 0, equipDef: 0,
                         maxHp: d.hp, hp: d.hp, order: [], skills: [], cdReady: {}, ult: null, gauge: 0, maxMp: 0, mp: 0, mpAt: 0,
                         interval: iv, next: t + iv, until: t + (d.duration || 10), spec: d.status || null, status: {}, deathStacks: 0, immune: [], od: overdriveOf(d.spd, rules) };
                     p.summon = sm; all.splice(all.indexOf(es[0]), 0, sm);   // ก่อนศัตรู: ลำดับเสมอเหมือน Companion
@@ -1455,8 +1609,22 @@
             ['player', 'ally0', 'ally1', 'sum', 'enemy', 'enemy1', 'enemy2'].forEach(side => {
                 const cell = cellOf(side), el = cell && cell.querySelector && cell.querySelector('.st-icons');
                 if (!el) return;
-                el.textContent = Object.keys(st[side] || {}).map(id => (STATUS.DB[id] ? STATUS.DB[id].icon : '❔') + (id === 'death' && st[side][id] > 1 ? st[side][id] : '')).join('');
+                el.textContent = Object.keys(st[side] || {}).map(id => (STATUS.DB[id] ? STATUS.DB[id].icon : SUPPORT_ICON[id] || '❔') + (id === 'death' && st[side][id] > 1 ? st[side][id] : '')).join('');
             });
+        }
+        // ไอคอนบัฟ/โล่จากสกิลสนับสนุน (ไม่ใช่สถานะผิดปกติ)
+        const SUPPORT_ICON = { buff: '⬆️', shield: '💠' };
+        // ข้อความสรุปผลของ skill.support เช่น "ATK +20%, โล่ 15% HP · ทั้งทีม 6 วิ"
+        function supportText(sup) {
+            if (!sup) return '';
+            const pc = v => `${Math.round(v * 1000) / 10}%`, parts = [];
+            if (sup.atk) parts.push(`ATK +${pc(sup.atk)}`);
+            if (sup.def) parts.push(`DEF% +${sup.def}`);
+            if (sup.spd) parts.push(`SPD +${pc(sup.spd)}`);
+            if (sup.hpRegen) parts.push(`ฟื้น HP ${pc(sup.hpRegen)}/วิ`);
+            if (sup.mpRegen) parts.push(`ฟื้น MP ${pc(sup.mpRegen)}/วิ`);
+            if (sup.shield) parts.push(`โล่ ${pc(sup.shield)} ของ HP สูงสุด`);
+            return `${parts.join(', ')} · ${sup.target === 'team' ? 'ทั้งทีม' : 'ตัวเอง'} ${sup.duration || 5} วิ`;
         }
         const STATUS_LOG = { sleep: 'หลับ', poison: 'พิษ', burn: 'ไหม้', frost: 'แช่แข็ง (ช้าลง)', death: 'Death' };
         // ---- เอฟเฟกต์การต่อสู้ (CSS ล้วน): ผู้โจมตีพุ่ง · เป้าสั่น+แวบแดง · ตัวเลขดาเมจลอย · Ultimate มีแสงทอง ----
@@ -1483,13 +1651,13 @@
             const cellOf = side => isFoeSide(side) ? document.getElementById(`cell-${enemyPos(foeIdx(side))}`) : side === 'sum' ? document.getElementById(`cell-${sumPos()}`) : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
             const fromPlayer = !isFoeSide(ev.actor);
             const attacker = cellOf(ev.actor), target = cellOf(ev.targetSide || (fromPlayer ? 'enemy' : 'player'));
-            fxPlay(attacker, fromPlayer ? 'fx-lunge-up' : 'fx-lunge-down');
+            if (!ev.aoeIdx) fxPlay(attacker, fromPlayer ? 'fx-lunge-up' : 'fx-lunge-down');   // AOE: พุ่งครั้งเดียว เป้าทุกตัวสั่น
             fxPlay(target, 'fx-shake');
             if (ev.ult) { fxPlay(attacker, 'fx-ult'); fxPlay(document.getElementById('battle-board'), 'fx-ult'); }
             const num = document.createElement('div');
             const skill = !ev.ult && ev.action && ev.action !== 'โจมตีธรรมดา';
             num.className = `fx-dmg ${ev.ult ? 'text-yellow-300' : fromPlayer ? (skill ? 'text-sky-300' : 'text-white') : 'text-red-400'}`;
-            num.style && (num.style.fontSize = ev.ult ? '20px' : skill ? '16px' : '14px');
+            num.style && (num.style.fontSize = ev.ult ? '20px' : (skill && ev.action !== 'attack') ? '16px' : '14px');
             num.innerText = `-${ev.dmg}${ev.ult ? '!' : ''}`;
             if (target) target.appendChild(num);
             if (ev.od > 0 && target) {   // Overdrive: ป้ายเล็กใต้ตัวเลขดาเมจ
@@ -1628,6 +1796,30 @@
                         log(ev.kind === 'summon' ? `✨ เรียก ${ev.avatar} ${ev.name} ลงสนาม (HP ${ev.hp}, อยู่ ${Math.round(ev.until - ev.t)} วิ)` : `💨 ${ev.name} ${ev.reason === 'dead' ? 'ถูกกำจัด' : 'หมดเวลา หายไป'}`);
                         return;
                     }
+                    if (ev.kind === 'revive') {   // มอนสเตอร์ undead ฟื้นคืนชีพ
+                        const v = gameState.hpView;
+                        if (v) { viewSetHp(v, ev.targetSide, ev.targetHp); if (v.st) delete v.st[ev.targetSide]; updateBoard(); paintStatus(); }
+                        log(`🧟 ${ev.targetName} ฟื้นคืนชีพ! (HP ${ev.targetHp} = ${Math.round(ev.pct * 100)}%)`);
+                        return;
+                    }
+                    if (ev.kind === 'support' || ev.kind === 'buff-end') {   // สกิลสนับสนุน: บัฟ / ฟื้นฟู / โล่
+                        const v = gameState.hpView;
+                        if (v) {
+                            v.st = v.st || {};
+                            if (ev.kind === 'support') {
+                                ev.targets.forEach(x => { const set = v.st[x.side] = v.st[x.side] || {}; if (x.shield) set.shield = true; if (['atk', 'def', 'spd', 'hpRegen', 'mpRegen'].some(k => ev.support[k])) set.buff = true; viewSetHp(v, x.side, x.hp); });
+                            } else {
+                                const set = v.st[ev.targetSide] || {};
+                                if (ev.buff === 'shield') delete set.shield; else if (!ev.left) delete set.buff;
+                            }
+                            updateBoard(); paintStatus();
+                        }
+                        if (ev.kind === 'support') {
+                            if (FX.ON && gameState.playerPos !== null) { const c = document.getElementById(`cell-${gameState.playerPos}`); if (ev.ult) fxPlay(c, 'fx-ult'); }
+                            log(`✨ ${ev.actorName} ใช้ [${ev.action}] ${supportText(ev.support)}${ev.targets.some(x => x.shield) ? ` (โล่ ${ev.targets.map(x => x.shield).join('/')})` : ''}`);
+                        } else log(ev.buff === 'shield' ? `💠 โล่ของ ${ev.targetName} หมดเวลา` : `⬇️ บัฟ ${ev.name} ของ ${ev.targetName} หมดเวลา`);
+                        return;
+                    }
                     if (ev.kind) { // สถานะผิดปกติ: status / tick / status-end
                         const v = gameState.hpView;
                         if (v) {
@@ -1652,15 +1844,17 @@
                         if (ev.actorHp !== undefined) viewSetHp(gameState.hpView, ev.actor, ev.actorHp);   // ฟื้น HP จากแต้ม HP
                         updateBoard();
                     }
+                    if (ev.absorbed && gameState.hpView && gameState.hpView.st && !ev.shieldLeft) { const set = gameState.hpView.st[ev.targetSide]; if (set) delete set.shield; }
                     fxHit(ev); paintStatus();
                     const g = ev.gaugeMax ? ` [เกจ ${ev.gauge}/${ev.gaugeMax}]` : '';
+                    const extra = `${ev.aoe ? ' (AOE)' : ''}${ev.absorbed ? ` (💠 โล่ดูดซับ ${ev.absorbed})` : ''}`;
                     if (ev.ult) {
-                        log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
+                        log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg${extra} (เหลือ HP: ${ev.targetHp})${g}`);
                     } else if (!isFoeSide(ev.actor)) {
                         const m = ev.maxMp ? ` [MP ${ev.mp}/${ev.maxMp}]` : '';
-                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg${ev.od ? ` (⚡${OVERDRIVE_LABEL} +${Math.round(ev.od * 100)}%)` : ''} (เหลือ HP: ${ev.targetHp})${g}${m}`);
+                        log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg${extra}${ev.od ? ` (⚡${OVERDRIVE_LABEL} +${Math.round(ev.od * 100)}%)` : ''} (เหลือ HP: ${ev.targetHp})${g}${m}`);
                     } else {
-                        log(`Turn ${ev.turn}: ${ev.actorName} โจมตีกลับใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
+                        log(`Turn ${ev.turn}: ${ev.actorName} ${ev.action && ev.action !== 'attack' ? `ใช้ [${ev.action}] ใส่` : 'โจมตีกลับใส่'} ${ev.targetName} สร้าง ${ev.dmg} Dmg${extra} (เหลือ HP: ${ev.targetHp})${g}`);
                     }
                 }
         }
@@ -2332,17 +2526,21 @@
         function closeHelp() { document.getElementById('help-modal').classList.add('hidden'); }
 
         // ---- UX: รายละเอียดสกิล (ชี้ = ย่อ, คลิก = เต็ม) ----
+        function aoeMultOf(sk) { return sk.aoeMult != null ? sk.aoeMult : (BATTLE_RULES.AOE_DMG_MULT != null ? BATTLE_RULES.AOE_DMG_MULT : 0.6); }
         function skillShort(sk) {
             if (!sk) return '';
             const type = `${sk.kind === 'ultimate' ? 'Ultimate' : 'สกิลทั่วไป'} · ${sk.mode}`;
             if (sk.mode === 'passive') return `${sk.name} (${type}) · ${Object.entries(sk.bonus || {}).map(([k, v]) => `${k.toUpperCase()} +${v}`).join(', ')} ตลอดเวลา`;
             const when = sk.kind === 'ultimate' ? `เกจ ${sk.gauge}` : `CD ${sk.cd}s`;
-            return `${sk.name} (${type}) · ดาเมจ ATK + ${sk.dmg} · ${when}${sk.mpUse ? ` · MP ${sk.mpUse}` : ''}`;
+            const hit = sk.support && !(sk.dmg > 0) ? '' : ` · ดาเมจ ATK + ${sk.dmg}${sk.aoe ? ` ตีทุกตัว ×${aoeMultOf(sk)}` : ''}`;
+            return `${sk.name} (${type})${hit}${sk.support ? ` · ${supportText(sk.support)}` : ''} · ${when}${sk.mpUse ? ` · MP ${sk.mpUse}` : ''}`;
         }
         function skillFull(sk) {
             const rows = [['ประเภท', `${sk.kind === 'ultimate' ? 'Ultimate' : 'สกิลทั่วไป'} (${sk.mode})`]];
             if (sk.mode === 'active') {
-                rows.push(['พลังโจมตี', `ATK + ${sk.dmg} (หักเกราะตามสูตร Q8)`]);
+                if (!(sk.support && !(sk.dmg > 0))) rows.push(['พลังโจมตี', `ATK + ${sk.dmg} (หักเกราะตามสูตร Q8)`]);
+                if (sk.aoe) rows.push(['AOE', `ตีศัตรูทุกตัวพร้อมกัน แต่แรงต่อเป้า × ${aoeMultOf(sk)} (น้อยกว่าสกิลเดี่ยว)`]);
+                if (sk.support) rows.push(['สนับสนุน', supportText(sk.support) + (sk.dmg > 0 ? '' : ' (ไม่โจมตี)')]);
                 if (sk.kind === 'ultimate') rows.push(['ใช้เมื่อ', `เกจเต็ม ${sk.gauge} (ได้ +${ULT_RULES.GAUGE_PER_HIT_DEALT} ต่อการตี, +${ULT_RULES.GAUGE_PER_HIT_TAKEN} ต่อการโดนตี) ใช้เองอัตโนมัติ`]);
                 else rows.push(['คูลดาวน์', `${sk.cd} วินาที (ใช้ตามลำดับที่จัดไว้)`]);
                 if (sk.mpUse) rows.push(['ใช้ MP', `${sk.mpUse} (MP ไม่พอ = ข้ามไปสกิลถัดไปหรือโจมตีธรรมดา)`]);
@@ -2412,7 +2610,7 @@
         (function () {
             const ROOTS = { CLASS_DATA, CLASS_LV2, EVOLUTION, LEVEL_UP, PROGRESSION, PROVOKE_BASE, ENEMY_TABLE,
                             SKILL_DB, SKILL_LEARN, CLASS_WEAPON, EQUIP_DB, EQUIP_RANKS, MERGE, DROP, SHOP, BAG,
-                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS, SUMMON_DB, MONSTER_DB, ENCOUNTERS };
+                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS, SUMMON_DB, MONSTER_DB, ENCOUNTERS, MONSTER_SKILL_DB, MONSTER_SKILL_RULES };
             const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
             // 'SHOP.ITEMS' → SHOP.ITEMS (เฉพาะชื่อใน ROOTS ไม่ eval ข้อความ)
             function resolve(path) {

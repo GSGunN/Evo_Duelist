@@ -166,6 +166,14 @@ Rules for the curve:
 - Stone Golem: 80 × 8 = 640 vs Warden 180 × 32 = 5,760 → 11%, but Provoke 80 draws most enemy hits for 15 s. Tanking counts double, so treat it as about 22%.
 - Fire Spirit: 40 × 14 = 560 vs Archmage 48 × 175 = 8,400 → 7% plus burn.
 
+## 6a. AOE, support and monster skills (2026-12-07, ⚠️ ASSUMPTION)
+
+- **AOE budget:** per-target power = (ATK + dmg) × `AOE_DMG_MULT` (0.6). Against 1 foe an AOE skill is worse than a single-target skill of the same dmg; against 2 it is about 1.2×, against 3 about 1.8×. Keep AOE dmg ≤ the line's single-target skill of the same rank and CD ≥ 6 s.
+- **Support budget:** a buff's value over its CD should stay under about 15% of the caster's DPS (e.g. War Cry: +20% ATK for 6 s every 12 s ≈ +10%). Team buffs count once per ally. A support skill uses a skill slot and MP, so it is only worth it in long fights.
+- **Monster skills:** a monster skill hits `atkMult` × ATK every `cd` s. With monster SPD 2.5–5 (one action every 2–4 s), a 10 s CD means about every third action is a skill. Basic skills ≤ 1.3×, medium ≤ 1.2× (AOE ≤ 1.0×), unique ≤ 1.6× AOE.
+- **Undead revive** adds 20% / 50% / 100% of the monster's HP once. A 100% boss revive doubles the boss fight: give a boss `undead` only with lower HP.
+- Runner, 100 runs, before (no monster skills, no escorts) → after (monster skills + escorts + Phase 2–3 enemy ATK × 0.85), shop bots: Warrior atk 75→85, hp 43→63, spd 95→99, mp 38→31 · Mage atk 51→61, hp 50→46, spd 97→96, mp 50→44 · Rogue atk 61→83, hp 62→84, spd 96→100, mp 54→62. Without the ATK × 0.85 the same build was 3–96%. AOE + support books alone change nothing much. Watch: Wuxia Hero mp (31%) and Warden hp / Warlock mp (≈45%) are under the 60% floor (they were already under it before this change).
+
 ## 7. Economy
 
 - Gold income over a full run ≈ 50 start + 375 from boss and mob rows, multiplied by the mob teams' summed `reward` (≈ 400–500 G in total).

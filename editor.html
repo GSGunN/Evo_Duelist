@@ -116,8 +116,8 @@ const TABLES = [
     { group: '👤 ตัวละคร', path: 'LEVEL_UP', kind: 'settings', title: 'เลเวลอัพและแต้ม', help: 'POINT_VALUE = 1 แต้มได้สเตตัสเท่าไร · KEY_STAT = สเตตัสหลักของแต่ละสาย' },
     { group: '👤 ตัวละคร', path: 'PROGRESSION', kind: 'settings', title: 'EXP และจำนวนวิวัฒนาการ', help: '' },
     { group: '👤 ตัวละคร', path: 'PROVOKE_BASE', kind: 'settings', title: 'Provoke Rate', help: 'ยิ่งสูงยิ่งโดนศัตรูเลือกตี' },
-    { group: '👹 ศัตรู', path: 'ENEMY_TABLE', kind: 'records', title: 'ศัตรู 9 ด่าน', help: 'key = Phase-ด่าน (ต้องมีครบ 1-1 ถึง 3-3) · def = base DEF% · exp/gold = รางวัลเมื่อชนะ' },
-    { group: '✨ สกิล', path: 'SKILL_DB', kind: 'records', title: 'สกิลทั้งหมด', help: 'kind = normal/ultimate · mode = active/passive · active ใช้ dmg (+ATK), cd, mpUse · Ultimate active ใช้ gauge · passive ใช้ bonus.*' },
+    { group: '👹 ศัตรู', path: 'ENEMY_TABLE', kind: 'records', title: 'ศัตรู 9 ด่าน', help: 'key = Phase-ด่าน (ต้องมีครบ 1-1 ถึง 3-3) · def = base DEF% · exp/gold = รางวัลเมื่อชนะ · unique = สกิลเฉพาะของบอส (id ใน MONSTER_SKILL_DB) · undead = true บอสฟื้นคืนชีพได้' },
+    { group: '✨ สกิล', path: 'SKILL_DB', kind: 'records', title: 'สกิลทั้งหมด', help: 'kind = normal/ultimate · mode = active/passive · active ใช้ dmg (+ATK), cd, mpUse · Ultimate active ใช้ gauge · passive ใช้ bonus.* · aoe = true ตีศัตรูทุกตัว (แรงต่อเป้า × BATTLE_RULES.AOE_DMG_MULT หรือ aoeMult) · สกิลสนับสนุน: support.target = self/team, support.duration (วิ), support.atk / support.spd (0.2 = +20%), support.def (+base DEF%), support.hpRegen / support.mpRegen (สัดส่วนต่อวิ), support.shield (โล่ = สัดส่วน HP สูงสุด) · dmg 0 = บัฟอย่างเดียวไม่โจมตี' },
     { group: '✨ สกิล', path: 'SKILL_LEARN', kind: 'records', title: 'ใครเรียนสกิลไหนได้', help: 'ว่างทั้งแถว = ทุกอาชีพ · weapons = sword|staff|dagger · classes = สาย Lv1 หรืออาชีพ Lv2' },
     { group: '✨ สกิล', path: 'CLASS_WEAPON', kind: 'settings', title: 'อาวุธประจำสาย', help: 'ใช้เมื่อไม่ได้ถืออาวุธ' },
     { group: '🗡️ อุปกรณ์', path: 'EQUIP_DB', kind: 'records', title: 'อุปกรณ์', help: 'ค่า stats.* = ค่าที่ rank C · classes ว่าง = ทุกอาชีพ (เฉพาะ rank C) · slot = weapon/body/hands/shoes/ring/necklace' },
@@ -129,8 +129,10 @@ const TABLES = [
     { group: '🛒 ร้านค้า / ดรอป', path: 'DROP', kind: 'settings', title: 'ดรอปจากมอนสเตอร์', help: 'SKILL/EQUIP = โอกาสสกิลเทียบอุปกรณ์ · RANKS.* = โอกาสแต่ละ rank' },
     { group: '🛒 ร้านค้า / ดรอป', path: 'BAG', kind: 'settings', title: 'กระเป๋า', help: '' },
     { group: '⚙️ กติกา', path: 'BATTLE_RULES', kind: 'settings', title: 'กติกาการต่อสู้', help: 'SPD_K: ระยะห่างต่อ action = K ÷ SPD · MP_REGEN_RATE: ฟื้น MP ต่อวินาที = MP สูงสุด × ค่านี้' },
-    { group: '👹 ศัตรู', path: 'MONSTER_DB', kind: 'records', title: 'โซนมอนสเตอร์ (ตัวสุ่ม)', help: 'tier = weak/medium · ค่า = แถวของด่านใน ENEMY_TABLE × hpMult/atkMult/defMult/spdMult · reward = ตัวคูณรางวัล · status.id/status.chance, immune ใส่ได้ · เพิ่มแถว = มอนสเตอร์ใหม่ที่สุ่มเจอในด่านธรรมดา (บอสใช้ ENEMY_TABLE)' },
-    { group: '👹 ศัตรู', path: 'ENCOUNTERS', kind: 'records', title: 'จำนวนมอนสเตอร์ต่อ Phase', help: 'key = Phase (1/2/3) · สุ่มระหว่าง Min–Max ต่อ tier · รวมไม่เกิน BATTLE_RULES.MONSTER_TEAM_MAX (3 = แถวบน)' },
+    { group: '👹 ศัตรู', path: 'MONSTER_DB', kind: 'records', title: 'โซนมอนสเตอร์ (ตัวสุ่ม)', help: 'tier = weak/medium · ค่า = แถวของด่านใน ENEMY_TABLE × hpMult/atkMult/defMult/spdMult · reward = ตัวคูณรางวัล · status.id/status.chance, immune ใส่ได้ · undead = true (zombie/skeleton) ฟื้นคืนชีพ 1 ครั้งตาม revivePct ใน MONSTER_SKILL_RULES · เพิ่มแถว = มอนสเตอร์ใหม่ที่สุ่มเจอในด่านธรรมดาและเป็นลูกน้องบอส (บอสใช้ ENEMY_TABLE)' },
+    { group: '👹 ศัตรู', path: 'ENCOUNTERS', kind: 'records', title: 'จำนวนมอนสเตอร์ต่อ Phase', help: 'key = Phase (1/2/3) · สุ่มระหว่าง Min–Max ต่อ tier · รวมไม่เกิน BATTLE_RULES.MONSTER_TEAM_MAX (3 = แถวบน) · bossEscortMin/Max = ลูกน้อง weak ที่มากับบอส (0 = บอสมาเดี่ยว)' },
+    { group: '👹 ศัตรู', path: 'MONSTER_SKILL_DB', kind: 'records', title: 'สกิลมอนสเตอร์', help: 'tier = basic/medium/unique · ดาเมจ = ATK มอนสเตอร์ × atkMult (0 = ไม่โจมตี) · cd = วินาที (ครั้งแรกหลัง cd ครึ่งหนึ่ง) · aoe = ตีทุกคนในทีมฮีโร่ · status.* / support.* เหมือนตารางสกิลผู้เล่น' },
+    { group: '👹 ศัตรู', path: 'MONSTER_SKILL_RULES', kind: 'records', title: 'สกิลต่อ tier มอนสเตอร์ + ฟื้นคืนชีพ', help: 'key = weak/medium/boss · basic/medium/unique = จำนวนสกิลจาก pool นั้น · basicOrMedium = สุ่มจาก basic+medium · revivePct = มอนสเตอร์ undead ฟื้น 1 ครั้งที่ % HP นี้ (0.2 = 20%)' },
     { group: '☠️ สถานะผิดปกติ', path: 'STATUS.DB', kind: 'records', title: 'สถานะผิดปกติ', help: 'duration = วินาทีจำลอง · tick = ทุกกี่วินาทีโดนดาเมจ · pctMaxHp (พิษ) = % ของ HP สูงสุดต่อ tick · atkPct (ไหม้) = % ของ ATK ผู้ร่ายต่อ tick · slow (แช่แข็ง) = ลดความเร็ว · stacksToKill (Death) = กี่ครั้งตายทันที · ใส่สถานะให้สกิลที่คอลัมน์ status.id / status.chance ในตารางสกิล' },
     { group: '☠️ สถานะผิดปกติ', path: 'STATUS', kind: 'settings', skip: ['DB'], title: 'กติกาสถานะ', help: 'BOSS_IMMUNE = สถานะที่บอสต้านทาน (เช่น death)' },
     { group: '✨ สกิล', path: 'SUMMON_DB', kind: 'records', title: 'ตัวช่วย (Summon)', help: 'ใส่ id ในคอลัมน์ summon ของตารางสกิล · duration = วินาทีที่อยู่ในสนาม · provoke = โอกาสโดนศัตรูเลือกตี · def = base DEF% · status.id/status.chance = สถานะที่โจมตีติดให้ศัตรู (ฮีโร่เรียกได้ทีละ 1 ตัว)' },
@@ -487,6 +489,20 @@ function issues() {
     for (let p = 1; p <= 3; p++) for (let s = 1; s <= 3; s++) need(v.ENEMY_TABLE[`${p}-${s}`], `ENEMY_TABLE: ขาดด่าน ${p}-${s} (เกมมี 3 Phase × 3 ด่าน)`,
         { label: `เพิ่มด่าน ${p}-${s}`, path: 'ENEMY_TABLE', key: `${p}-${s}`, from: Object.keys(v.ENEMY_TABLE).filter(k => k < `${p}-${s}`).pop() || firstKey(v.ENEMY_TABLE) });
     Object.keys(v.ENEMY_TABLE).forEach(k => need(/^[1-3]-[1-3]$/.test(k), `ENEMY_TABLE.${k}: เกมไม่ใช้ด่านนี้ (ใช้ 1-1 ถึง 3-3)`));
+    // สกิลสนับสนุน / AOE / สกิลมอนสเตอร์
+    const supOk = (where, sup) => { if (!sup) return; need(['self', 'team'].includes(sup.target), `${where}: support.target ต้องเป็น self หรือ team`);
+        need(['atk', 'def', 'spd', 'hpRegen', 'mpRegen', 'shield'].some(x => typeof sup[x] === 'number' && sup[x]), `${where}: support ต้องมีอย่างน้อย 1 ค่า (atk/def/spd/hpRegen/mpRegen/shield)`); };
+    Object.entries(skills).forEach(([k, s]) => supOk(`SKILL_DB.${k}`, s.support));
+    const msk = v.MONSTER_SKILL_DB || {};
+    Object.entries(msk).forEach(([k, s]) => {
+        need(['basic', 'medium', 'unique'].includes(s.tier), `MONSTER_SKILL_DB.${k}: tier ต้องเป็น basic / medium / unique`);
+        need(typeof s.cd === 'number', `MONSTER_SKILL_DB.${k}: ต้องมี cd`);
+        supOk(`MONSTER_SKILL_DB.${k}`, s.support);
+    });
+    Object.entries(v.ENEMY_TABLE).forEach(([k, r]) => { if (r.unique) need(msk[r.unique], `ENEMY_TABLE.${k}: ไม่มีสกิล "${r.unique}" ใน MONSTER_SKILL_DB`,
+        { label: `เพิ่ม ${r.unique} ใน MONSTER_SKILL_DB`, path: 'MONSTER_SKILL_DB', key: r.unique, from: firstKey(msk, s => s.tier === 'unique'), set: { name: r.unique, tier: 'unique' } }); });
+    ['weak', 'medium', 'boss'].forEach(tier => { if (v.MONSTER_SKILL_RULES) need(v.MONSTER_SKILL_RULES[tier], `MONSTER_SKILL_RULES: ขาดแถว ${tier}`,
+        { label: `เพิ่มแถว ${tier}`, path: 'MONSTER_SKILL_RULES', key: tier, from: firstKey(v.MONSTER_SKILL_RULES) }); });
     return out;
 }
 // ช่องที่ผิดของตาราง: [{ where: 'แถว.คอลัมน์', why }] (ใช้กฎเดียวกับ valueOf)
