@@ -661,6 +661,8 @@
         // สถานะผิดปกติ (เจ้านาย 2026-12-07): sleep / poison / burn / frost / death · ค่าทั้งหมดอยู่ใน data/game-data.js (STATUS) แก้ได้ใน Data Editor
         // ⚠️ ASSUMPTION: ระยะเวลา ดาเมจต่อวินาที ตัวชะลอ และสกิลไหนติดสถานะอะไร (เจ้านายยังไม่ได้กำหนดตัวเลข)
         const SUMMON_DB = EVO_GAME_DATA.SUMMON_DB || {};
+        const MONSTER_DB = EVO_GAME_DATA.MONSTER_DB || {};
+        const ENCOUNTERS = EVO_GAME_DATA.ENCOUNTERS || {};
         const STATUS = EVO_GAME_DATA.STATUS || { DB: {}, BOSS_IMMUNE: [] };
         const ENEMY_TABLE = EVO_GAME_DATA.ENEMY_TABLE;
 
@@ -763,8 +765,10 @@
         }
 
         // งาน D1: ศัตรูตามตาราง B1 (ด่านที่ไม่มีในตาราง ใช้สูตรเดิมจาก 08_Current_Data)
-        function makeEnemy(phase, subStage, maxSubStage = 3) {
+        // opts.rng ใส่มา = ด่านธรรมดาสุ่มทีมมอนสเตอร์จาก MONSTER_DB ตาม ENCOUNTERS (เจ้านาย 2026-12-07) · ไม่ใส่/บอส = ศัตรูตัวเดียวตาม ENEMY_TABLE
+        function makeEnemy(phase, subStage, maxSubStage = 3, opts = {}) {
             const isBoss = subStage === maxSubStage;
+            if (opts.rng && BATTLE_RULES.RANDOM_MONSTERS !== false && !isBoss && Object.keys(MONSTER_DB).length) { const t = makeMonsterTeam(phase, subStage, opts.rng); if (t) return t; }
             const row = ENEMY_TABLE[`${phase}-${subStage}`] || {
                 hp: (40 + subStage * 25) * phase, atk: (8 + subStage * 4) * phase, def: (2 + subStage * 2) * phase, exp: 40, gold: 25
             };
@@ -781,6 +785,32 @@
                 status: row.status || null,   // สถานะที่ศัตรูตัวนี้ติดให้ฝ่ายผู้เล่นเมื่อตีโดน {id, chance} (ว่าง = ไม่มี)
                 immune: [...(isBoss ? STATUS.BOSS_IMMUNE || [] : []), ...(row.immune || [])]
             };
+        }
+
+        // ทีมมอนสเตอร์สุ่ม: ค่าของมอนสเตอร์ = แถวของด่านใน ENEMY_TABLE × ตัวคูณใน MONSTER_DB · จำนวนต่อ tier จาก ENCOUNTERS[phase] · รวมไม่เกิน BATTLE_RULES.MONSTER_TEAM_MAX
+        function makeMonsterTeam(phase, subStage, rng) {
+            const row = ENEMY_TABLE[`${phase}-${subStage}`], enc = ENCOUNTERS[phase];
+            if (!row || !enc) return null;
+            const pool = tier => Object.keys(MONSTER_DB).filter(id => MONSTER_DB[id].tier === tier);
+            const between = (a, b) => { a = a | 0; b = Math.max(a, b | 0); return a + Math.floor(rng() * (b - a + 1)); };
+            const max = BATTLE_RULES.MONSTER_TEAM_MAX || 3;
+            let nMed = pool('medium').length ? between(enc.mediumMin, enc.mediumMax) : 0, nWeak = pool('weak').length ? between(enc.weakMin, enc.weakMax) : 0;
+            nMed = Math.min(nMed, max); nWeak = Math.min(nWeak, max - nMed);
+            if (nMed + nWeak === 0) { if (pool('weak').length) nWeak = 1; else if (pool('medium').length) nMed = 1; else return null; }
+            const ids = [];
+            for (let i = 0; i < nMed; i++) { const l = pool('medium'); ids.push(l[Math.floor(rng() * l.length)]); }
+            for (let i = 0; i < nWeak; i++) { const l = pool('weak'); ids.push(l[Math.floor(rng() * l.length)]); }
+            const monsters = ids.map(id => {
+                const m = MONSTER_DB[id];
+                return { id, name: m.name, avatar: m.avatar, tier: m.tier,
+                    hp: Math.max(1, Math.round(row.hp * (m.hpMult != null ? m.hpMult : 1))), atk: Math.max(1, Math.round(row.atk * (m.atkMult != null ? m.atkMult : 1))),
+                    def: Math.round(row.def * (m.defMult != null ? m.defMult : 1)), equipDef: 0, spd: Math.max(1, Math.round((row.spd || 5) * (m.spdMult != null ? m.spdMult : 1))),
+                    status: m.status || null, immune: (m.immune || []).slice(), reward: m.reward != null ? m.reward : 1 };
+            });
+            const rw = monsters.reduce((a, m) => a + m.reward, 0);
+            return { name: monsters.map(m => m.name).join(' + '), avatar: monsters[0].avatar, hp: monsters.reduce((a, m) => a + m.hp, 0),
+                atk: monsters[0].atk, def: monsters[0].def, equipDef: 0, spd: monsters[0].spd,
+                exp: Math.round(row.exp * rw), gold: Math.round(row.gold * rw), status: null, immune: [], monsters };
         }
 
         // ---- งาน A3: การต่อสู้ทั้งไฟต์บนนาฬิกาจำลอง ----
@@ -818,12 +848,15 @@
             const allies = (opts.allies || (opts.ally ? [opts.ally] : [])).map((st, i) => buildSide(st, `ally${i}`, false));   // Companion ที่ยังมีชีวิต (0–2 คน)
             const ultRules = { ...ULT_RULES, ...(opts.ultRules || {}) };
             const addGauge = n => { if (p.ult) p.gauge = Math.min(p.ult.gauge, p.gauge + n); };
-            const e = {
-                side: 'enemy', name: enemyStats.name, atk: enemyStats.atk,
-                baseDefPct: enemyStats.def, equipDef: enemyStats.equipDef || 0,
-                maxHp: enemyStats.hp, hp: enemyStats.hp, hits: 0, spec: enemyStats.status || null, immune: enemyStats.immune || [],
-                interval: actionInterval(enemyStats.spd, rules), next: actionInterval(enemyStats.spd, rules)
-            };
+            // ศัตรู 1–3 ตัว (ทีมมอนสเตอร์ = enemyStats.monsters · ไม่มี = ตัวเดียวจาก enemyStats เอง) · ตัวแรก side 'enemy' ตัวถัดไป 'enemy1','enemy2'
+            const foeSrc = (enemyStats.monsters && enemyStats.monsters.length) ? enemyStats.monsters : [enemyStats];
+            const es = foeSrc.map((m, i) => ({
+                side: i ? `enemy${i}` : 'enemy', isFoe: true, name: m.name, atk: m.atk,
+                baseDefPct: m.def, equipDef: m.equipDef || 0,
+                maxHp: m.hp, hp: m.hp, hits: 0, spec: m.status || null, immune: m.immune || [],
+                interval: actionInterval(m.spd, rules), next: actionInterval(m.spd, rules)
+            }));
+            const e = es[0];
 
             const events = [];
             let t = 0, turns = 0;
@@ -832,7 +865,7 @@
             const rng = () => { seed = (seed + 0x6D2B79F5) >>> 0; let z = seed; z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61); return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
 
             // ---- สถานะผิดปกติ ----
-            const all = [p, ...allies, e];
+            const all = [p, ...allies, ...es];
             all.forEach(x => { x.status = {}; x.deathStacks = 0; x.immune = x.immune || []; });
             const emit = ev => { if (keepEvents) events.push({ t, ...ev }); };
             const stepOf = x => x.status.frost ? x.interval / (1 - ((STATUS.DB.frost || {}).slow || 0)) : x.interval;
@@ -863,7 +896,7 @@
                 emit({ ...base, applied: true, until });
             };
 
-            while (p.hp > 0 && e.hp > 0) {
+            while (p.hp > 0 && es.some(x => x.hp > 0)) {
                 // ใครถึงเวลาก่อนได้ลงมือก่อน ถ้าพร้อมกันลำดับ ฮีโร่ → Companion → ศัตรู (เหมือนเกมเดิมเมื่อไม่มี Companion)
                 const alive = all.filter(x => x.hp > 0);
                 let actor = alive[0];
@@ -891,8 +924,8 @@
                     if (actor === sm0) continue;
                 }
                 let dmg, action, isUlt = false, target, spec = null, summonId = null;
-                if (actor !== e) {
-                    target = e;
+                if (!actor.isFoe) {
+                    target = es.find(x => x.hp > 0);
                     // D4: เกจเต็มแล้วใช้ Ultimate อัตโนมัติก่อนสกิลอื่น แล้วรีเซ็ตเกจ
                     // Q5: ไม่งั้นไล่ตามลำดับที่ผู้เล่นจัด ใช้สกิลแรกที่คูลดาวน์หมด ถ้าไม่มีให้โจมตีธรรมดา
                     // D6: ฟื้น MP ตามเวลาที่ผ่านไปตั้งแต่ครั้งก่อน แล้วใช้ได้เฉพาะสกิลที่ MP พอ
@@ -918,12 +951,12 @@
                         action = 'โจมตีธรรมดา';
                         spec = actor.spec || null;   // ตัวช่วยที่มีสถานะติดมากับการโจมตี
                     }
-                    dmg = calcDamage(power, e, rules);
+                    dmg = calcDamage(power, target, rules);
                     if (actor === p && !isUlt) addGauge(ultRules.GAUGE_PER_HIT_DEALT);
                     turns++;
                 } else {
                     // ศัตรูเลือกเป้าหมายตาม Provoke Rate (ดู BATTLE_RULES.ENEMY_TARGET)
-                    const idx = e.hits++;
+                    const idx = actor.hits++;
                     const team = [p, ...allies, ...(p.summon && !p.summon.ended ? [p.summon] : [])].filter(x => x.hp > 0);
                     const mode = rules.ENEMY_TARGET;
                     if (mode === 'hero' || team.length === 1) target = p;
@@ -936,9 +969,9 @@
                         for (const x of team) { r -= total ? Math.max(0, x.provoke) : 1; if (r < 0) { target = x; break; } }
                     }
                     action = 'attack';
-                    dmg = calcDamage(e.atk, target, rules);
+                    dmg = calcDamage(actor.atk, target, rules);
                     if (target === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
-                    spec = e.spec;
+                    spec = actor.spec;
                 }
                 target.hp -= dmg;
                 emit({ turn: turns, actor: actor.side, actorName: actor.name, targetName: target.name, targetSide: target.side,
@@ -951,17 +984,17 @@
                     const sm = { side: 'sum', name: d.name, avatar: d.avatar, atk: d.atk, provoke: d.provoke != null ? d.provoke : 100, baseDefPct: d.def || 0, equipDef: 0,
                         maxHp: d.hp, hp: d.hp, order: [], skills: [], cdReady: {}, ult: null, gauge: 0, maxMp: 0, mp: 0, mpAt: 0,
                         interval: iv, next: t + iv, until: t + (d.duration || 10), spec: d.status || null, status: {}, deathStacks: 0, immune: [] };
-                    p.summon = sm; all.splice(all.length - 1, 0, sm);   // ก่อนศัตรู: ลำดับเสมอเหมือน Companion
+                    p.summon = sm; all.splice(all.indexOf(es[0]), 0, sm);   // ก่อนศัตรู: ลำดับเสมอเหมือน Companion
                     emit({ kind: 'summon', targetSide: 'sum', name: d.name, avatar: d.avatar, hp: d.hp, maxHp: d.hp, until: sm.until });
                 }
                 actor.next += stepOf(actor);
             }
 
-            const winner = e.hp <= 0 ? 'player' : (p.hp <= 0 ? 'enemy' : 'draw');
+            const winner = es.every(x => x.hp <= 0) ? 'player' : (p.hp <= 0 ? 'enemy' : 'draw');
             return {
                 winner, win: winner === 'player', time: Math.round(t * 10) / 10, turns,
-                playerHp: Math.max(0, p.hp), enemyHp: Math.max(0, e.hp),
-                playerMaxHp: p.maxHp, enemyMaxHp: e.maxHp,
+                playerHp: Math.max(0, p.hp), enemyHp: es.reduce((a, x) => a + Math.max(0, x.hp), 0), enemies: es.map(x => ({ hp: Math.max(0, x.hp), maxHp: x.maxHp })),
+                playerMaxHp: p.maxHp, enemyMaxHp: es.reduce((a, x) => a + x.maxHp, 0),
                 allies: allies.map(x => ({ hp: Math.max(0, x.hp), maxHp: x.maxHp })), events
             };
         }
@@ -1114,7 +1147,7 @@
 
             // C1: หัวหน้าเตรียมตัว
             document.getElementById('prep-stage').innerText = inTournament ? 'Tournament' : `${gameState.phase}-${gameState.subStage}`;
-            document.getElementById('prep-enemy').innerText = gameState.enemy ? `${gameState.enemy.avatar} ${gameState.enemy.name} (HP ${gameState.enemy.hp} · ATK ${gameState.enemy.atk})` : '-';
+            document.getElementById('prep-enemy').innerText = gameState.enemy ? (foesOf().length > 1 ? foesOf().map(f => `${f.avatar} ${f.name} (HP ${f.hp} · ATK ${f.atk})`).join('  ·  ') : `${gameState.enemy.avatar} ${gameState.enemy.name} (HP ${gameState.enemy.hp} · ATK ${gameState.enemy.atk})`) : '-';
             document.getElementById('prep-gold').innerText = gameState.gold;
             updateActionButtons();
             // แท็บตัวละคร: สเตตัสรวม (วงเล็บ = จากอุปกรณ์) อัปเดตทันทีเมื่อใส่/ถอด
@@ -1263,6 +1296,18 @@
 
         // UX (เจ้านาย 2026-12-07): ตัวเลข HP + หลอด HP เหนือตัวละครและมอนสเตอร์
         // gameState.hpView = HP ที่แสดงตอนเล่นภาพการต่อสู้ · null = เลือดเต็ม (นอกการต่อสู้)
+        const isFoeSide = sd => typeof sd === 'string' && sd.startsWith('enemy');
+        const foeIdx = sd => sd === 'enemy' ? 0 : +sd.slice(5);
+        const enemyPos = i => [1, 0, 2][i];   // แถวบน: ตัวแรกกลาง ตัวที่ 2 ซ้าย ตัวที่ 3 ขวา
+        const foesOf = () => { const e = gameState.enemy; return !e ? [] : (e.monsters && e.monsters.length ? e.monsters : [e]); };
+        // ตั้ง HP ที่แสดงของฝั่งใดฝั่งหนึ่งใน hpView
+        function viewSetHp(v, side, hp) {
+            if (!v) return;
+            if (side === 'sum') { if (v.sum) v.sum.hp = hp; }
+            else if (side.startsWith('ally')) { const a = v.allies[+side.slice(4)]; if (a) a.hp = hp; }
+            else if (isFoeSide(side)) { const f = v.enemies && v.enemies[foeIdx(side)]; if (f) f.hp = hp; }
+            else v[side] = hp;
+        }
         function hpCellHtml(avatar, hp, max, side) {
             const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(100 * hp / max))) : 0;
             const bar = side === 'player' ? 'bg-emerald-500' : (side.startsWith('ally') || side === 'sum') ? 'bg-sky-500' : 'bg-red-500';
@@ -1275,8 +1320,8 @@
         // ไอคอนสถานะผิดปกติเหนือตัวละคร (gameState.hpView.st = { side: { statusId: stacks|true } })
         function paintStatus() {
             const view = gameState.hpView, st = (view && view.st) || {};
-            const cellOf = side => side === 'enemy' ? document.getElementById('cell-1') : side === 'sum' ? document.getElementById(`cell-${sumPos()}`) : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : document.getElementById(`cell-${gameState.playerPos}`);
-            ['player', 'ally0', 'ally1', 'sum', 'enemy'].forEach(side => {
+            const cellOf = side => isFoeSide(side) ? document.getElementById(`cell-${enemyPos(foeIdx(side))}`) : side === 'sum' ? document.getElementById(`cell-${sumPos()}`) : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : document.getElementById(`cell-${gameState.playerPos}`);
+            ['player', 'ally0', 'ally1', 'sum', 'enemy', 'enemy1', 'enemy2'].forEach(side => {
                 const cell = cellOf(side), el = cell && cell.querySelector && cell.querySelector('.st-icons');
                 if (!el) return;
                 el.textContent = Object.keys(st[side] || {}).map(id => (STATUS.DB[id] ? STATUS.DB[id].icon : '❔') + (id === 'death' && st[side][id] > 1 ? st[side][id] : '')).join('');
@@ -1295,8 +1340,8 @@
         function fxHit(ev) {
             if (!FX.ON || gameState.playerPos === null) return;
             const playerCell = document.getElementById(`cell-${gameState.playerPos}`), enemyCell = document.getElementById('cell-1');
-            const cellOf = side => side === 'enemy' ? enemyCell : side === 'sum' ? document.getElementById(`cell-${sumPos()}`) : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
-            const fromPlayer = ev.actor !== 'enemy';
+            const cellOf = side => isFoeSide(side) ? document.getElementById(`cell-${enemyPos(foeIdx(side))}`) : side === 'sum' ? document.getElementById(`cell-${sumPos()}`) : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
+            const fromPlayer = !isFoeSide(ev.actor);
             const attacker = cellOf(ev.actor), target = cellOf(ev.targetSide || (fromPlayer ? 'enemy' : 'player'));
             fxPlay(attacker, fromPlayer ? 'fx-lunge-up' : 'fx-lunge-down');
             fxPlay(target, 'fx-shake');
@@ -1346,12 +1391,12 @@
                 setCellHp(document.getElementById(`cell-${sumPos()}`), view.sum.avatar, view.sum.hp, view.sum.max, 'sum');
                 used[sumPos()] = true;
             }
-            const enemyCell = document.getElementById('cell-1');
-            if(enemyCell && gameState.enemy) {
-                const max = view ? view.enemyMax : gameState.enemy.hp;
-                setCellHp(enemyCell, gameState.enemy.avatar, view ? view.enemy : max, max, 'enemy');
-                used[1] = true;
-            }
+            foesOf().forEach((f, i) => {   // มอนสเตอร์แถวบน (ตัวที่ตายแล้วยังโชว์ HP 0)
+                const cell = document.getElementById(`cell-${enemyPos(i)}`), vf = view && view.enemies && view.enemies[i];
+                if (!cell) return;
+                setCellHp(cell, f.avatar, vf ? vf.hp : f.hp, vf ? vf.max : f.hp, i ? `enemy${i}` : 'enemy');
+                used[enemyPos(i)] = true;
+            });
             for(let i=0; i<9; i++) {
                 const cell = document.getElementById(`cell-${i}`);
                 if(cell && !used[i]) { cell.innerText = ''; if (cell.dataset) cell.dataset.hpKey = ''; }
@@ -1359,7 +1404,7 @@
         }
 
         function setupStage() {
-            gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage);
+            gameState.enemy = makeEnemy(gameState.phase, gameState.subStage, gameState.maxSubStage, { rng: Math.random });   // ด่านธรรมดาสุ่มทีมมอนสเตอร์
             gameState.hpView = null; // ด่านใหม่ เลือดเต็ม
             clearPending();          // แต้มที่เลือกไว้แต่ไม่ได้ยืนยัน ไม่ข้ามด่าน
             gameState.shop = refreshShop(gameState.player.classGroup, gameState.shop); // E1 + ล็อกสินค้า: สินค้าใหม่ทุกด่าน (แพ้แล้วสู้ใหม่ สินค้าไม่เปลี่ยน)
@@ -1386,7 +1431,7 @@
             const ps = getPlayerStats();
             const fighters = liveCompanions(), cs = fighters.map(computeStats);
             const result = simulateBattle(ps, gameState.enemy, { allies: cs, seed: Math.floor(Math.random() * 2147483647) });
-            gameState.hpView = { player: ps.hp, playerMax: ps.hp, enemy: gameState.enemy.hp, enemyMax: gameState.enemy.hp,
+            gameState.hpView = { player: ps.hp, playerMax: ps.hp, enemies: foesOf().map(f => ({ hp: f.hp, max: f.hp })),
                                  allies: cs.map(x => ({ hp: x.hp, max: x.hp })) };
             result.fighters = fighters;     // ใช้ตอนจบไฟต์ (ตัวไหนตาย)
             updateBoard();
@@ -1415,7 +1460,7 @@
                         if (v) {
                             v.st = v.st || {};
                             const set = v.st[ev.targetSide] = v.st[ev.targetSide] || {};
-                            if (ev.targetHp !== undefined) { if (ev.targetSide === 'sum') { if (v.sum) v.sum.hp = ev.targetHp; } else if (ev.targetSide.startsWith('ally')) { const a = v.allies[+ev.targetSide.slice(4)]; if (a) a.hp = ev.targetHp; } else v[ev.targetSide] = ev.targetHp; }
+                            if (ev.targetHp !== undefined) { if (ev.targetSide === 'sum') { if (v.sum) v.sum.hp = ev.targetHp; } else if (ev.targetSide.startsWith('ally')) { const a = v.allies[+ev.targetSide.slice(4)]; if (a) a.hp = ev.targetHp; } else viewSetHp(v, ev.targetSide, ev.targetHp); }
                             if (ev.kind === 'status' && !ev.immune) set[ev.status] = ev.stacks || true;
                             if (ev.kind === 'status-end') delete set[ev.status];
                             updateBoard(); paintStatus();
@@ -1430,14 +1475,14 @@
                     }
                     if (gameState.hpView) {
                         const ts = ev.targetSide || (ev.actor === 'player' ? 'enemy' : 'player');
-                        if (ts === 'sum') { if (gameState.hpView.sum) gameState.hpView.sum.hp = ev.targetHp; } else if (ts.startsWith('ally')) { const a = gameState.hpView.allies[+ts.slice(4)]; if (a) a.hp = ev.targetHp; } else gameState.hpView[ts] = ev.targetHp;
+                        viewSetHp(gameState.hpView, ts, ev.targetHp);
                         updateBoard();
                     }
                     fxHit(ev); paintStatus();
                     const g = ev.gaugeMax ? ` [เกจ ${ev.gauge}/${ev.gaugeMax}]` : '';
                     if (ev.ult) {
                         log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
-                    } else if (ev.actor !== 'enemy') {
+                    } else if (!isFoeSide(ev.actor)) {
                         const m = ev.maxMp ? ` [MP ${ev.mp}/${ev.maxMp}]` : '';
                         log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}${m}`);
                     } else {
@@ -1759,8 +1804,10 @@
                 }
 
                 // Q7: ดรอปสุ่มจากสกิลทั้งหมดในเกม
-                const drop = rollDrop(gameState.player.classGroup); // Q16: สกิล 35% / อุปกรณ์ 65% แล้วสุ่ม rank
-                if (addToBag(drop)) log(`📦 มอนสเตอร์ดรอปไอเทม: [${drop.name}]`);
+                for (let k = 0; k < foesOf().length; k++) {   // Q16: มอนสเตอร์ 1 ตัว = ดรอป 1 ชิ้น
+                    const drop = rollDrop(gameState.player.classGroup); // สกิล 35% / อุปกรณ์ 65% แล้วสุ่ม rank
+                    if (addToBag(drop)) log(`📦 มอนสเตอร์ดรอปไอเทม: [${drop.name}]`);
+                }
 
                 document.getElementById('btn-next-stage').disabled = false;
                 setStatus('ชนะการต่อสู้', 'win');
@@ -2193,7 +2240,7 @@
         (function () {
             const ROOTS = { CLASS_DATA, CLASS_LV2, EVOLUTION, LEVEL_UP, PROGRESSION, PROVOKE_BASE, ENEMY_TABLE,
                             SKILL_DB, SKILL_LEARN, CLASS_WEAPON, EQUIP_DB, EQUIP_RANKS, MERGE, DROP, SHOP, BAG,
-                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS, SUMMON_DB };
+                            ULT_RULES, BATTLE_RULES, COMPANION, STATUS, SUMMON_DB, MONSTER_DB, ENCOUNTERS };
             const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
             // 'SHOP.ITEMS' → SHOP.ITEMS (เฉพาะชื่อใน ROOTS ไม่ eval ข้อความ)
             function resolve(path) {

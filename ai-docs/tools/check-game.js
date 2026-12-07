@@ -25,6 +25,7 @@ const newGame = cls => { timers = []; els = {}; run(`Object.assign(gameState,{ph
 const win = () => { run('startBattle()'); flush(); return els['battle-status'].innerText === 'ชนะการต่อสู้'; };
 
 // ---------- A3: battle logic without UI ----------
+run('BATTLE_RULES.RANDOM_MONSTERS = false');   // เทสต์เดิมใช้ศัตรูตัวเดียวคงที่ · ระบบสุ่มมอนสเตอร์ทดสอบแยกด้านล่าง
 newGame('Warrior');
 const t0 = Date.now();
 for (let i = 0; i < 1000; i++) run(`simulateBattle(getPlayerStats(), makeEnemy(3,3), {events:false})`);
@@ -743,6 +744,33 @@ const full = run(`(() => { const p = getPlayerStats(); p.skills = [{ name: 'S', 
 check('Summon: hero + 2 companions = 3 (team full) so no summon; with 1 companion there is room', !full.events.some(e => e.kind === 'summon') && fight('stone_golem').events.some(e => e.kind === 'summon') && run(`simulateBattle((() => { const p = getPlayerStats(); p.skills = [{ name: 'S', mode: 'active', kind: 'normal', dmg: 0, cd: 5, mpUse: 0, summon: 'stone_golem' }, null, null, null]; p.skillOrder = [0]; return p; })(), ${tgt}, { allies: [computeStats(makeCompanion('Mage'))], seed: 1, rules: { MAX_TIME: 30 } }).events.some(e => e.kind === 'summon')`));
 check('Summon: SKILL_DB references real SUMMON_DB ids', run(`Object.values(SKILL_DB).filter(s => s.summon).every(s => SUMMON_DB[s.summon])`) && run('SKILL_DB.guardian_golem.summon') === 'stone_golem');
 check('Summon: Warden hero battle replay runs (board shows summon cell)', (() => { newGame('Mage'); run(`gameState.player.skills[0] = 'fire_spirit'; gameState.enemy = makeEnemy(1,1); gameState.screen = 'prep'; startBattle()`); flush(); return true; })());
+}
+
+// ---------- Monster zone (random teams, up to 3 monsters) ----------
+{
+run('BATTLE_RULES.RANDOM_MONSTERS = true');
+const seq = seed => `(() => { let x = ${seed}; return () => { x = (x * 16807) % 2147483647; return x / 2147483647; }; })()`;
+const team = (ph, sb, seed) => run(`makeEnemy(${ph}, ${sb}, 3, { rng: ${seq(seed)} })`);
+let okP1 = true, okP2 = true, okP3 = true, sizes = new Set();
+for (let sd = 1; sd <= 60; sd++) {
+  const a = team(1, 1, sd), b = team(2, 1, sd), c = team(3, 2, sd);
+  okP1 = okP1 && a.monsters.length >= 1 && a.monsters.length <= 2 && a.monsters.every(m => m.tier === 'weak');
+  okP2 = okP2 && b.monsters.length === 2 && b.monsters.filter(m => m.tier === 'medium').length === 1;
+  okP3 = okP3 && c.monsters.length >= 2 && c.monsters.length <= 3 && c.monsters.filter(m => m.tier === 'medium').length === 1;
+  sizes.add(a.monsters.length);
+}
+check('Monster zone: Phase 1 = only weak (1-2), Phase 2 = 1 medium + 1 weak, Phase 3 = 1 medium + 1-2 weak (never more than 3)', okP1 && okP2 && okP3 && sizes.has(1) && sizes.has(2));
+check('Monster zone: same rng seed -> same team; boss stage stays a single ENEMY_TABLE boss', JSON.stringify(team(2, 2, 5)) === JSON.stringify(team(2, 2, 5)) && !run(`makeEnemy(1, 3, 3, { rng: Math.random }).monsters`) && run('makeEnemy(1,3).hp') === run('ENEMY_TABLE["1-3"].hp'));
+check('Monster zone: monster stats = stage row x multipliers; exp/gold = row x sum of rewards', (() => { const t = team(2, 1, 3), m = t.monsters[0], r = run('ENEMY_TABLE["2-1"]'), d = run(`MONSTER_DB.${m.id}`); return m.hp === Math.round(r.hp * d.hpMult) && t.hp === t.monsters.reduce((a, x) => a + x.hp, 0) && t.exp === Math.round(r.exp * t.monsters.reduce((a, x) => a + x.reward, 0)); })());
+const t3 = { name: 'Trio', avatar: 'X', hp: 90, atk: 5, def: 0, spd: 5, monsters: [{ name: 'A', avatar: 'a', hp: 30, atk: 5, def: 0, spd: 5 }, { name: 'B', avatar: 'b', hp: 30, atk: 5, def: 0, spd: 5 }, { name: 'C', avatar: 'c', hp: 30, atk: 5, def: 0, spd: 5 }] };
+const rt = run(`simulateBattle(getPlayerStats(), ${JSON.stringify(t3)}, { seed: 1 })`);
+check('Monster zone: a 3-monster fight reports each monster; win needs all dead; all three attack', rt.enemies.length === 3 && rt.win && rt.enemies.every(x => x.hp === 0) && ['enemy', 'enemy1', 'enemy2'].every(sd => rt.events.some(e => e.actor === sd)));
+check('Monster zone: hero hits the first living monster first, then the next', (() => { const hits = rt.events.filter(e => e.actor === 'player').map(e => e.targetName); return hits[0] === 'A' && hits.lastIndexOf('A') < hits.indexOf('B') && hits.lastIndexOf('B') < hits.indexOf('C'); })());
+newGame('Warrior');
+run(`gameState.enemy = ${JSON.stringify(t3)}; gameState.screen = 'prep'; startBattle()`); flush();
+check('Monster zone: board shows monsters in the top row (cells 1, 0, 2) and the fight ends', ['cell-1', 'cell-0', 'cell-2'].every((id, i) => els[id].innerHTML.includes('/30') && els[id].innerHTML.includes(['a', 'b', 'c'][i])) && els['battle-status'].innerText === 'ชนะการต่อสู้');
+check('Monster zone: Q16 one drop per monster (3 monsters -> 3 drop rolls, bag grows by up to 3)', run('gameState.inventory.length') >= 3);
+run('BATTLE_RULES.RANDOM_MONSTERS = false');
 }
 
 // ---------- Data Editor hook (editor.html) ----------
