@@ -88,8 +88,8 @@ run('learnSkill(1, 0)'); // fire_tornado replaces fireball
 check('Q6 learning replaces old skill; old one is gone (not back in bag)', run('gameState.player.skills[0]') === 'fire_tornado' && !run(`gameState.inventory.some(i => i.skillId === 'fireball')`));
 check('Q6 two book types', run(`makeSkillBook('slash').name`).startsWith('Skill Book') && run(`makeSkillBook('last_stand').name`).startsWith('Ultimate Book'));
 let seq = 0; const ids = run('Object.keys(SKILL_DB)');
-const drops = ids.map((_, i) => run(`randomSkillBook(() => ${i / ids.length}).skillId`));
-check('Q7 drops can be any skill in the game', new Set(drops).size === ids.length, drops.join(','));
+const drops = run(`(() => { let x = 12345; const r = () => { x = (x * 16807) % 2147483647; return x / 2147483647; }; const out = new Set(); for (let i = 0; i < 4000; i++) out.add(randomSkillBook(r).skillId); return [...out]; })()`);
+check('Q7 drops can be any skill in the game', ids.every(id => drops.includes(id)), drops.join(','));
 
 // ---------- Q6 bag size ----------
 newGame('Rogue');
@@ -771,6 +771,21 @@ run(`gameState.enemy = ${JSON.stringify(t3)}; gameState.screen = 'prep'; startBa
 check('Monster zone: board shows monsters in the top row (cells 1, 0, 2) and the fight ends', ['cell-1', 'cell-0', 'cell-2'].every((id, i) => els[id].innerHTML.includes('/30') && els[id].innerHTML.includes(['a', 'b', 'c'][i])) && els['battle-status'].innerText === 'ชนะการต่อสู้');
 check('Monster zone: Q16 one drop per monster (3 monsters -> 3 drop rolls, bag grows by up to 3)', run('gameState.inventory.length') >= 3);
 run('BATTLE_RULES.RANDOM_MONSTERS = false');
+}
+
+// ---------- Evolved-class rules for skills and items (Lv2 class, form 3) ----------
+{
+const who = (g, line, evo) => `{ classGroup: '${g}', line: ${line ? `'${line}'` : 'undefined'}, evolutions: ${evo} }`;
+const L = (w, id) => run(`canLearnSkill(${w}, '${id}').ok`);
+check('Class tiers: a Lv2-only skill needs that Lv2 class (Berserker yes; Warrior Lv1, Paladin, Mage no)', L(who('Warrior', 'Berserker', 1), 'crimson_rage') && !L(who('Warrior', null, 0), 'crimson_rage') && !L(who('Warrior', 'Paladin', 1), 'crimson_rage') && !L(who('Mage', 'Archmage', 1), 'crimson_rage'));
+check('Class tiers: a form-3 skill needs the class AND form 3 (Archmage form 2 no, form 3 yes)', !L(who('Mage', 'Archmage', 1), 'arcane_nova') && L(who('Mage', 'Archmage', 2), 'arcane_nova') && !L(who('Mage', 'Warden', 2), 'arcane_nova'));
+check('Class tiers: evolved classes keep Lv1-line skills (Archmage can still learn Fireball, Berserker not)', L(who('Mage', 'Archmage', 1), 'fireball') && !L(who('Warrior', 'Berserker', 1), 'fireball'));
+const E = (w, id, rank = 'C') => run(`canEquip(${w}, makeEquip('${id}', '${rank}', 'Warrior')).ok`);
+check('Class tiers: Lv2-only equipment (Berserker Axe) needs Berserker; Sword stays usable after evolving', E(who('Warrior', 'Berserker', 1), 'berserker_axe') && !E(who('Warrior', null, 0), 'berserker_axe') && !E(who('Warrior', 'Paladin', 1), 'berserker_axe') && E(who('Warrior', 'Berserker', 1), 'sword'));
+check('Class tiers: form-3 equipment (any class) needs form 3', !E(who('Mage', 'Warden', 1), 'ancient_necklet') && E(who('Mage', 'Warden', 2), 'ancient_necklet') && E(who('Rogue', 'Duelist', 2), 'ancient_necklet'));
+check('Class tiers: the shop offers Lv2/form-3 items only to who can use them', run(`shopPool(${who('Warrior', 'Berserker', 1)})`).includes('crimson_rage') && !run(`shopPool(${who('Warrior', 'Paladin', 1)})`).includes('crimson_rage') && !run(`shopPool(${who('Mage', 'Archmage', 1)})`).includes('arcane_nova') && run(`shopPool(${who('Mage', 'Archmage', 2)})`).includes('arcane_nova') && !run(`shopPool('Warrior')`).includes('crimson_rage'));
+check('Class tiers: shop equipment respects Lv2 class and form', (() => { const has = (w, id) => { for (let k = 0; k < 400; k++) if (run(`rollShop(${w}, Math.random).some(i => i.equipId === '${id}')`)) return true; return false; }; return has(who('Warrior', 'Berserker', 1), 'berserker_axe') && !has(who('Warrior', 'Paladin', 1), 'berserker_axe') && !has(who('Mage', 'Warden', 1), 'ancient_necklet') && has(who('Mage', 'Warden', 2), 'ancient_necklet'); })());
+check('Class tiers: tooltip text names the class and the form', run(`learnRuleText(SKILL_DB.arcane_nova)`).includes('Archmage') && run(`learnRuleText(SKILL_DB.arcane_nova)`).includes('ร่าง 3'));
 }
 
 // ---------- Data Editor hook (editor.html) ----------
