@@ -16,9 +16,9 @@ The runner plays full 9-stage runs of the real game with bots. One loss ends a r
 
 | Bot | Meaning | Used for |
 |---|---|---|
-| `atk+shop`, `hp+shop` | All free points in one stat, buys and wears gear, learns books | **Focused player** (main target) |
+| `atk+shop`, `hp+shop`, `spd+shop` | All free points in one stat, buys and wears gear, learns books | **Focused player** (main target) |
 | `random+shop` | Random points, buys and wears gear | **Careless player** |
-| `atk`, `hp`, `mp`, `mixed`, `random` (no shop) | Never opens the shop and never equips drops | Lower bound only. These are expected to lose early now |
+| `atk`, `hp`, `spd`, `mp`, `mixed`, `random` (no shop) | Never opens the shop and never equips drops | Lower bound only. These are expected to lose early now |
 
 The runner does **not** hire Companions, merge items, reroll the shop or buy Secret Items. A real player who does these is stronger than the bots. The targets below are a floor for difficulty, not a ceiling.
 
@@ -26,15 +26,15 @@ The runner does **not** hire Companions, merge items, reroll the shop or buy Sec
 
 | Measure | Target | Result 2026-12-07 (100 runs per class × bot) |
 |---|---|---|
-| Focused + shop, each class | 70–90% | Warrior 89 / 90 · Mage 71 / 85 · Rogue 79 / 96 (atk / hp) |
-| Random + shop, each class | No target (boss, 2026-12-07: no bonus for single-stat builds). Watched only | Warrior 74 · Mage 64 · Rogue 90 |
-| Floor: every class × shop bot | ≥ 60% (no class is hopeless) | lowest 64% (Mage random) |
+| Focused + shop, each class | 70–90% | Warrior 87 / 87 / 89 · Mage 75 / 78 / 78 · Rogue 76 / 82 / 91 (atk / hp / spd) |
+| Random + shop, each class | No target (boss, 2026-12-07: no bonus for single-stat builds). Watched only | Warrior 88 · Mage 86 · Rogue 75 |
+| Floor: every class × shop bot | ≥ 60% (no class is hopeless) | lowest 75% (Mage atk, Rogue random) |
 | Loss rate per stage, normal stages | 0–5% | 0–3%, except 3-2: 8–15% for glass builds (Archmage, Assassin, random) |
 | Loss rate per stage, bosses (1-3, 2-3, 3-3) | 3–15% | 1-3: 0–6% · 2-3: 0–5% · 3-3: 1–25% |
 | Boss HP% left after a win (shop bots) | Phase 1–2: 30–55% · Phase 3: 15–40% | P1 33–43% · P2 23–47% · P3 18–34% |
 | Bots without shop | lose before the end | 0–4% clear |
 
-Before this pass every class × bot cleared 100% and the Phase 3 boss left 29–95% HP (`data/runs/2026-12-07_before-balance.csv`). After: `data/runs/2026-12-07_balance-pass.csv`.
+Before this pass every class × bot cleared 100% and the Phase 3 boss left 29–95% HP (`data/runs/2026-12-07_before-balance.csv`). After: `data/runs/2026-12-07_balance-pass.csv`. After the SPD cap / Overdrive / ATK-HP-SPD points change (section 3a): `data/runs/2026-12-07_spd-overdrive.csv` (the table above). Shadow with all points in SPD leaves the Phase 3 boss at about 51% HP, above the 15–40% band: watch it.
 
 **Classes are not meant to be equal** (boss, 2026-12-07). Balance means every class has its own clear advantage and situations where it shines, not the same win rate. So there is no "class gap" target any more, only the floor above and the identity rules in section 3. The old "random points ≤ 30%" target is dropped too: there is no bonus for putting every point in one stat, and a random spread may win about as often as a focused build.
 
@@ -57,15 +57,15 @@ Each class must be **the best at something** and pay for it with a clear weaknes
 | Warden | Stone Golem tank (summon draws hits) | Lowest damage of the Mages | Surviving hard hitters |
 | Warlock | Most MP, poison (hurts bosses most) | Slow, middling HP | Long fights against big HP pools |
 | Rogue (Lv1) | Fastest at the start | Low HP | Many small hits, mob teams |
-| Shadow | Fastest in the game (SPD 15), sleep | Lowest ATK of the Rogues | Locking down one enemy |
+| Shadow | Fastest in the game (SPD 15, the most Overdrive), sleep | Lowest ATK and HP of the Rogues | Locking down one enemy, SPD builds |
 | Assassin | Strong skill + death status (kills mobs outright) | Thin, bosses are immune to death | Mob teams in Phase 2–3 |
-| Duelist | Most HP and DEF of the Rogues | Lowest DPS of the Rogues | Steady, safe runs |
+| Duelist | Most HP and DEF of the Rogues | No status, middling damage | Steady, safe runs |
 
 Rules:
 - Every class keeps its edge from the table. Check this whenever a class, item or skill number changes (a new item can steal an edge too).
 - **Floor:** every class must reach ≥ 60% with its best shop bot, and no class may be the best at everything.
 - **Form 3** = Lv2 base × `EVOLUTION.FORM3_MULT` (1.2), same for all classes.
-- **Power index** = DPS × EHP / 100 is only a quick sanity check, not a target. DPS = ATK ÷ (K ÷ SPD) + skill dmg ÷ skill CD (K = 10); EHP = HP ÷ (1 − base DEF% ÷ 100). A Lv2 class far below about 60 or above about 110 is worth a look.
+- **Power index** = DPS × EHP / 100 is only a quick sanity check, not a target. DPS = (ATK × min(SPD ÷ 10, 1) + skill dmg ÷ skill CD) × (1 + Overdrive) (K = 10, cap 1 action/s, section 3a); EHP = HP ÷ (1 − base DEF% ÷ 100). A Lv2 class far below about 60 or above about 110 is worth a look.
 - The runner is the final word (section 2 floor).
 
 Lv2 values after this pass (⚠️ ASSUMPTION, Lv2 table still awaits B4):
@@ -78,15 +78,28 @@ Lv2 values after this pass (⚠️ ASSUMPTION, Lv2 table still awaits B4):
 | Archmage | 48 | 6 | 8 | 175 | 93 | was ATK 40, HP 130, DEF 5 (60). Highest ATK, lowest DEF |
 | Warden | 32 | 14 | 9 | 180 | 61 + Stone Golem | was ATK 30, HP 190 |
 | Warlock | 36 | 8 | 8 | 180 | 82 | was ATK 34, HP 140, DEF 6 (60) |
-| Shadow | 24 | 10 | 15 | 145 | 71 | was HP 130, DEF 8 (63). Highest SPD |
-| Assassin | 34 | 6 | 12 | 150 | 79 + death status | was ATK 30, HP 110, DEF 5 (52) |
-| Duelist | 26 | 12 | 13 | 155 | 74 | was HP 170 (81). Highest HP and DEF of the Rogue line |
+| Shadow | 20 | 8 | 15 | 130 | 50 + sleep (with cap) | F5: 24 / 10 / 145. SPD-cap pass: ATK 24→20, DEF 10→8, HP 145→130 (it gained the most from SPD points). Highest SPD |
+| Assassin | 38 | 6 | 12 | 170 | 93 + death status (with cap) | F5: 34 / 150. SPD-cap pass: ATK 34→38, HP 150→170 (lost 20% attack rate to the cap) |
+| Duelist | 29 | 12 | 13 | 155 | 76 (with cap) | F5: ATK 26. SPD-cap pass: ATK 26→29. Highest HP and DEF of the Rogue line |
+
+Shadow's Power index (50) is low on purpose: its base is cut because SPD points stack Overdrive on top of the Rogue's automatic ATK key points, and the runner shows it as the strongest Rogue (spd+shop 91%).
 
 Finding: in this game survival is worth more than damage (a dead hero deals nothing, and the boss hits hard). Glass cannons (Archmage, Assassin) need more ATK than the Power index suggests, about +10% ATK over a durable class of the same Power.
 
 Lv1 values were synced to `02_Classes_v2` in the xlsx: Warrior DEF 8 → 9, SPD 5 → 6; Mage SPD 6 → 5 (the code had drifted from the master plan).
 
-**Points:** 1 point = +1 ATK / **+4 HP** (was 5) / +3 MP. HP builds won every class at +5 HP. Rule: one point of each stat should be worth about the same Power index at Lv2 (+1 ATK ≈ +1.5% DPS, +4 HP ≈ +2% EHP).
+**Points:** 1 point = +1 ATK / **+4 HP** (was 5) / **+0.5 SPD** / +3 MP. HP builds won every class at +5 HP. Rule: one point of each stat should be worth about the same Power index at Lv2 (+1 ATK ≈ +1.5% DPS, +4 HP ≈ +2% EHP).
+
+## 3a. SPD cap, Overdrive, HP regen, cooldown from MP
+
+Boss, 2026-12-07. All values in `BATTLE_RULES` / `LEVEL_UP` (`data/game-data.js`, editable in the Editor).
+
+- **SPD cap:** nobody acts more than once per `MIN_ACTION_INTERVAL` (1) simulated second, which is SPD 10 at K = 10. This keeps the board readable and the simulation light.
+- **Overdrive** (⚠️ ASSUMPTION name; boss: deterministic, not a random crit): SPD above the cap becomes bonus damage on **every** hit (basic, skill, Ultimate; not status ticks): `bonus = (SPD ÷ 10 − 1) × OVERDRIVE_RATE`. Rate 0.5: SPD 15 → +25%, SPD 20 → +50%. A floating "⚡OVERDRIVE +x%" label shows on those hits. It applies to enemies and summons too (no enemy is above SPD 10 yet).
+- **Points that decide the class:** ATK / HP / SPD (`EVOLUTION.TIE_ORDER`, ties ATK > HP > SPD). The SPD class is the one that used to be the MP class: Warrior → Wuxia Hero (ATK and SPD each ≥ 25% also → Wuxia Hero), Mage → Warlock, Rogue → Shadow (⚠️ Q23). MP can still take points but never decides the class (⚠️ Q24).
+- **HP regen:** each HP point (free + key stat) regenerates `HP_REGEN_PER_POINT` = 0.01% of max HP per simulated second (⚠️ Q25: read as per point). 30 points ≈ 0.3%/s ≈ +18 HP over a 30 s fight at 200 HP: small on purpose.
+- **Cooldown from MP:** each 1 MP of the total MP stat cuts skill cooldowns by `CDR_PER_MP` = 0.05%, capped at `CDR_MAX` = 40% (⚠️ Q26). Mage 50 MP = −2.5%, Warlock 90 = −4.5%. One MP point (+3 MP) = −0.15%, so MP points are the weakest choice for now.
+- **Value of SPD per point:** below the cap, +0.5 SPD speeds a SPD 6 Warrior by about 8%. Above the cap, +0.5 SPD = +2.5% damage on every hit, a bit weaker than +1 ATK for a low-ATK class but it multiplies ATK, so SPD builds gain most where the base SPD is already high (Rogue line).
 
 ## 4. Enemy scaling
 
@@ -126,7 +139,7 @@ Rules for the curve:
 - **Rank multipliers:** C ×1 · B ×1.4 · A ×1.9 · S ×2.6 (was ×1 / 1.5 / 2.5 / 4). Price doubles per rank (30 / 60 / 120 / 240) while power grows ×1.4 per rank, so higher ranks cost more per point of power.
 - **No dominant item:** one item at rank S may not add more than 50% of a Lv2 class's base ATK (Sword S = 21 vs Lv2 ATK 24–48). A full rank-C set should add about 25–35% of a Lv1 hero's power, and about 15–20% of a Lv2 hero's.
 - **Any-class items** are rank C only above rank C (Q15), so they should have the smallest budget in their slot.
-- **SPD** is the most valuable stat per point (every action comes sooner). Item SPD stays at 1 per item at rank C.
+- **SPD** is the most valuable stat per point below the cap (every action comes sooner). Above SPD 10 it is worth half (Overdrive rate 0.5). Item SPD stays at 1 per item at rank C.
 - **Merge** ×1.2 per level (`MERGE.MULT`), no cap. Two rank-S items merged ×1.2 = ×3.1 of rank C. If merges start to dominate, cap merge level at 3 (Q21).
 - Drops: 1 per monster (Q16, boss value). Rank weights C 50 / B 30 / A 15 / S 5 are the boss's and were not changed.
 
@@ -179,4 +192,8 @@ Before a new class, item, skill, status, summon or monster goes in:
 | Q20 | Runner bots don't hire Companions or merge items, so real players are stronger than the bots | Add a `+comp` bot that hires one Companion when it can afford it, and tune with it |
 | Q21 | Merge has no cap | Cap merge level at 3 (×1.73) |
 | Q22 | Provoke base Warrior 50 / Mage 20 / Rogue 30 is still a guess | Keep. Only matters with Companions/summons, so test it with Q20 |
+| Q23 | With MP out of evolution, which class does each line's SPD lead to? | SPD → the old MP class (Wuxia Hero / Warlock / Shadow). Warlock is slow (SPD 8), so a Mage SPD build ends slow: maybe raise Warlock SPD, or send Mage SPD → Archmage |
+| Q24 | Is MP still a point button? | Yes, 4 buttons ATK / HP / SPD / MP; MP points give cooldown reduction only |
+| Q25 | HP regen "0.01% per 1 HP": per HP point or per 1 HP of max HP? | Per HP point (per 1 HP of max HP would give 2%/s at 200 HP, far too strong) |
+| Q26 | Cooldown 0.05% per MP: per MP of the stat or per MP point? Cap? | Per MP of the total stat, cap 40%. At this rate MP points are weak; maybe 0.2% per MP |
 | — | Item stat numbers are the Planner's draft | Approve the budgets in section 5, then the numbers follow |
