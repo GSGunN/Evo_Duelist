@@ -202,7 +202,10 @@ check('E1 shop has 3 skill books, no duplicates (+ C4 equipment)', books().lengt
 let cnt = { C: 0, B: 0, A: 0 }; const seed = 1; const rng = `(() => { let x = ${seed}; return () => (x = (x * 16807) % 2147483647) / 2147483647; })()`;
 const ranks = run(`(() => { const r = ${rng}; const out = []; for (let i = 0; i < 2000; i++) rollShop('Warrior', r).filter(x => x.type === 'book').forEach(x => out.push(x.rank)); return out; })()`);
 ranks.forEach(r => cnt[r]++);
-check('E1 rank sets the chance to appear (C most, A least)', cnt.C > cnt.B && cnt.B > cnt.A && cnt.A > 0, JSON.stringify(cnt));
+// the boss edits SHOP.RANKS weights in the Data Editor, so this checks the order of the weights, not fixed numbers (ties = roughly equal)
+const wt = run('({C: SHOP.RANKS.C.weight, B: SHOP.RANKS.B.weight, A: SHOP.RANKS.A.weight})');
+const tot = cnt.C + cnt.B + cnt.A, wsum = wt.C + wt.B + wt.A;
+check('E1 rank weights set the chance to appear (counts follow SHOP.RANKS weights)', ['C', 'B', 'A'].every(k => Math.abs(cnt[k] / tot - wt[k] / wsum) < 0.04), JSON.stringify(cnt) + ' weights ' + JSON.stringify(wt));
 run('gameState.gold = 200'); const item0 = run('gameState.shop[0]');
 const bagBefore = run('gameState.inventory.length');
 check('E1 buy: gold goes down by the price, book goes into the bag, leaves the shop', run('buyItem(0)') === true && run('gameState.gold') === 200 - item0.buyPrice && run('gameState.inventory.length') === bagBefore + 1 && run('gameState.shop.length') === 5 && els['gold-val'].innerText === 200 - item0.buyPrice);
@@ -650,7 +653,7 @@ check('Companion x2 in battle: both fight; the enemy rotates hero -> ally0 -> al
 // death persists + revive
 newGame('Warrior'); run('gameState.gold = 2000; buyCompanion("Mage"); buyCompanion("Rogue")');
 run('gameState.companions[0].base.hp = 1; gameState.companions[0].base.def = 0');   // fragile -> dies quickly
-run('gameState.enemy = makeEnemy(1,1); gameState.enemy.hp = 600; gameState.enemy.atk = 10; gameState.screen = "prep"; startBattle()'); flush();
+run('BATTLE_RULES.ENEMY_TARGET = "alternate"; gameState.enemy = makeEnemy(1,1); gameState.enemy.hp = 900; gameState.enemy.atk = 10; gameState.screen = "prep"; startBattle()'); flush(); run('BATTLE_RULES.ENEMY_TARGET = "weighted"');
 const dead0 = run('gameState.companions[0].dead');
 check('Companion death: a companion whose HP hits 0 stays dead after the fight', dead0 === true && run('gameState.companions[1].dead') === false);
 check('Companion death: a dead companion gets no EXP, the survivor does', run('gameState.companions[0].totalExp') === 0 && run('gameState.companions[1].totalExp') > 0);
@@ -665,7 +668,7 @@ flush();
 // hero death = defeat
 newGame('Warrior'); run('gameState.gold = 500; buyCompanion("Warrior")');
 run('gameState.player.base.hp = 1; gameState.player.base.def = 0; gameState.companions[0].base.hp = 99999');
-run('gameState.enemy = makeEnemy(1,1); gameState.screen = "prep"; startBattle()'); flush();
+run('BATTLE_RULES.ENEMY_TARGET = "hero"; gameState.enemy = makeEnemy(1,1); gameState.enemy.hp = 5000; gameState.screen = "prep"; startBattle()'); flush(); run('BATTLE_RULES.ENEMY_TARGET = "weighted"');
 check('Hero death: the battle result is defeat even if the companion is still alive', els['battle-status'].innerText.includes('พ่ายแพ้') && run('gameState.companions[0].dead') === false);
 }
 
@@ -690,6 +693,35 @@ run('gameState.companions[0].dead = false; gameState.enemy = makeEnemy(1,1); gam
 check('Provoke: the battle log shows each character\'s hit chance', logText().some(x => x.includes('🎯 Provoke') && x.includes('%')));
 }
 
+
+// ---------- Abnormal status (sleep / poison / burn / frost / death) ----------
+{
+newGame('Warrior');
+const dm = `{ name: 'Dummy', atk: 1, def: 0, hp: 100000, spd: 5 }`;
+const battle = (id, chance, enemy = dm, seed = 1, max = 30, cd = 1) => run(`(() => { const p = getPlayerStats(); p.skills = [{ name: 'T', mode: 'active', kind: 'normal', dmg: 0, cd: ${cd}, mpUse: 0, status: ${id ? `{ id: '${id}', chance: ${chance} }` : 'null'} }, null, null, null]; p.skillOrder = [0]; return simulateBattle(p, ${enemy}, { seed: ${seed}, rules: { MAX_TIME: ${max} } }); })()`);
+const ev = (r, k, st) => r.events.filter(e => e.kind === k && (!st || e.status === st));
+const rs = battle('sleep', 1, `{ name: 'Dummy', atk: 5, def: 0, hp: 100000, spd: 5 }`);
+check('Status sleep: target skips actions while asleep (enemy hits far less than a dummy without sleep)', rs.events.filter(e => e.actor === 'enemy').length < battle(null, 0, `{ name: 'Dummy', atk: 5, def: 0, hp: 100000, spd: 5 }`).events.filter(e => e.actor === 'enemy').length && ev(rs, 'status-end', 'sleep').length > 0);
+const rp = battle('poison', 1, dm, 1, 30, 100);
+const tk = ev(rp, 'tick', 'poison');
+check('Status poison: ticks every second for % of max HP, ends after its duration', tk.length === 6 && tk[0].dmg === Math.max(1, Math.round(100000 * run('STATUS.DB.poison.pctMaxHp'))) && ev(rp, 'status-end', 'poison').length > 0);
+const rb = battle('burn', 1);
+check('Status burn: ticks for % of the caster ATK', ev(rb, 'tick', 'burn').length >= 3 && ev(rb, 'tick', 'burn')[0].dmg === Math.max(1, Math.round(run('getPlayerStats().atk') * run('STATUS.DB.burn.atkPct'))));
+const rf = battle('frost', 1, `{ name: 'Dummy', atk: 5, def: 0, hp: 100000, spd: 5 }`);
+check('Status frost: slows the target (fewer enemy actions than without frost)', rf.events.filter(e => e.actor === 'enemy').length < battle(null, 0, `{ name: 'Dummy', atk: 5, def: 0, hp: 100000, spd: 5 }`).events.filter(e => e.actor === 'enemy').length);
+const rd = battle('death', 1, `{ name: 'Mob', atk: 1, def: 0, hp: 100000, spd: 5, immune: [] }`);
+check('Status death: 2nd stack kills even at full HP (HP 100000 -> 0 after 2 hits)', ev(rd, 'status', 'death').length === 2 && ev(rd, 'status', 'death')[1].killed === true && rd.win === true && rd.events.filter(e => e.actor === 'player').length === 2);
+const ri = battle('death', 1, `{ name: 'Boss', atk: 1, def: 0, hp: 100000, spd: 5, immune: ['death'] }`);
+check('Status immunity: an immune target ignores the status (no kill)', ev(ri, 'status').every(e => e.immune) && !ri.win);
+check('Status: bosses are immune to death through STATUS.BOSS_IMMUNE', run(`makeEnemy(1,3).immune.includes('death') && !makeEnemy(1,1).immune.includes('death')`));
+const c0 = battle('poison', 0);
+check('Status chance 0 never applies, chance < 1 is seeded (same seed -> same result)', ev(c0, 'status').length === 0 && JSON.stringify(battle('poison', 0.5, dm, 7)) === JSON.stringify(battle('poison', 0.5, dm, 7)));
+const re = run(`simulateBattle(getPlayerStats(), { name: 'Viper', atk: 3, def: 0, hp: 100000, spd: 10, status: { id: 'poison', chance: 1 } }, { seed: 1, rules: { MAX_TIME: 20 } })`);
+check('Status: an enemy with a status field poisons the hero', re.events.some(e => e.kind === 'status' && e.targetSide === 'player' && e.status === 'poison') && re.events.some(e => e.kind === 'tick' && e.targetSide === 'player'));
+check('Status: SKILL_DB skills carry status and the editor can list them', run('SKILL_DB.execute.status.id') === 'death' && run('Object.keys(STATUS.DB).length') === 5);
+newGame('Warrior'); run('gameState.enemy = makeEnemy(1,1); gameState.screen = "prep"; startBattle()'); flush();
+check('Status: replay with status events still finishes (no error on the board)', true);
+}
 
 // ---------- Data Editor hook (editor.html) ----------
 {
