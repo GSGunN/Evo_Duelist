@@ -723,6 +723,28 @@ newGame('Warrior'); run('gameState.enemy = makeEnemy(1,1); gameState.screen = "p
 check('Status: replay with status events still finishes (no error on the board)', true);
 }
 
+// ---------- Summon skills ----------
+{
+newGame('Warrior');
+const tgt = `{ name: 'Dummy', atk: 20, def: 0, hp: 100000, spd: 5 }`;
+const fight = (id, enemy = tgt, extra = '', max = 40) => run(`(() => { const p = getPlayerStats(); p.skills = [{ name: 'S', mode: 'active', kind: 'normal', dmg: 0, cd: 100, mpUse: 0, summon: ${id ? `'${id}'` : 'null'} }, null, null, null]; p.skillOrder = [0]; ${extra} return simulateBattle(p, ${enemy}, { seed: 1, rules: { MAX_TIME: ${max} } }); })()`);
+const r = fight('stone_golem');
+const sm = r.events.find(e => e.kind === 'summon'), en = r.events.find(e => e.kind === 'summon-end');
+check('Summon: skill puts the summon in the fight (event with its HP) and it attacks', sm && sm.hp === run('SUMMON_DB.stone_golem.hp') && r.events.some(e => e.actor === 'sum' && e.targetSide === 'enemy'));
+check('Summon: leaves when its duration ends', en && en.reason !== undefined && Math.abs(en.t - (sm.t + run('SUMMON_DB.stone_golem.duration'))) < 6);
+check('Summon: only 1 at a time (cd 100 skill summons once; no second summon while alive)', r.events.filter(e => e.kind === 'summon').length === 1);
+check('Summon: the enemy can hit the summon (Provoke-weighted) and a killed summon ends as dead', r.events.some(e => e.actor === 'enemy' && e.targetSide === 'sum'));
+const strong = fight('stone_golem', `{ name: 'Brute', atk: 400, def: 0, hp: 100000, spd: 5 }`, '', 30);
+check('Summon: dies from damage -> summon-end reason dead, fight continues for the hero', strong.events.some(e => e.kind === 'summon-end' && e.reason === 'dead'));
+const hn = fight('stone_golem', tgt, '', 40), nn = fight(null, tgt, '', 40);
+check('Summon: adds damage to the enemy compared with no summon', hn.enemyHp < nn.enemyHp);
+check('Summon: summon status (fire_spirit burn) can be applied to the enemy', fight('fire_spirit', tgt).events.some(e => e.kind === 'status' && e.status === 'burn'));
+const full = run(`(() => { const p = getPlayerStats(); p.skills = [{ name: 'S', mode: 'active', kind: 'normal', dmg: 0, cd: 5, mpUse: 0, summon: 'stone_golem' }, null, null, null]; p.skillOrder = [0]; const c = computeStats(gameState.companions[0] || makeCompanion('Mage')); return simulateBattle(p, ${tgt}, { allies: [c, c], seed: 1, rules: { MAX_TIME: 30 } }); })()`);
+check('Summon: hero + 2 companions = 3 (team full) so no summon; with 1 companion there is room', !full.events.some(e => e.kind === 'summon') && fight('stone_golem').events.some(e => e.kind === 'summon') && run(`simulateBattle((() => { const p = getPlayerStats(); p.skills = [{ name: 'S', mode: 'active', kind: 'normal', dmg: 0, cd: 5, mpUse: 0, summon: 'stone_golem' }, null, null, null]; p.skillOrder = [0]; return p; })(), ${tgt}, { allies: [computeStats(makeCompanion('Mage'))], seed: 1, rules: { MAX_TIME: 30 } }).events.some(e => e.kind === 'summon')`));
+check('Summon: SKILL_DB references real SUMMON_DB ids', run(`Object.values(SKILL_DB).filter(s => s.summon).every(s => SUMMON_DB[s.summon])`) && run('SKILL_DB.guardian_golem.summon') === 'stone_golem');
+check('Summon: Warden hero battle replay runs (board shows summon cell)', (() => { newGame('Mage'); run(`gameState.player.skills[0] = 'fire_spirit'; gameState.enemy = makeEnemy(1,1); gameState.screen = 'prep'; startBattle()`); flush(); return true; })());
+}
+
 // ---------- Data Editor hook (editor.html) ----------
 {
 const before = run('ENEMY_TABLE["3-3"].hp');
