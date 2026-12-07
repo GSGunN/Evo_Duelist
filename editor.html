@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evo Duelist - Data Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .cell { width: 100%; min-width: 4.5rem; background: transparent; padding: 2px 4px; border-radius: 4px; border: 1px solid transparent; }
+        .cell:hover { border-color: #475569; }
+        .cell:focus { outline: none; border-color: #38bdf8; background: #0f172a; }
+        .cell.changed { background: rgba(234, 179, 8, 0.25); }
+        .cell.bad { background: rgba(239, 68, 68, 0.35); border-color: #ef4444; }
+        tr.added td { background: rgba(34, 197, 94, 0.12); }
+        th { position: sticky; top: 0; background: #1e293b; z-index: 1; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 text-sm">
+<!--
+    Data Editor (Coder · tool for the boss and devs, 2026-12-07)
+    - Reads the game's data tables from GoT-v2.html (runs the file in a hidden frame, list = EvoDevData.ROOTS there)
+    - Edit / add / delete rows, see changes highlighted, check broken references
+    - Balance simulation = same bots as ai-docs/tools/runner.js, before vs after the edits
+    - Save: CSV per table (for AI / git), change list (paste to Claude), try the edits in the game (?devdata=1)
+    The game file is still the real source of the numbers: edits reach the game for good only when GoT-v2.html is changed.
+-->
+<header class="flex flex-wrap items-center gap-2 px-4 py-3 bg-slate-800 border-b border-slate-700">
+    <h1 class="text-lg font-bold mr-2">🛠️ Evo Duelist · Data Editor</h1>
+    <span id="load-status" class="text-slate-400 text-xs">กำลังโหลดข้อมูลเกม...</span>
+    <div class="flex-1"></div>
+    <button onclick="runSim()" class="bg-purple-600 hover:bg-purple-500 px-3 py-1.5 rounded font-bold">⚔️ จำลองการสู้</button>
+    <button onclick="playtest()" class="bg-green-600 hover:bg-green-500 px-3 py-1.5 rounded font-bold">▶ ลองเล่นด้วยค่านี้</button>
+    <button onclick="downloadCsv(current)" class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded">📥 CSV ตารางนี้</button>
+    <button onclick="downloadAllCsv()" class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded">📦 CSV ทุกตาราง</button>
+    <label class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded cursor-pointer">📂 นำเข้า CSV
+        <input type="file" accept=".csv" multiple class="hidden" onchange="importCsv(this.files); this.value = ''">
+    </label>
+    <button onclick="copyChanges()" class="bg-slate-600 hover:bg-slate-500 px-3 py-1.5 rounded">📋 คัดลอกรายการแก้ไข</button>
+    <button onclick="resetAll()" class="bg-red-800 hover:bg-red-700 px-3 py-1.5 rounded">↺ คืนค่าเดิมทั้งหมด</button>
+</header>
+
+<div id="pick-file" class="hidden m-6 p-4 bg-slate-800 rounded border border-yellow-600">
+    <p class="mb-2">เปิดไฟล์จากเครื่องโดยตรง เบราว์เซอร์จึงอ่าน <b>GoT-v2.html</b> เองไม่ได้ กรุณาเลือกไฟล์เกม (อยู่โฟลเดอร์เดียวกับหน้านี้)</p>
+    <input type="file" accept=".html" onchange="this.files[0] && this.files[0].text().then(startWith)">
+</div>
+
+<div id="app" class="hidden flex" style="height: calc(100vh - 58px)">
+    <nav id="nav" class="w-56 shrink-0 overflow-y-auto bg-slate-800/60 border-r border-slate-700 p-2"></nav>
+    <main class="flex-1 overflow-y-auto p-4">
+        <div class="flex flex-wrap items-baseline gap-3 mb-1">
+            <h2 id="t-title" class="text-xl font-bold"></h2>
+            <code id="t-path" class="text-slate-400 text-xs"></code>
+        </div>
+        <p id="t-help" class="text-slate-400 text-xs mb-3"></p>
+        <div id="t-tools" class="flex gap-2 mb-2"></div>
+        <div class="overflow-x-auto border border-slate-700 rounded"><table id="grid" class="text-xs w-full"></table></div>
+        <div id="issues" class="mt-3"></div>
+        <details class="mt-3" open>
+            <summary class="cursor-pointer font-bold">📝 รายการแก้ไข <span id="change-count" class="text-yellow-400"></span></summary>
+            <pre id="changes" class="mt-2 p-2 bg-slate-950 rounded text-xs whitespace-pre-wrap max-h-48 overflow-y-auto"></pre>
+        </details>
+        <section id="sim" class="mt-4 p-3 bg-slate-800 rounded border border-slate-700">
+            <div class="flex flex-wrap items-center gap-3">
+                <h3 class="font-bold">⚔️ จำลองการสู้ (bot เดียวกับ runner.js · เล่นครบ 9 ด่าน · แพ้ 1 ครั้ง = จบรอบ)</h3>
+                <label>รอบต่อแบบ <input id="sim-runs" type="number" value="10" min="1" max="500" class="w-16 bg-slate-900 rounded px-1"></label>
+                <span id="sim-status" class="text-slate-400 text-xs"></span>
+            </div>
+            <p class="text-slate-400 text-xs mt-1">เทียบ "ค่าเดิมในเกม" กับ "ค่าที่แก้" · เป้าร่าง (⚠️ ยังไม่อนุมัติ): ใส่แต้มทางเดียวชนะ 70–90% · ผสม ≥ 50% · สุ่ม ≤ 30% · ต่างกันระหว่างคลาส ≤ 15 จุด</p>
+            <div id="sim-out" class="mt-2 overflow-x-auto"></div>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="hidden fixed bottom-4 right-4 bg-slate-700 border border-slate-500 px-4 py-2 rounded shadow-lg max-w-md"></div>
+
+<script>
+// ---------- ตารางที่แก้ได้ ----------
+// kind: 'records' = หลายแถว (เพิ่ม/ลบแถวได้) · 'settings' = ค่าตั้งค่า ชื่อ → ค่า (แก้ค่าได้อย่างเดียว)
+// skip = คีย์ย่อยที่แสดงเป็นตารางแยก
+const TABLES = [
+    { group: '👤 ตัวละคร', path: 'CLASS_DATA', kind: 'records', title: 'คลาส Lv1', help: 'ค่าเริ่มต้นของ 3 คลาส · skill = id ในตารางสกิล' },
+    { group: '👤 ตัวละคร', path: 'CLASS_LV2', kind: 'records', title: 'คลาส Lv2 (9 อาชีพ)', help: 'line = สาย Lv1 · ร่าง 3 = ค่านี้ × EVOLUTION.FORM3_MULT' },
+    { group: '👤 ตัวละคร', path: 'EVOLUTION', kind: 'settings', title: 'กติกาวิวัฒนาการ', help: 'TABLE.<สาย>.<สเตตัส> = อาชีพที่ได้เมื่อแต้มสเตตัสนั้นมากสุด · ค่าที่เป็นรายการคั่นด้วย |' },
+    { group: '👤 ตัวละคร', path: 'LEVEL_UP', kind: 'settings', title: 'เลเวลอัพและแต้ม', help: 'POINT_VALUE = 1 แต้มได้สเตตัสเท่าไร · KEY_STAT = สเตตัสหลักของแต่ละสาย' },
+    { group: '👤 ตัวละคร', path: 'PROGRESSION', kind: 'settings', title: 'EXP และจำนวนวิวัฒนาการ', help: '' },
+    { group: '👤 ตัวละคร', path: 'PROVOKE_BASE', kind: 'settings', title: 'Provoke Rate', help: 'ยิ่งสูงยิ่งโดนศัตรูเลือกตี' },
+    { group: '👹 ศัตรู', path: 'ENEMY_TABLE', kind: 'records', title: 'ศัตรู 9 ด่าน', help: 'key = Phase-ด่าน (ต้องมีครบ 1-1 ถึง 3-3) · def = base DEF% · exp/gold = รางวัลเมื่อชนะ' },
+    { group: '✨ สกิล', path: 'SKILL_DB', kind: 'records', title: 'สกิลทั้งหมด', help: 'kind = normal/ultimate · mode = active/passive · active ใช้ dmg (+ATK), cd, mpUse · Ultimate active ใช้ gauge · passive ใช้ bonus.*' },
+    { group: '✨ สกิล', path: 'SKILL_LEARN', kind: 'records', title: 'ใครเรียนสกิลไหนได้', help: 'ว่างทั้งแถว = ทุกอาชีพ · weapons = sword|staff|dagger · classes = สาย Lv1 หรืออาชีพ Lv2' },
+    { group: '✨ สกิล', path: 'CLASS_WEAPON', kind: 'settings', title: 'อาวุธประจำสาย', help: 'ใช้เมื่อไม่ได้ถืออาวุธ' },
+    { group: '🗡️ อุปกรณ์', path: 'EQUIP_DB', kind: 'records', title: 'อุปกรณ์', help: 'ค่า stats.* = ค่าที่ rank C · classes ว่าง = ทุกอาชีพ (เฉพาะ rank C) · slot = weapon/body/hands/shoes/ring/necklace' },
+    { group: '🗡️ อุปกรณ์', path: 'EQUIP_RANKS', kind: 'records', title: 'Rank อุปกรณ์', help: 'mult = ตัวคูณสเตตัส · price = ราคาซื้อ (ขายได้ครึ่งหนึ่ง)' },
+    { group: '🗡️ อุปกรณ์', path: 'MERGE', kind: 'settings', title: 'รวมของ', help: 'MULT = ตัวคูณต่อการรวม 1 ครั้ง' },
+    { group: '🛒 ร้านค้า / ดรอป', path: 'SHOP.ITEMS', kind: 'records', title: 'สกิลในร้าน', help: 'rank = C/B/A (โอกาสและราคาจาก SHOP.RANKS) · classes ว่าง = ทุกคลาสเห็น' },
+    { group: '🛒 ร้านค้า / ดรอป', path: 'SHOP.RANKS', kind: 'records', title: 'Rank ในร้าน', help: 'weight = โอกาสสัมพัทธ์ · price = ราคา Skill Book' },
+    { group: '🛒 ร้านค้า / ดรอป', path: 'SHOP', kind: 'settings', skip: ['ITEMS', 'RANKS'], title: 'ตั้งค่าร้านค้า', help: 'SLOTS = จำนวน Skill Book ต่อร้าน · SECRET_* = Secret Item' },
+    { group: '🛒 ร้านค้า / ดรอป', path: 'DROP', kind: 'settings', title: 'ดรอปจากมอนสเตอร์', help: 'SKILL/EQUIP = โอกาสสกิลเทียบอุปกรณ์ · RANKS.* = โอกาสแต่ละ rank' },
+    { group: '🛒 ร้านค้า / ดรอป', path: 'BAG', kind: 'settings', title: 'กระเป๋า', help: '' },
+    { group: '⚙️ กติกา', path: 'BATTLE_RULES', kind: 'settings', title: 'กติกาการต่อสู้', help: 'SPD_K: ระยะห่างต่อ action = K ÷ SPD · MP_REGEN_RATE: ฟื้น MP ต่อวินาที = MP สูงสุด × ค่านี้' },
+    { group: '⚙️ กติกา', path: 'ULT_RULES', kind: 'settings', title: 'เกจ Ultimate', help: '' },
+    { group: '⚙️ กติกา', path: 'COMPANION', kind: 'settings', title: 'Companion', help: '' }
+];
+const byPath = Object.fromEntries(TABLES.map(t => [t.path, t]));
+const DRAFT_KEY = 'evoEditorDraft';
+let gameHtml = '', dataFrame = null, current = TABLES[0].path;
+
+// ---------- แปลงตาราง ↔ แถวข้อความ ----------
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+function flatten(obj, prefix = '', out = {}, skip = []) {
+    Object.keys(obj).forEach(k => {
+        if (!prefix && skip.includes(k)) return;
+        const v = obj[k], key = prefix + k;
+        if (isObj(v)) flatten(v, key + '.', out);
+        else out[key] = v;
+    });
+    return out;
+}
+function typeOf(v) { return v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v; }
+function toText(v) { return v === null || v === undefined ? '' : Array.isArray(v) ? v.join('|') : String(v); }
+// col = { types: Set, arrNum } · คืน { ok, value } (value undefined = ไม่ใส่คีย์นี้)
+function parseCell(text, col) {
+    const s = String(text).trim();
+    if (s === '') return { ok: !col.required, value: undefined };
+    if (col.types.has('array')) {
+        const parts = s.split('|').map(x => x.trim()).filter(Boolean);
+        if (col.arrNum) { const n = parts.map(Number); return { ok: n.every(x => !isNaN(x)), value: n }; }
+        return { ok: true, value: parts };
+    }
+    if (col.types.has('number')) { const n = Number(s); return { ok: !isNaN(n), value: n }; }
+    if (col.types.has('boolean')) return { ok: s === 'true' || s === 'false', value: s === 'true' };
+    return { ok: true, value: s };
+}
+function unflatten(flat) {
+    const out = {};
+    Object.keys(flat).forEach(k => {
+        if (flat[k] === undefined) return;
+        const parts = k.split('.');
+        let o = out;
+        parts.slice(0, -1).forEach(p => { o = o[p] = isObj(o[p]) ? o[p] : {}; });
+        o[parts[parts.length - 1]] = flat[k];
+    });
+    return out;
+}
+
+// model[path] = { cols: [{ name, types, arrNum, required }], rows: [{ key, cells: {col: text}, orig: {col: text} | null }], deleted: [key] }
+let model = {}, original = {};
+function buildModel(path, obj) {
+    const t = byPath[path];
+    if (t.kind === 'settings') {
+        const flat = flatten(obj, '', {}, t.skip || []);
+        const cols = {};
+        const rows = Object.keys(flat).map(k => {
+            cols[k] = { name: k, types: new Set([typeOf(flat[k])]), arrNum: Array.isArray(flat[k]) && flat[k].every(x => typeof x === 'number'), required: true };
+            return { key: k, cells: { value: toText(flat[k]) }, orig: { value: toText(flat[k]) } };
+        });
+        return { cols: [{ name: 'value' }], keyCols: cols, rows, deleted: [] };
+    }
+    const flats = Object.keys(obj).map(k => [k, flatten(obj[k])]);
+    const cols = {};
+    flats.forEach(([, f]) => Object.keys(f).forEach(c => {
+        const col = cols[c] = cols[c] || { name: c, types: new Set(), arrNum: false, count: 0 };
+        col.types.add(typeOf(f[c])); col.count++;
+        if (Array.isArray(f[c]) && f[c].length && f[c].every(x => typeof x === 'number')) col.arrNum = true;
+    }));
+    Object.values(cols).forEach(c => { c.required = c.count === flats.length && !c.types.has('null'); });
+    const rows = flats.map(([k, f]) => {
+        const cells = {}; Object.keys(cols).forEach(c => { cells[c] = toText(f[c]); });
+        return { key: k, cells, orig: { ...cells, __key: k } };
+    });
+    return { cols: Object.values(cols), rows, deleted: [] };
+}
+function colOf(m, t, row, c) { return t.kind === 'settings' ? m.keyCols[row.key] : m.cols.find(x => x.name === c); }
+
+// ค่าใหม่ของตาราง (null ถ้ามีช่องผิด)
+function valueOf(path) {
+    const t = byPath[path], m = model[path];
+    let ok = true;
+    const flatRow = row => {
+        const f = {};
+        (t.kind === 'settings' ? [{ name: 'value' }] : m.cols).forEach(c => {
+            const r = parseCell(row.cells[c.name], colOf(m, t, row, c.name));
+            if (!r.ok) ok = false;
+            f[t.kind === 'settings' ? row.key : c.name] = r.value;
+        });
+        return f;
+    };
+    let value;
+    if (t.kind === 'settings') {
+        const f = {}; m.rows.forEach(r => Object.assign(f, flatRow(r)));
+        value = unflatten(f);
+    } else {
+        value = {};
+        m.rows.forEach(r => {
+            if (!r.key.trim() || value[r.key]) ok = false;
+            const v = unflatten(flatRow(r));
+            if (m.cols.some(c => c.name === 'id')) v.id = r.key; // SKILL_DB: id ต้องตรงกับ key
+            value[r.key] = v;
+        });
+    }
+    return ok ? value : null;
+}
+function isChanged(path) {
+    const m = model[path];
+    return m.deleted.length > 0 || m.rows.some(r => !r.orig || r.orig.__key !== undefined && r.orig.__key !== r.key || Object.keys(r.cells).some(c => r.cells[c] !== r.orig[c]));
+}
+function entries(onlyChanged = true) {
+    return TABLES.filter(t => !onlyChanged || isChanged(t.path)).map(t => ({ path: t.path, mode: t.kind === 'settings' ? 'merge' : 'replace', value: valueOf(t.path) }));
+}
+
+// ---------- โหลดเกม ----------
+function frameWith(html, stub) {
+    return new Promise((resolve, reject) => {
+        const f = document.createElement('iframe');
+        f.style.display = 'none';
+        let src = html.replace('<script src="https://cdn.tailwindcss.com"><\/script>', '');
+        if (stub) src = src.replace('<head>', '<head><script>window.setTimeout = function () { return 0; }; window.alert = function () {}; window.confirm = function () { return true; };<\/script>');
+        f.onload = () => (f.contentWindow.EvoDevData ? resolve(f) : reject(new Error('ไฟล์นี้ไม่มี EvoDevData (ต้องเป็น GoT-v2.html เวอร์ชันที่มี Data Editor hook)')));
+        f.srcdoc = src;
+        document.body.appendChild(f);
+    });
+}
+async function startWith(html) {
+    try {
+        gameHtml = html;
+        dataFrame = await frameWith(html, true);
+        const roots = dataFrame.contentWindow.EvoDevData.ROOTS;
+        TABLES.forEach(t => {
+            const obj = dataFrame.contentWindow.EvoDevData.resolve(t.path);
+            original[t.path] = JSON.parse(JSON.stringify(obj));
+            model[t.path] = buildModel(t.path, original[t.path]);
+        });
+        const missing = Object.keys(roots).filter(r => !TABLES.some(t => t.path === r || t.path.startsWith(r + '.')));
+        loadDraft();
+        document.getElementById('pick-file').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        setStatus(`โหลดข้อมูลจาก GoT-v2.html แล้ว (${TABLES.length} ตาราง)${missing.length ? ' · ยังไม่มีหน้าแก้: ' + missing.join(', ') : ''}`);
+        renderAll();
+    } catch (err) {
+        setStatus('โหลดไม่สำเร็จ: ' + err.message);
+        document.getElementById('pick-file').classList.remove('hidden');
+    }
+}
+async function boot() {
+    for (const url of ['GoT-v2.html', 'index.html']) {
+        try {
+            const r = await fetch(url, { cache: 'no-store' });
+            const html = r.ok ? await r.text() : '';
+            if (html.includes('id="dev-data"')) return startWith(html);
+        } catch (e) { /* file:// อ่านไม่ได้ ให้เลือกไฟล์เอง */ }
+    }
+    setStatus('เลือกไฟล์เกมด้านล่าง');
+    document.getElementById('pick-file').classList.remove('hidden');
+}
+
+// ---------- ร่างที่ยังไม่บันทึก (เก็บในเบราว์เซอร์อัตโนมัติ) ----------
+function saveDraft() {
+    const d = {}; TABLES.forEach(t => { if (isChanged(t.path)) d[t.path] = { rows: model[t.path].rows, deleted: model[t.path].deleted }; });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+}
+function loadDraft() {
+    try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}');
+        const paths = Object.keys(d).filter(p => model[p]);
+        paths.forEach(p => { model[p].rows = d[p].rows; model[p].deleted = d[p].deleted || []; });
+        if (paths.length) toast(`เปิดงานที่แก้ค้างไว้ ${paths.length} ตาราง (กด "คืนค่าเดิมทั้งหมด" เพื่อเริ่มใหม่)`);
+    } catch (e) { localStorage.removeItem(DRAFT_KEY); }
+}
+
+// ---------- หน้าจอ ----------
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function setStatus(s) { document.getElementById('load-status').innerText = s; }
+function toast(msg) {
+    const el = document.getElementById('toast');
+    el.innerText = msg; el.classList.remove('hidden');
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 3500);
+}
+function renderAll() { renderNav(); renderTable(); renderIssues(); renderChanges(); }
+function renderNav() {
+    let html = '', group = '';
+    TABLES.forEach(t => {
+        if (t.group !== group) { group = t.group; html += `<div class="mt-3 mb-1 text-slate-400 text-xs font-bold">${group}</div>`; }
+        const on = t.path === current, ch = isChanged(t.path), bad = valueOf(t.path) === null;
+        html += `<button onclick="selectTable('${t.path}')" class="block w-full text-left px-2 py-1 rounded ${on ? 'bg-sky-700' : 'hover:bg-slate-700'}">
+            ${esc(t.title)} ${bad ? '<span class="text-red-400">⛔</span>' : ch ? '<span class="text-yellow-400">●</span>' : ''}</button>`;
+    });
+    document.getElementById('nav').innerHTML = html;
+}
+function selectTable(p) { current = p; renderAll(); }
+function renderTable() {
+    const t = byPath[current], m = model[current];
+    document.getElementById('t-title').innerText = t.title;
+    document.getElementById('t-path').innerText = t.path;
+    document.getElementById('t-help').innerText = t.help + (t.kind === 'records' ? ' · ช่องว่าง = ไม่มีค่านี้' : '');
+    document.getElementById('t-tools').innerHTML = t.kind === 'records'
+        ? `<button onclick="addRow()" class="bg-green-700 hover:bg-green-600 px-2 py-1 rounded text-xs">＋ เพิ่มแถว</button>
+           <button onclick="resetTable()" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-xs">↺ คืนค่าเดิมตารางนี้</button>`
+        : `<button onclick="resetTable()" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-xs">↺ คืนค่าเดิมตารางนี้</button>`;
+    const cols = t.kind === 'settings' ? [{ name: 'value' }] : m.cols;
+    let html = `<thead><tr><th class="text-left px-2 py-1">${t.kind === 'settings' ? 'ชื่อ' : 'key'}</th>${cols.map(c => `<th class="text-left px-2 py-1">${esc(c.name)}${c.required ? '' : ''}</th>`).join('')}${t.kind === 'records' ? '<th></th>' : ''}</tr></thead><tbody>`;
+    m.rows.forEach((r, i) => {
+        const keyCell = t.kind === 'settings' ? `<td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${esc(r.key)}</td>`
+            : `<td class="px-1"><input class="cell font-mono ${keyClass(m, r, i)}" value="${esc(r.key)}" onchange="editKey(${i}, this.value)"></td>`;
+        html += `<tr class="border-t border-slate-800 ${r.orig ? '' : 'added'}">${keyCell}${cols.map(c => {
+            const col = colOf(m, t, r, c.name), v = r.cells[c.name] ?? '';
+            const bad = !parseCell(v, col).ok, ch = !r.orig || v !== r.orig[c.name];
+            const hint = col.types.has('array') ? 'รายการ คั่นด้วย |' : col.types.has('number') ? 'ตัวเลข' : col.types.has('boolean') ? 'true / false' : 'ข้อความ';
+            return `<td class="px-1"><input class="cell ${bad ? 'bad' : ch ? 'changed' : ''}" title="${hint}${r.orig ? ' · เดิม: ' + esc(r.orig[c.name] || '(ว่าง)') : ''}" value="${esc(v)}" onchange="editCell(${i}, '${c.name}', this.value)"></td>`;
+        }).join('')}${t.kind === 'records' ? `<td class="px-1 whitespace-nowrap"><button title="คัดลอกแถว" onclick="dupRow(${i})">⧉</button> <button title="ลบแถว" onclick="delRow(${i})">🗑️</button></td>` : ''}</tr>`;
+    });
+    document.getElementById('grid').innerHTML = html + '</tbody>';
+}
+function keyClass(m, r, i) {
+    if (!r.key.trim() || m.rows.some((x, j) => j !== i && x.key === r.key)) return 'bad';
+    return !r.orig || r.orig.__key !== r.key ? 'changed' : '';
+}
+function changed() { saveDraft(); renderAll(); }
+function editCell(i, c, v) { model[current].rows[i].cells[c] = v; changed(); }
+// SKILL_DB: คอลัมน์ id ตามชื่อ key เสมอ
+function syncId(m, r) { if (m.cols.some(c => c.name === 'id')) r.cells.id = r.key; }
+function editKey(i, v) { const m = model[current], r = m.rows[i]; r.key = v.trim(); syncId(m, r); changed(); }
+function addRow() {
+    const m = model[current], cells = {};
+    m.cols.forEach(c => { cells[c.name] = ''; });
+    let n = 1; while (m.rows.some(r => r.key === `new_${n}`)) n++;
+    m.rows.push({ key: `new_${n}`, cells, orig: null });
+    syncId(m, m.rows[m.rows.length - 1]);
+    changed();
+}
+function dupRow(i) {
+    const m = model[current], src = m.rows[i];
+    let n = 2; while (m.rows.some(r => r.key === `${src.key}_${n}`)) n++;
+    m.rows.splice(i + 1, 0, { key: `${src.key}_${n}`, cells: { ...src.cells }, orig: null });
+    syncId(m, m.rows[i + 1]);
+    changed();
+}
+function delRow(i) {
+    const m = model[current], r = m.rows[i];
+    if (!confirm(`ลบแถว "${r.key}" ?`)) return;
+    if (r.orig) m.deleted.push(r.orig.__key);
+    m.rows.splice(i, 1);
+    changed();
+}
+function resetTable(p = current) { model[p] = buildModel(p, original[p]); changed(); }
+function resetAll() {
+    if (!confirm('คืนค่าเดิมทุกตาราง? (สิ่งที่แก้ไว้จะหายทั้งหมด)')) return;
+    TABLES.forEach(t => { model[t.path] = buildModel(t.path, original[t.path]); });
+    localStorage.removeItem(DRAFT_KEY);
+    changed();
+}
+
+// ---------- ตรวจข้อมูลอ้างอิง (เตือน ไม่บล็อก ยกเว้นช่องผิดรูปแบบ) ----------
+function issues() {
+    const out = [];
+    TABLES.forEach(t => { if (valueOf(t.path) === null) out.push({ bad: true, msg: `${t.title} (${t.path}): มีช่องสีแดง (ค่าผิดรูปแบบ ช่องจำเป็นว่าง หรือ key ซ้ำ/ว่าง)` }); });
+    const v = Object.fromEntries(TABLES.map(t => [t.path, valueOf(t.path) || original[t.path]]));
+    const skills = v.SKILL_DB, ranks = v['SHOP.RANKS'];
+    const need = (cond, msg) => { if (!cond) out.push({ bad: false, msg }); };
+    Object.entries(v.CLASS_DATA).forEach(([k, c]) => need(skills[c.skill], `CLASS_DATA.${k}: ไม่มีสกิล "${c.skill}" ใน SKILL_DB`));
+    Object.entries(v.CLASS_LV2).forEach(([k, c]) => {
+        need(skills[c.skill], `CLASS_LV2.${k}: ไม่มีสกิล "${c.skill}" ใน SKILL_DB`);
+        need(v.CLASS_DATA[c.line], `CLASS_LV2.${k}: ไม่มีสาย "${c.line}" ใน CLASS_DATA`);
+    });
+    Object.entries(v.EVOLUTION.TABLE || {}).forEach(([line, m]) => Object.entries(m).forEach(([s, cls]) => need(v.CLASS_LV2[cls], `EVOLUTION.TABLE.${line}.${s}: ไม่มีอาชีพ "${cls}" ใน CLASS_LV2`)));
+    Object.entries(v['SHOP.ITEMS']).forEach(([k, it]) => {
+        need(skills[k], `SHOP.ITEMS.${k}: ไม่มีสกิลนี้ใน SKILL_DB`);
+        need(ranks[it.rank], `SHOP.ITEMS.${k}: ไม่มี rank "${it.rank}" ใน SHOP.RANKS`);
+    });
+    Object.keys(v.SKILL_LEARN).forEach(k => need(skills[k], `SKILL_LEARN.${k}: ไม่มีสกิลนี้ใน SKILL_DB`));
+    Object.entries(skills).forEach(([k, s]) => {
+        need(['normal', 'ultimate'].includes(s.kind), `SKILL_DB.${k}: kind ต้องเป็น normal หรือ ultimate`);
+        need(['active', 'passive'].includes(s.mode), `SKILL_DB.${k}: mode ต้องเป็น active หรือ passive`);
+        if (s.mode === 'active') need(typeof s.dmg === 'number', `SKILL_DB.${k}: สกิล active ต้องมี dmg`);
+        if (s.mode === 'active' && s.kind === 'normal') need(typeof s.cd === 'number', `SKILL_DB.${k}: สกิล active ปกติต้องมี cd`);
+        if (s.mode === 'active' && s.kind === 'ultimate') need(typeof s.gauge === 'number', `SKILL_DB.${k}: Ultimate active ต้องมี gauge`);
+        if (s.mode === 'passive') need(isObj(s.bonus), `SKILL_DB.${k}: passive ต้องมี bonus.* อย่างน้อย 1 ค่า`);
+        need(typeof s.price === 'number', `SKILL_DB.${k}: ต้องมี price`);
+        need(v['SHOP.ITEMS'][k], `SKILL_DB.${k}: ยังไม่อยู่ใน SHOP.ITEMS (ร้านไม่ขาย · ดรอปนับเป็น rank C)`);
+    });
+    const slots = ['weapon', 'body', 'hands', 'shoes', 'ring', 'necklace'];
+    Object.entries(v.EQUIP_DB).forEach(([k, e]) => {
+        need(slots.includes(e.slot), `EQUIP_DB.${k}: slot ต้องเป็น ${slots.join('/')}`);
+        need(isObj(e.stats), `EQUIP_DB.${k}: ต้องมี stats.* อย่างน้อย 1 ค่า`);
+    });
+    for (let p = 1; p <= 3; p++) for (let s = 1; s <= 3; s++) need(v.ENEMY_TABLE[`${p}-${s}`], `ENEMY_TABLE: ขาดด่าน ${p}-${s} (เกมมี 3 Phase × 3 ด่าน)`);
+    Object.keys(v.ENEMY_TABLE).forEach(k => need(/^[1-3]-[1-3]$/.test(k), `ENEMY_TABLE.${k}: เกมไม่ใช้ด่านนี้ (ใช้ 1-1 ถึง 3-3)`));
+    return out;
+}
+function renderIssues() {
+    const list = issues();
+    document.getElementById('issues').innerHTML = list.length
+        ? `<div class="p-2 rounded bg-slate-800 border border-slate-700"><div class="font-bold mb-1">⚠️ ตรวจข้อมูล (${list.length})</div>${list.map(x => `<div class="${x.bad ? 'text-red-400' : 'text-yellow-300'}">• ${esc(x.msg)}</div>`).join('')}</div>`
+        : '<div class="text-green-400 text-xs">✔ ข้อมูลอ้างอิงครบ</div>';
+}
+
+// ---------- รายการแก้ไข ----------
+function changeLines() {
+    const lines = [];
+    TABLES.forEach(t => {
+        const m = model[t.path];
+        m.deleted.forEach(k => lines.push(`${t.path}: ลบแถว ${k}`));
+        m.rows.forEach(r => {
+            if (!r.orig) { lines.push(`${t.path}: เพิ่มแถว ${r.key} = ${Object.entries(r.cells).filter(([, v]) => v !== '').map(([c, v]) => `${c} ${v}`).join(', ')}`); return; }
+            if (t.kind === 'records' && r.orig.__key !== r.key) lines.push(`${t.path}: เปลี่ยน key ${r.orig.__key} → ${r.key}`);
+            Object.keys(r.cells).forEach(c => {
+                if (r.cells[c] === r.orig[c]) return;
+                const name = t.kind === 'settings' ? `${t.path}.${r.key}` : `${t.path}.${r.key}.${c}`;
+                lines.push(`${name}: ${r.orig[c] || '(ว่าง)'} → ${r.cells[c] || '(ว่าง)'}`);
+            });
+        });
+    });
+    return lines;
+}
+function renderChanges() {
+    const lines = changeLines();
+    document.getElementById('change-count').innerText = lines.length ? `(${lines.length})` : '';
+    document.getElementById('changes').innerText = lines.length ? lines.join('\n') : 'ยังไม่มีการแก้ไข';
+}
+function copyChanges() {
+    const lines = changeLines();
+    if (!lines.length) return toast('ยังไม่มีการแก้ไข');
+    const text = `Data Editor: ช่วยแก้ค่าใน GoT-v2.html ตามนี้\n${lines.map(l => '- ' + l).join('\n')}`;
+    navigator.clipboard.writeText(text).then(() => toast('คัดลอกแล้ว วางในแชทให้ Claude ใส่ในเกมได้เลย'), () => toast('คัดลอกไม่ได้ เลือกข้อความในกล่อง "รายการแก้ไข" แทน'));
+}
+
+// ---------- CSV ----------
+const csvCell = s => /[",\n\r]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : String(s);
+function tableCsv(path) {
+    const t = byPath[path], m = model[path];
+    const head = t.kind === 'settings' ? ['key', 'value'] : ['key', ...m.cols.map(c => c.name)];
+    const rows = m.rows.map(r => [r.key, ...(t.kind === 'settings' ? [r.cells.value] : m.cols.map(c => r.cells[c.name] ?? ''))]);
+    return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+}
+function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function downloadCsv(path) { download(`${path}.csv`, tableCsv(path)); }
+function downloadAllCsv() {
+    TABLES.forEach((t, i) => setTimeout(() => downloadCsv(t.path), i * 250));
+    toast(`กำลังดาวน์โหลด ${TABLES.length} ไฟล์ (ถ้าเบราว์เซอร์ถาม ให้กดอนุญาตดาวน์โหลดหลายไฟล์)`);
+}
+function parseCsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    text = text.replace(/^﻿/, '');
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+        else if (ch === '"') q = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+        else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(c => c !== ''));
+}
+async function importCsv(files) {
+    const done = [], skipped = [];
+    for (const f of files) {
+        const path = f.name.replace(/\.csv$/i, '').replace(/ \(\d+\)$/, '');
+        const t = byPath[path], m = model[path];
+        if (!t) { skipped.push(f.name); continue; }
+        const [head, ...rows] = parseCsv(await f.text());
+        if (t.kind === 'settings') {
+            rows.forEach(([k, v]) => { const r = m.rows.find(x => x.key === k); if (r) r.cells.value = v ?? ''; });
+        } else {
+            const cols = head.slice(1);
+            const unknown = cols.filter(c => !m.cols.some(x => x.name === c));
+            if (unknown.length) { skipped.push(`${f.name} (ไม่รู้จักคอลัมน์ ${unknown.join(', ')})`); continue; }
+            const old = Object.fromEntries(m.rows.map(r => [r.orig ? r.orig.__key : r.key, r]));
+            const keys = rows.map(r => r[0]);
+            m.deleted = Object.keys(original[path]).filter(k => !keys.includes(k));
+            m.rows = rows.map(r => {
+                const prev = old[r[0]], cells = {};
+                m.cols.forEach(c => { const j = cols.indexOf(c.name); cells[c.name] = j < 0 ? '' : (r[j + 1] ?? ''); });
+                const origKey = Object.prototype.hasOwnProperty.call(original[path], r[0]) ? r[0] : null;
+                const orig = origKey ? buildModel(path, original[path]).rows.find(x => x.key === origKey).orig : (prev && prev.orig) || null;
+                return { key: r[0], cells, orig };
+            });
+        }
+        done.push(path);
+    }
+    if (done.length) { current = done[0]; changed(); }
+    toast(`นำเข้า ${done.length} ตาราง${skipped.length ? ' · ข้าม: ' + skipped.join(', ') : ''}`);
+}
+
+// ---------- ลองเล่น ----------
+function playtest() {
+    if (issues().some(x => x.bad)) return toast('ยังมีช่องสีแดง แก้ก่อนลองเล่น');
+    localStorage.setItem('evoDevData', JSON.stringify({ savedAt: new Date().toISOString(), entries: entries() }));
+    window.open('GoT-v2.html?devdata=1', '_blank');
+}
+
+// ---------- จำลองการสู้ (พอร์ตจาก ai-docs/tools/runner.js · บอทชุดเดียวกัน) ----------
+const SIM_CLASSES = ['Warrior', 'Mage', 'Rogue'];
+const SIM_BOTS = ['atk', 'hp', 'mp', 'mixed', 'random', 'atk+shop', 'hp+shop', 'random+shop'];
+function simRunner(w) {
+    const run = c => w.eval(c);
+    run('log = function () {}');
+    const STATS = ['atk', 'hp', 'mp'];
+    function spendPoints(bot, st) {
+        while (run('gameState.player.freePoints') > 0) {
+            let k = bot;
+            if (bot === 'mixed') k = STATS[st.mix++ % 3];
+            if (bot === 'random') k = STATS[Math.floor(Math.random() * 3)];
+            run(`assignPoint('${k}')`);
+        }
+    }
+    function shopAndLearn() {
+        run(`(() => {
+            const p = gameState.player;
+            const fits = id => validSlots(SKILL_DB[id]).some(i => !p.skills[i]);
+            const shop = (gameState.shop || []).map((it, i) => ({ it, i }))
+              .filter(x => x.it.type === 'book' && x.it.buyPrice <= gameState.gold && fits(x.it.skillId))
+              .sort((a, b) => b.it.buyPrice - a.it.buyPrice);
+            if (shop.length) buyItem(shop[0].i);
+            const eqShop = (gameState.shop || []).map((it, i) => ({ it, i }))
+              .filter(x => x.it.type === 'equip' && x.it.buyPrice <= gameState.gold && !p.equipment[x.it.slot] && canEquip(p, x.it).ok)
+              .sort((a, b) => a.it.buyPrice - b.it.buyPrice);
+            if (eqShop.length) buyItem(eqShop[0].i);
+            const score = it => it ? (it.atk || 0) * 2 + (it.def || 0) * 2 + (it.hp || 0) / 5 + (it.spd || 0) * 3 + (it.mp || 0) / 10 : -1;
+            for (let i = gameState.inventory.length - 1; i >= 0; i--) {
+              const it = gameState.inventory[i];
+              if (it.type === 'equip' && canEquip(p, it).ok && score(it) > score(p.equipment[it.slot])) { equipItem(i); i = gameState.inventory.length; }
+            }
+            for (let i = gameState.inventory.length - 1; i >= 0; i--) {
+              const it = gameState.inventory[i];
+              if (it.type !== 'book') continue;
+              const slot = validSlots(SKILL_DB[it.skillId]).find(s => !p.skills[s]);
+              if (slot !== undefined) learnSkill(i, slot);
+            }
+        })()`);
+    }
+    return function playRun(cls, bot) {
+        const base = bot.replace('+shop', ''), shop = bot.endsWith('+shop');
+        run(`Object.assign(gameState, { phase: 1, subStage: 1, gold: 50, inventory: [], shop: [], inBattle: false, screen: 'class', player: null, enemy: null }); selectClass('${cls}')`);
+        const st = { mix: 0 }, out = { cls, bot, cleared: 0, lostAt: '', bossHp: [] };
+        for (let i = 0; i < 9; i++) {
+            spendPoints(base, st);
+            if (shop) shopAndLearn();
+            const stage = `${run('gameState.phase')}-${run('gameState.subStage')}`;
+            const r = run(`(() => { gameState.screen = 'battle'; const r = simulateBattle(getPlayerStats(), gameState.enemy, { events: false }); endBattle(r); return r; })()`);
+            if (stage.endsWith('-3')) out.bossHp.push(r.win ? Math.round(100 * r.playerHp / r.playerMaxHp) : 0);
+            if (!r.win) { out.lostAt = stage; break; }
+            out.cleared++;
+            spendPoints(base, st);
+            run(`gameState.screen = 'result'; nextStage()`);
+        }
+        return out;
+    };
+}
+const pause = () => new Promise(r => setTimeout(r, 0));
+async function simulate(entryList, runs, label) {
+    const f = await frameWith(gameHtml, true);
+    try {
+        if (entryList.length) f.contentWindow.EvoDevData.apply({ entries: entryList });
+        const play = simRunner(f.contentWindow), rows = [];
+        for (const cls of SIM_CLASSES) for (const bot of SIM_BOTS) {
+            setSimStatus(`${label}: ${cls} ${bot}...`);
+            await pause();
+            for (let n = 0; n < runs; n++) rows.push(play(cls, bot));
+        }
+        return rows;
+    } finally { f.remove(); }
+}
+function setSimStatus(s) { document.getElementById('sim-status').innerText = s; }
+function summarize(rows) {
+    const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+    const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
+    const res = {};
+    SIM_CLASSES.forEach(c => SIM_BOTS.forEach(b => {
+        const g = rows.filter(r => r.cls === c && r.bot === b), won = g.filter(r => r.cleared === 9);
+        const lost = {}; g.filter(r => r.lostAt).forEach(r => { lost[r.lostAt] = (lost[r.lostAt] || 0) + 1; });
+        const top = Object.entries(lost).sort((x, y) => y[1] - x[1])[0];
+        res[`${c}|${b}`] = { clear: pct(won.length, g.length), stages: g.reduce((s, r) => s + r.cleared, 0) / g.length, lost: top ? `${top[0]} (${pct(top[1], g.length)}%)` : '-', boss: avg(won.map(r => r.bossHp[2])) };
+    }));
+    res.byClass = SIM_CLASSES.map(c => pct(rows.filter(r => r.cls === c && r.cleared === 9).length, rows.filter(r => r.cls === c).length));
+    return res;
+}
+let simBusy = false;
+const baseCache = {}; // ผลค่าเดิมต่อจำนวนรอบ (ค่าเดิมไม่เปลี่ยนระหว่างเปิดหน้านี้)
+async function runSim() {
+    if (simBusy) return;
+    if (issues().some(x => x.bad)) return toast('ยังมีช่องสีแดง แก้ก่อนจำลอง');
+    const runs = Math.max(1, Math.min(500, +document.getElementById("sim-runs").value || 10));
+    simBusy = true;
+    document.getElementById('sim').scrollIntoView({ behavior: 'smooth' });
+    const t0 = performance.now();
+    try {
+        const list = entries();
+        const before = baseCache[runs] || (baseCache[runs] = summarize(await simulate([], runs, 'ค่าเดิม')));
+        const after = list.length ? summarize(await simulate(list, runs, 'ค่าที่แก้')) : before;
+        renderSim(before, after, runs, list.length > 0);
+        setSimStatus(`เสร็จใน ${((performance.now() - t0) / 1000).toFixed(1)} วินาที · ${runs} รอบต่อแบบ`);
+    } catch (err) {
+        setSimStatus('จำลองไม่สำเร็จ: ' + err.message);
+    } finally { simBusy = false; }
+}
+function renderSim(before, after, runs, hasEdits) {
+    const tone = v => v >= 90 ? 'text-sky-300' : v >= 70 ? 'text-green-400' : v >= 50 ? 'text-yellow-300' : 'text-red-400';
+    const delta = (a, b, unit = '') => a === b || a === null || b === null ? '' : `<span class="text-slate-400 text-[10px]"> (${b > a ? '+' : ''}${b - a}${unit})</span>`;
+    const pair = (a, b, unit) => hasEdits ? `<span class="text-slate-500">${a ?? '-'}${unit} →</span> <b class="${unit === '%' ? tone(b) : ''}">${b ?? '-'}${unit}</b>${delta(a, b)}` : `<b class="${unit === '%' ? tone(b) : ''}">${b ?? '-'}${unit}</b>`;
+    let html = `<table class="text-xs w-full"><thead><tr class="text-left text-slate-400"><th class="px-2">Class</th><th class="px-2">bot</th><th class="px-2">ชนะครบ 9 ด่าน</th><th class="px-2">ผ่านเฉลี่ย (ด่าน)</th><th class="px-2">แพ้บ่อยที่</th><th class="px-2">HP เหลือหลังบอส 3-3</th></tr></thead><tbody>`;
+    SIM_CLASSES.forEach(c => SIM_BOTS.forEach(b => {
+        const x = before[`${c}|${b}`], y = after[`${c}|${b}`];
+        html += `<tr class="border-t border-slate-700"><td class="px-2">${c}</td><td class="px-2 font-mono">${b}</td><td class="px-2">${pair(x.clear, y.clear, '%')}</td>
+            <td class="px-2">${hasEdits ? `${x.stages.toFixed(1)} → ` : ''}${y.stages.toFixed(1)}</td><td class="px-2">${y.lost}</td><td class="px-2">${pair(x.boss, y.boss, '%')}</td></tr>`;
+    }));
+    const gap = a => Math.max(...a) - Math.min(...a);
+    html += `</tbody></table><p class="mt-2">ชนะต่อคลาส (ทุก bot): ${SIM_CLASSES.map((c, i) => `${c} ${hasEdits ? before.byClass[i] + '% → ' : ''}<b>${after.byClass[i]}%</b>`).join(' · ')} · ต่างกัน ${hasEdits ? gap(before.byClass) + ' → ' : ''}<b>${gap(after.byClass)}</b> จุด (เป้าร่าง ≤ 15)</p>`;
+    if (!hasEdits) html += '<p class="text-slate-400 text-xs">ยังไม่มีการแก้ไข ตารางนี้คือผลของค่าเดิมในเกม</p>';
+    document.getElementById('sim-out').innerHTML = html;
+}
+
+boot();
+</script>
+</body>
+</html>

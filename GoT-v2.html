@@ -2214,5 +2214,56 @@
             box.scrollTop = box.scrollHeight;
         }
     </script>
+    <!--
+        ============================================================
+        DATA EDITOR HOOK (editor.html) — ตารางข้อมูลเกมที่หน้า Data Editor แก้ได้
+        ROOTS = รายชื่อตารางที่แก้ได้ (เพิ่มตารางใหม่ที่นี่ที่เดียว)
+        เปิดเกมด้วย GoT-v2.html?devdata=1 = เล่นด้วยค่าทดลองที่ Data Editor บันทึกไว้ในเบราว์เซอร์ (localStorage)
+        เปิดเกมปกติ (ไม่มี ?devdata=1) = ใช้ค่าในไฟล์นี้เท่านั้น ผู้เล่นทั่วไปไม่ได้รับผลกระทบ
+        ============================================================
+    -->
+    <script id="dev-data">
+        (function () {
+            const ROOTS = { CLASS_DATA, CLASS_LV2, EVOLUTION, LEVEL_UP, PROGRESSION, PROVOKE_BASE, ENEMY_TABLE,
+                            SKILL_DB, SKILL_LEARN, CLASS_WEAPON, EQUIP_DB, EQUIP_RANKS, MERGE, DROP, SHOP, BAG,
+                            ULT_RULES, BATTLE_RULES, COMPANION };
+            const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+            // 'SHOP.ITEMS' → SHOP.ITEMS (เฉพาะชื่อใน ROOTS ไม่ eval ข้อความ)
+            function resolve(path) {
+                const [root, ...rest] = String(path).split('.');
+                let o = ROOTS[root];
+                for (const k of rest) o = isObj(o) ? o[k] : null;
+                return isObj(o) ? o : null;
+            }
+            function deepMerge(t, s) {
+                Object.keys(s).forEach(k => { if (isObj(s[k]) && isObj(t[k])) deepMerge(t[k], s[k]); else t[k] = s[k]; });
+            }
+            // data = { entries: [{ path, mode: 'replace' | 'merge', value }] } · แก้ของเดิมในที่ (ฟังก์ชันเกมยังชี้ตารางเดิม)
+            function apply(data) {
+                let n = 0;
+                ((data && data.entries) || []).forEach(e => {
+                    const t = resolve(e.path);
+                    if (!t || !isObj(e.value)) return;
+                    if (e.mode === 'replace') { Object.keys(t).forEach(k => delete t[k]); Object.assign(t, e.value); }
+                    else deepMerge(t, e.value);
+                    n++;
+                });
+                return n;
+            }
+            const api = { ROOTS, resolve, apply, STORAGE_KEY: 'evoDevData', active: false };
+            window.EvoDevData = api;
+            try {
+                if (typeof location === 'undefined' || !/[?&]devdata=1/.test(location.search)) return;
+                const raw = localStorage.getItem(api.STORAGE_KEY);
+                if (!raw) return;
+                api.active = apply(JSON.parse(raw)) > 0;
+                if (!api.active) return;
+                const bar = document.createElement('div');
+                bar.className = 'fixed bottom-0 inset-x-0 z-50 bg-yellow-500 text-black text-xs font-bold text-center py-1';
+                bar.innerHTML = '🧪 กำลังเล่นด้วยค่าทดลองจาก Data Editor · <a class="underline" href="?">เล่นด้วยค่าจริง</a>';
+                document.body.appendChild(bar);
+            } catch (err) { console.warn('Data Editor: อ่านค่าทดลองไม่ได้', err); }
+        })();
+    </script>
 </body>
 </html>

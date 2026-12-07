@@ -688,4 +688,17 @@ run('gameState.companions[0].dead = false; gameState.enemy = makeEnemy(1,1); gam
 check('Provoke: the battle log shows each character\'s hit chance', logText().some(x => x.includes('🎯 Provoke') && x.includes('%')));
 }
 
+
+// ---------- Data Editor hook (editor.html) ----------
+{
+const before = run('ENEMY_TABLE["3-3"].hp');
+check('Data Editor: game is untouched without ?devdata=1', run('EvoDevData.active') === false && before === 480);
+const n = run(`EvoDevData.apply({ entries: [
+  { path: 'ENEMY_TABLE', mode: 'replace', value: Object.assign({}, ENEMY_TABLE, { '3-3': Object.assign({}, ENEMY_TABLE['3-3'], { hp: 999 }) }) },
+  { path: 'SHOP', mode: 'merge', value: { REROLL_COST: 5 } },
+  { path: 'NOT_A_TABLE', mode: 'merge', value: { x: 1 } } ] })`);
+check('Data Editor: apply edits tables in place (replace + merge), unknown paths ignored', n === 2 && run('makeEnemy(3,3).hp') === 999 && run('SHOP.REROLL_COST') === 5 && run('SHOP.ITEMS.slash.rank') === 'C');
+run(`ENEMY_TABLE['3-3'].hp = ${before}; SHOP.REROLL_COST = 20`);
+}
+
 console.log(ok ? '\nALL PASS' : '\nSOME FAILED'); process.exit(ok ? 0 : 1);
