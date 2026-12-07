@@ -3,20 +3,20 @@
 // _notes = the notes and ⚠️ ASSUMPTION tags that were next to each table in the code.
 window.EVO_GAME_DATA = {
   "CLASS_DATA": {
-    "Warrior": {"name": "Warrior Trainee", "avatar": "🛡️", "atk": 15, "def": 8, "spd": 5, "hp": 120, "mp": 20, "skill": "slash"},
-    "Mage": {"name": "Mage Apprentice", "avatar": "🧙‍♂️", "atk": 22, "def": 3, "spd": 6, "hp": 80, "mp": 50, "skill": "fireball"},
+    "Warrior": {"name": "Warrior Trainee", "avatar": "🛡️", "atk": 15, "def": 9, "spd": 6, "hp": 120, "mp": 20, "skill": "slash"},
+    "Mage": {"name": "Mage Apprentice", "avatar": "🧙‍♂️", "atk": 22, "def": 3, "spd": 5, "hp": 80, "mp": 50, "skill": "fireball"},
     "Rogue": {"name": "Novice Thief", "avatar": "🥷", "atk": 18, "def": 4, "spd": 10, "hp": 90, "mp": 25, "skill": "quick_strike"}
   },
   "CLASS_LV2": {
-    "Berserker": {"line": "Warrior", "avatar": "🪓", "atk": 33, "def": 15, "spd": 11, "hp": 194, "mp": 30, "skill": "power_slash"},
-    "Paladin": {"line": "Warrior", "avatar": "🛡️", "atk": 30, "def": 20, "spd": 9, "hp": 230, "mp": 30, "skill": "holy_strike"},
-    "WuxiaHero": {"line": "Warrior", "avatar": "🗡️", "atk": 34, "def": 12, "spd": 9, "hp": 190, "mp": 40, "skill": "flying_sword", "name": "Wuxia Hero"},
-    "Archmage": {"line": "Mage", "avatar": "🔥", "atk": 40, "def": 5, "spd": 8, "hp": 130, "mp": 70, "skill": "fire_tornado"},
-    "Warden": {"line": "Mage", "avatar": "🔰", "atk": 30, "def": 14, "spd": 9, "hp": 190, "mp": 60, "skill": "guardian_golem"},
-    "Warlock": {"line": "Mage", "avatar": "🕯️", "atk": 34, "def": 6, "spd": 8, "hp": 140, "mp": 90, "skill": "curse_bolt"},
-    "Shadow": {"line": "Rogue", "avatar": "🌑", "atk": 24, "def": 8, "spd": 15, "hp": 130, "mp": 45, "skill": "shadow_strike"},
-    "Assassin": {"line": "Rogue", "avatar": "🥷", "atk": 30, "def": 5, "spd": 12, "hp": 110, "mp": 35, "skill": "execute"},
-    "Duelist": {"line": "Rogue", "avatar": "🤺", "atk": 26, "def": 12, "spd": 13, "hp": 170, "mp": 40, "skill": "riposte_thrust"}
+    "Berserker": {"line": "Warrior", "avatar": "🪓", "atk": 33, "def": 12, "spd": 11, "hp": 150, "mp": 30, "skill": "power_slash"},
+    "Paladin": {"line": "Warrior", "avatar": "🛡️", "atk": 30, "def": 15, "spd": 9, "hp": 200, "mp": 30, "skill": "holy_strike"},
+    "WuxiaHero": {"line": "Warrior", "avatar": "🗡️", "atk": 34, "def": 10, "spd": 9, "hp": 170, "mp": 40, "skill": "flying_sword", "name": "Wuxia Hero"},
+    "Archmage": {"line": "Mage", "avatar": "🔥", "atk": 48, "def": 6, "spd": 8, "hp": 175, "mp": 70, "skill": "fire_tornado"},
+    "Warden": {"line": "Mage", "avatar": "🔰", "atk": 32, "def": 14, "spd": 9, "hp": 180, "mp": 60, "skill": "guardian_golem"},
+    "Warlock": {"line": "Mage", "avatar": "🕯️", "atk": 36, "def": 8, "spd": 8, "hp": 180, "mp": 90, "skill": "curse_bolt"},
+    "Shadow": {"line": "Rogue", "avatar": "🌑", "atk": 24, "def": 10, "spd": 15, "hp": 145, "mp": 45, "skill": "shadow_strike"},
+    "Assassin": {"line": "Rogue", "avatar": "🥷", "atk": 34, "def": 6, "spd": 12, "hp": 150, "mp": 35, "skill": "execute"},
+    "Duelist": {"line": "Rogue", "avatar": "🤺", "atk": 26, "def": 12, "spd": 13, "hp": 155, "mp": 40, "skill": "riposte_thrust"}
   },
   "EVOLUTION": {
     "TABLE": {"Warrior": {"atk": "Berserker", "hp": "Paladin", "mp": "WuxiaHero"}, "Mage": {"atk": "Archmage", "hp": "Warden", "mp": "Warlock"}, "Rogue": {"atk": "Assassin", "hp": "Duelist", "mp": "Shadow"}},
@@ -28,21 +28,21 @@ window.EVO_GAME_DATA = {
     "KEY_STAT_POINTS": 3,
     "FREE_POINTS": 3,
     "POINT_STATS": ["atk", "hp", "mp"],
-    "POINT_VALUE": {"atk": 1, "hp": 5, "mp": 3},
+    "POINT_VALUE": {"atk": 1, "hp": 4, "mp": 3},
     "KEY_STAT": {"Warrior": "hp", "Mage": "mp", "Rogue": "atk"}
   },
   "PROGRESSION": {"EXP_PER_LEVEL": 100, "ULT_UNLOCK_TOTAL_EXP": 120, "MAX_EVOLUTIONS": 2},
   "PROVOKE_BASE": {"Warrior": 50, "Mage": 20, "Rogue": 30},
   "ENEMY_TABLE": {
-    "1-1": {"hp": 90, "atk": 5, "def": 4, "spd": 5, "exp": 40, "gold": 25},
-    "1-2": {"hp": 120, "atk": 7, "def": 6, "spd": 5, "exp": 40, "gold": 25},
-    "1-3": {"hp": 170, "atk": 9, "def": 8, "spd": 6, "exp": 60, "gold": 40},
-    "2-1": {"hp": 200, "atk": 10, "def": 10, "spd": 7, "exp": 50, "gold": 35},
-    "2-2": {"hp": 250, "atk": 12, "def": 12, "spd": 7, "exp": 50, "gold": 35},
-    "2-3": {"hp": 330, "atk": 14, "def": 14, "spd": 9, "exp": 70, "gold": 55},
-    "3-1": {"hp": 320, "atk": 14, "def": 14, "spd": 8, "exp": 60, "gold": 45},
-    "3-2": {"hp": 380, "atk": 16, "def": 16, "spd": 8, "exp": 60, "gold": 45},
-    "3-3": {"hp": 480, "atk": 18, "def": 18, "spd": 10, "exp": 80, "gold": 70}
+    "1-1": {"hp": 108, "atk": 9, "def": 4, "spd": 5, "exp": 40, "gold": 25},
+    "1-2": {"hp": 144, "atk": 12, "def": 6, "spd": 5, "exp": 40, "gold": 25},
+    "1-3": {"hp": 204, "atk": 15, "def": 8, "spd": 6, "exp": 60, "gold": 40},
+    "2-1": {"hp": 260, "atk": 24, "def": 10, "spd": 7, "exp": 50, "gold": 35},
+    "2-2": {"hp": 325, "atk": 29, "def": 12, "spd": 7, "exp": 50, "gold": 35},
+    "2-3": {"hp": 429, "atk": 39, "def": 14, "spd": 9, "exp": 70, "gold": 55},
+    "3-1": {"hp": 470, "atk": 42, "def": 14, "spd": 8, "exp": 60, "gold": 45},
+    "3-2": {"hp": 560, "atk": 48, "def": 16, "spd": 8, "exp": 60, "gold": 45},
+    "3-3": {"hp": 690, "atk": 52, "def": 18, "spd": 10, "exp": 80, "gold": 70}
   },
   "SKILL_DB": {
     "slash": {"id": "slash", "name": "Slash", "kind": "normal", "mode": "active", "dmg": 20, "cd": 5, "mpUse": 7, "price": 30},
@@ -97,7 +97,7 @@ window.EVO_GAME_DATA = {
     "ancient_necklet": {"name": "Ancient Necklet", "slot": "necklace", "minForm": 3, "stats": {"hp": 40, "atk": 4}},
     "sword": {"name": "Sword", "slot": "weapon", "classes": ["Warrior"], "weapon": "sword", "stats": {"atk": 8}},
     "wand": {"name": "Wand", "slot": "weapon", "classes": ["Mage"], "weapon": "staff", "stats": {"atk": 6, "mp": 15}},
-    "dagger": {"name": "Dagger", "slot": "weapon", "classes": ["Rogue"], "weapon": "dagger", "stats": {"atk": 5, "spd": 2}},
+    "dagger": {"name": "Dagger", "slot": "weapon", "classes": ["Rogue"], "weapon": "dagger", "stats": {"atk": 5, "spd": 1}},
     "chainmail": {"name": "Chainmail", "slot": "body", "classes": ["Warrior"], "stats": {"def": 6, "hp": 20, "spd": -1}},
     "robe": {"name": "Robe", "slot": "body", "classes": ["Mage"], "stats": {"def": 2, "mp": 20}},
     "cloth": {"name": "Cloth", "slot": "body", "classes": null, "stats": {"def": 3, "hp": 10}},
@@ -109,9 +109,9 @@ window.EVO_GAME_DATA = {
   },
   "EQUIP_RANKS": {
     "C": {"mult": 1, "price": 30},
-    "B": {"mult": 1.5, "price": 60},
-    "A": {"mult": 2.5, "price": 120},
-    "S": {"mult": 4, "price": 240}
+    "B": {"mult": 1.4, "price": 60},
+    "A": {"mult": 1.9, "price": 120},
+    "S": {"mult": 2.6, "price": 240}
   },
   "MERGE": {"MULT": 1.2},
   "DROP": {
@@ -147,7 +147,7 @@ window.EVO_GAME_DATA = {
   "STATUS": {
     "DB": {
       "sleep": {"name": "Sleep", "icon": "💤", "duration": 3},
-      "poison": {"name": "Poison", "icon": "☠️", "duration": 6, "tick": 1, "pctMaxHp": 0.03},
+      "poison": {"name": "Poison", "icon": "☠️", "duration": 6, "tick": 1, "pctMaxHp": 0.02},
       "burn": {"name": "Burn", "icon": "🔥", "duration": 4, "tick": 1, "atkPct": 0.25},
       "frost": {"name": "Frost", "icon": "❄️", "duration": 5, "slow": 0.4},
       "death": {"name": "Death", "icon": "💀", "stacksToKill": 2}
@@ -158,5 +158,5 @@ window.EVO_GAME_DATA = {
   "ULT_RULES": {"GAUGE_PER_HIT_DEALT": 15, "GAUGE_PER_HIT_TAKEN": 7},
   "BATTLE_RULES": {"SPD_K": 10, "TURN_INTERVAL": 1, "MAX_TIME": 300, "MIN_DMG": 1, "MAX_BASE_DEF_PCT": 90, "MP_REGEN_RATE": 0.05, "TEAM_MAX": 3, "MONSTER_TEAM_MAX": 3, "RANDOM_MONSTERS": true, "ENEMY_TARGET": "weighted", "REPLAY_MS_PER_SEC": 800},
   "COMPANION": {"COST": 300, "MAX": 2, "SECOND_MULT": 2, "REVIVE_MULT": 0.7, "EQUIP_SLOTS": ["weapon", "body"], "SKILL_SLOT": 0, "EXP_SHARE": 1},
-  "_notes": {"CLASS_DATA": ["mp = ค่า Lv1 จาก 02_Classes_v2 (งาน C3: เพิ่ม MP เป็นสเตตัส ยังไม่มีผลในการต่อสู้จนกว่างาน D6)"], "EVOLUTION": ["สาย → อาชีพตามแต้มที่ใส่มากสุด (เฉพาะแต้มที่ผู้เล่นใส่เอง ไม่นับแต้ม key stat อัตโนมัติ)", "TIE_ORDER: แต้มเสมอ: ATK > HP > MP (ไม่ใส่แต้มเลย = ATK)", "HYBRID_MIN: ⚠️ ASSUMPTION (ในชีท): Warrior ที่ ATK และ MP ต่างก็ ≥ 25% → Wuxia Hero", "FORM3_MULT: ⚠️ ASSUMPTION: ร่าง 3 = base ของอาชีพ Lv2 × 1.2 จนกว่าจะมีตาราง Lv3 (Q10)"], "LEVEL_UP": ["POINT_VALUE: ⚠️ 1 แต้ม = +1 ATK / +5 HP / +3 MP", "KEY_STAT: ⚠️ Warrior = ความอึด, Mage/Rogue = โจมตี"], "PROGRESSION": ["ULT_UNLOCK_TOTAL_EXP: กติกาเดิม: ปลดล็อก Ultimate เมื่อ EXP สะสม ≥ 80", "MAX_EVOLUTIONS: Q10 (เจ้านายเลือก): วิวัฒนาการทุก Phase = จบ Phase 1 → ร่าง 2, จบ Phase 2 → ร่าง 3", "(ไม่วิวัฒนาการตอนจบ Phase สุดท้ายก่อน Tournament ตามงาน A6)"], "ENEMY_TABLE": ["1-3: บอส", "2-3: บอส", "3-3: บอส"], "MONSTER_DB": ["⚠️ ASSUMPTION ทุกค่า (เจ้านาย 2026-12-07: โซนมอนสเตอร์) · ด่านธรรมดา (ไม่ใช่บอส) สุ่มทีมมอนสเตอร์ · ค่าของมอนสเตอร์ = แถวของด่านใน ENEMY_TABLE × hpMult/atkMult/defMult/spdMult · tier = weak/medium · reward = ตัวคูณ EXP/ทอง (แถวด่าน × ผลรวม reward ของทีม) · status/immune ใส่ได้ · บอสยังใช้ ENEMY_TABLE ตัวเดียว"],"ENCOUNTERS": ["กี่ตัวต่อ tier ในด่านธรรมดาของแต่ละ Phase (สุ่มระหว่าง Min–Max) · Phase 1 มีแต่ weak 1–2 · Phase 2 เพิ่ม medium 1 + weak 1 · Phase 3 ⚠️ ASSUMPTION medium 1 + weak 1–2 · รวมไม่เกิน BATTLE_RULES.MONSTER_TEAM_MAX"],"SUMMON_DB": ["⚠️ ASSUMPTION ทุกค่า · สกิลที่มี summon = id ในตารางนี้ เรียกตัวช่วยลงสนามเมื่อใช้สกิล (ฮีโร่เท่านั้น มีได้ทีละ 1 ตัว) · duration = วินาทีจำลองที่อยู่ในสนาม · provoke = โอกาสโดนศัตรูเลือกตี · status = สถานะที่โจมตีติดให้ศัตรู"],"SKILL_DB": ["power_smash: ⚠️ MP 10 (ชีทไม่มีค่า)", "Ultimate active: gauge = ขนาดเกจ ต่างกันตามแต่ละ Ultimate (D4) ⚠️ ASSUMPTION รอ B3", "C5: สกิลเริ่มต้นของ 9 อาชีพ Lv2 (dmg, MP use, CD จาก 02_Classes_v2; CD เป็นสมมติฐานในชีท) ⚠️ ราคา 30"], "SKILL_LEARN": ["classes ใส่ได้ทั้งสาย Lv1 และอาชีพ Lv2 (ผู้ที่วิวัฒนาการแล้วยังใช้ของสาย Lv1 เดิมได้) · minForm = ต้องถึงร่าง 2/3 (ร่าง 3 = จบ Phase 2) · ⚠️ ASSUMPTION ตัวอย่าง: crimson_rage (Berserker), arcane_nova (Archmage ร่าง 3)", "riposte_thrust: ท่าแทง = อาวุธระยะประชิด"], "EQUIP_RANKS": ["stats = ค่า rank C × mult · price = ราคาซื้อ (ขายได้ครึ่งหนึ่ง)"], "SHOP": ["SLOTS: จำนวน Skill Book ต่อด่าน", "EQUIP_SLOTS: C4: จำนวนอุปกรณ์ต่อด่าน ⚠️", "SECRET_COST: Secret Item ต่อการสุ่ม 1 ครั้ง (เจ้านาย)", "SECRET_RANKS: \"Rare ขึ้นไป\" ⚠️ ASSUMPTION: Rare = rank B ขึ้นไป · น้ำหนักสุ่ม 60/30/10 (สกิลไม่มี rank S จึงได้ B/A)", "REROLL_COST: ราคารีโรลร้าน (เจ้านายไม่ได้ระบุ ⚠️ ASSUMPTION · ตั้ง 0 = ฟรี)", "C: โอกาสสัมพัทธ์ 60 : 30 : 10", "rank ของแต่ละสกิล และ Class (สาย Lv1) ที่เห็นสกิลนี้ในร้าน · ไม่ระบุ classes = ทุก Class"], "BATTLE_RULES": ["SPD_K: D2 (01_Rules ตกลงแล้ว): ระยะห่างต่อ action = K ÷ SPD วินาทีจำลอง · ค่า K = 10 ⚠️ ASSUMPTION", "TURN_INTERVAL: ใช้เมื่อไม่มีค่า SPD (เช่น หุ่นทดสอบ) = 1 วินาทีต่อ action แบบเดิม", "MAX_TIME: เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ", "MIN_DMG: ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง", "MAX_BASE_DEF_PCT: ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ", "MP_REGEN_RATE: D6 (01_Rules ตกลงแล้ว): ฟื้น MP ต่อวินาที = MP สูงสุด × 0.27 (ค่าทดลอง) · เริ่มไฟต์ MP เต็ม", "ศัตรูเลือกเป้าหมายในทีมฮีโร่ (เจ้านาย 2026-12-07: ใช้ค่า Provoke Rate) ⚠️ ASSUMPTION รอเจ้านายยืนยันวิธี", "'weighted' = สุ่มถ่วงน้ำหนักตาม Provoke (ผลรวมไม่ต้อง 100% ระบบคิดสัดส่วนเอง) · 'highest' = ตีคนที่ Provoke สูงสุดเสมอ", "'alternate' = วนทีละคน · 'hero' = ตีฮีโร่คนเดียว", "TEAM_MAX: เจ้านาย 2026-12-07: ทีมฮีโร่ = ฮีโร่+Companion+Summon ไม่เกิน 3 (แถวล่าง 3 ช่อง) · ทีมมอนสเตอร์ไม่เกิน 3 (แถวบน) · แถวกลางว่าง", "REPLAY_MS_PER_SEC: ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)"]}
+  "_notes": {"CLASS_DATA": ["mp = ค่า Lv1 จาก 02_Classes_v2 (งาน C3: เพิ่ม MP เป็นสเตตัส ยังไม่มีผลในการต่อสู้จนกว่างาน D6)", "Warrior DEF 9 SPD 6, Mage SPD 5 = 02_Classes_v2 values (code had 8/5 and 6): ⚠️ ASSUMPTION F5 balance pass 2026-12-07, see ai-docs/balance-rules.md"], "EVOLUTION": ["สาย → อาชีพตามแต้มที่ใส่มากสุด (เฉพาะแต้มที่ผู้เล่นใส่เอง ไม่นับแต้ม key stat อัตโนมัติ)", "TIE_ORDER: แต้มเสมอ: ATK > HP > MP (ไม่ใส่แต้มเลย = ATK)", "HYBRID_MIN: ⚠️ ASSUMPTION (ในชีท): Warrior ที่ ATK และ MP ต่างก็ ≥ 25% → Wuxia Hero", "FORM3_MULT: ⚠️ ASSUMPTION: ร่าง 3 = base ของอาชีพ Lv2 × 1.2 จนกว่าจะมีตาราง Lv3 (Q10)"], "LEVEL_UP": ["POINT_VALUE: ⚠️ 1 แต้ม = +1 ATK / +4 HP / +3 MP (HP 5→4: ⚠️ ASSUMPTION F5 balance pass 2026-12-07, see ai-docs/balance-rules.md)", "KEY_STAT: ⚠️ Warrior = ความอึด, Mage/Rogue = โจมตี"], "PROGRESSION": ["ULT_UNLOCK_TOTAL_EXP: กติกาเดิม: ปลดล็อก Ultimate เมื่อ EXP สะสม ≥ 80", "MAX_EVOLUTIONS: Q10 (เจ้านายเลือก): วิวัฒนาการทุก Phase = จบ Phase 1 → ร่าง 2, จบ Phase 2 → ร่าง 3", "(ไม่วิวัฒนาการตอนจบ Phase สุดท้ายก่อน Tournament ตามงาน A6)"], "ENEMY_TABLE": ["1-3: บอส", "2-3: บอส", "3-3: บอส", "atk/hp ×1.7/×1.2 (P1), ×2.4–2.8/×1.3 (P2), ×2.9–3/×1.45 (P3) from the B1 draft: ⚠️ ASSUMPTION F5 balance pass 2026-12-07, see ai-docs/balance-rules.md"], "MONSTER_DB": ["⚠️ ASSUMPTION ทุกค่า (เจ้านาย 2026-12-07: โซนมอนสเตอร์) · ด่านธรรมดา (ไม่ใช่บอส) สุ่มทีมมอนสเตอร์ · ค่าของมอนสเตอร์ = แถวของด่านใน ENEMY_TABLE × hpMult/atkMult/defMult/spdMult · tier = weak/medium · reward = ตัวคูณ EXP/ทอง (แถวด่าน × ผลรวม reward ของทีม) · status/immune ใส่ได้ · บอสยังใช้ ENEMY_TABLE ตัวเดียว"], "ENCOUNTERS": ["กี่ตัวต่อ tier ในด่านธรรมดาของแต่ละ Phase (สุ่มระหว่าง Min–Max) · Phase 1 มีแต่ weak 1–2 · Phase 2 เพิ่ม medium 1 + weak 1 · Phase 3 ⚠️ ASSUMPTION medium 1 + weak 1–2 · รวมไม่เกิน BATTLE_RULES.MONSTER_TEAM_MAX"], "SUMMON_DB": ["⚠️ ASSUMPTION ทุกค่า · สกิลที่มี summon = id ในตารางนี้ เรียกตัวช่วยลงสนามเมื่อใช้สกิล (ฮีโร่เท่านั้น มีได้ทีละ 1 ตัว) · duration = วินาทีจำลองที่อยู่ในสนาม · provoke = โอกาสโดนศัตรูเลือกตี · status = สถานะที่โจมตีติดให้ศัตรู"], "SKILL_DB": ["power_smash: ⚠️ MP 10 (ชีทไม่มีค่า)", "Ultimate active: gauge = ขนาดเกจ ต่างกันตามแต่ละ Ultimate (D4) ⚠️ ASSUMPTION รอ B3", "C5: สกิลเริ่มต้นของ 9 อาชีพ Lv2 (dmg, MP use, CD จาก 02_Classes_v2; CD เป็นสมมติฐานในชีท) ⚠️ ราคา 30"], "SKILL_LEARN": ["classes ใส่ได้ทั้งสาย Lv1 และอาชีพ Lv2 (ผู้ที่วิวัฒนาการแล้วยังใช้ของสาย Lv1 เดิมได้) · minForm = ต้องถึงร่าง 2/3 (ร่าง 3 = จบ Phase 2) · ⚠️ ASSUMPTION ตัวอย่าง: crimson_rage (Berserker), arcane_nova (Archmage ร่าง 3)", "riposte_thrust: ท่าแทง = อาวุธระยะประชิด"], "EQUIP_RANKS": ["stats = ค่า rank C × mult · price = ราคาซื้อ (ขายได้ครึ่งหนึ่ง)", "mult C/B/A/S 1/1.4/1.9/2.6 (was 1/1.5/2.5/4): ⚠️ ASSUMPTION F5 balance pass 2026-12-07, see ai-docs/balance-rules.md"], "SHOP": ["SLOTS: จำนวน Skill Book ต่อด่าน", "EQUIP_SLOTS: C4: จำนวนอุปกรณ์ต่อด่าน ⚠️", "SECRET_COST: Secret Item ต่อการสุ่ม 1 ครั้ง (เจ้านาย)", "SECRET_RANKS: \"Rare ขึ้นไป\" ⚠️ ASSUMPTION: Rare = rank B ขึ้นไป · น้ำหนักสุ่ม 60/30/10 (สกิลไม่มี rank S จึงได้ B/A)", "REROLL_COST: ราคารีโรลร้าน (เจ้านายไม่ได้ระบุ ⚠️ ASSUMPTION · ตั้ง 0 = ฟรี)", "C: โอกาสสัมพัทธ์ 60 : 30 : 10", "rank ของแต่ละสกิล และ Class (สาย Lv1) ที่เห็นสกิลนี้ในร้าน · ไม่ระบุ classes = ทุก Class"], "BATTLE_RULES": ["SPD_K: D2 (01_Rules ตกลงแล้ว): ระยะห่างต่อ action = K ÷ SPD วินาทีจำลอง · ค่า K = 10 ⚠️ ASSUMPTION", "TURN_INTERVAL: ใช้เมื่อไม่มีค่า SPD (เช่น หุ่นทดสอบ) = 1 วินาทีต่อ action แบบเดิม", "MAX_TIME: เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ", "MIN_DMG: ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง", "MAX_BASE_DEF_PCT: ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ", "MP_REGEN_RATE: D6 (01_Rules ตกลงแล้ว): ฟื้น MP ต่อวินาที = MP สูงสุด × 0.27 (ค่าทดลอง) · เริ่มไฟต์ MP เต็ม", "ศัตรูเลือกเป้าหมายในทีมฮีโร่ (เจ้านาย 2026-12-07: ใช้ค่า Provoke Rate) ⚠️ ASSUMPTION รอเจ้านายยืนยันวิธี", "'weighted' = สุ่มถ่วงน้ำหนักตาม Provoke (ผลรวมไม่ต้อง 100% ระบบคิดสัดส่วนเอง) · 'highest' = ตีคนที่ Provoke สูงสุดเสมอ", "'alternate' = วนทีละคน · 'hero' = ตีฮีโร่คนเดียว", "TEAM_MAX: เจ้านาย 2026-12-07: ทีมฮีโร่ = ฮีโร่+Companion+Summon ไม่เกิน 3 (แถวล่าง 3 ช่อง) · ทีมมอนสเตอร์ไม่เกิน 3 (แถวบน) · แถวกลางว่าง", "REPLAY_MS_PER_SEC: ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)"], "CLASS_LV2": ["HP/DEF/ATK tuned so every Lv2 class has a similar Power index (DPS × EHP); glass cannons get extra ATK: ⚠️ ASSUMPTION F5 balance pass 2026-12-07, see ai-docs/balance-rules.md"], "EQUIP_DB": ["Dagger SPD 2→1 (item budget): ⚠️ ASSUMPTION F5 balance pass 2026-12-07, see ai-docs/balance-rules.md"], "STATUS": ["poison 3%→2% max HP per second (status budget ≤ 30% of caster DPS): ⚠️ ASSUMPTION F5 balance pass 2026-12-07, see ai-docs/balance-rules.md"]}
 };

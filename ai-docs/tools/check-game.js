@@ -22,6 +22,11 @@ const flush = () => { while (timers.length) { const t = timers.sort((a,b)=>a.d-b
 const logText = () => els['combat-log'].kids.map(k => k.innerText);
 let ok = true; const check = (name, cond, extra='') => { console.log((cond?'PASS ':'FAIL ') + name + (extra !== '' ? '  ' + extra : '')); if(!cond) ok=false; };
 const newGame = cls => { timers = []; els = {}; run(`Object.assign(gameState,{phase:1,subStage:1,gold:50,inventory:[],inBattle:false}); selectClass('${cls}')`); };
+// Mechanics checks use a fixed, easy enemy table (the B1 draft from before the 2026-12-07 balance pass), so flows such as
+// evolution, bag growth and the prep screen can be walked with a hero that has no gear. Difficulty is checked by runner.js
+// against ai-docs/balance-rules.md, not here.
+const EASY_ENEMIES = { '1-1': [90, 5], '1-2': [120, 7], '1-3': [170, 9], '2-1': [200, 10], '2-2': [250, 12], '2-3': [330, 14], '3-1': [320, 14], '3-2': [380, 16], '3-3': [480, 18] };
+run(`Object.entries(${JSON.stringify(EASY_ENEMIES)}).forEach(([k, [hp, atk]]) => Object.assign(ENEMY_TABLE[k], { hp, atk }))`);
 const win = () => { run('startBattle()'); flush(); return els['battle-status'].innerText === 'ชนะการต่อสู้'; };
 
 // ---------- A3: battle logic without UI ----------
@@ -51,7 +56,7 @@ const dmgAfter = run(`simulateBattle(getPlayerStats(), gameState.enemy).events.f
 check('A4 setStat atk -> screen', els['stat-atk'].innerText.startsWith('100'), els['stat-atk'].innerText);
 check('A4 setStat atk -> damage', dmgAfter > dmgBefore, `${dmgBefore} -> ${dmgAfter}`);
 run(`gameState.inventory.push({type:'equip', slot:'hands', classes:null, name:'Test Shield', atk:5, def:7, price:1}); equipItem(gameState.inventory.length - 1)`);
-check('A4/Q8 equip item: ATK adds, DEF counted as flat equip DEF', els['stat-atk'].innerText === '105 (+5)' && run('getPlayerStats().equipDef') === 7 && els['stat-def'].innerText === '8% (+7)', `${els['stat-atk'].innerText} | DEF ${els['stat-def'].innerText}`);
+check('A4/Q8 equip item: ATK adds, DEF counted as flat equip DEF', els['stat-atk'].innerText === '105 (+5)' && run('getPlayerStats().equipDef') === 7 && els['stat-def'].innerText === `${run('CLASS_DATA.Warrior.def')}% (+7)`, `${els['stat-atk'].innerText} | DEF ${els['stat-def'].innerText}`);
 
 // ---------- A2 enemy HP reset ----------
 newGame('Warrior'); run(`setStat('hp', 1)`);
@@ -155,7 +160,7 @@ check('C2 win stage 1 -> EXP +40 (B1 table), still LV1, no points yet', +els['ch
 run('nextStage()'); win(); run('nextStage()'); win();
 check('C2 3 wins (40+40+60 = 140 EXP) -> LV2, EXP 40/100', run('gameState.player.lvl') === 2 && run('gameState.player.exp') === 40);
 check('C2 level up gives 3 free points', run('gameState.player.freePoints') === 3 && els['free-points'].innerText === 3);
-check('C2 key stat +3 points (Warrior = HP, 3 x 5 = +15 HP)', run('getPlayerStats().hp') === hp0 + 15, `${hp0} -> ${run('getPlayerStats().hp')}`);
+check('C2 key stat +3 points (Warrior = HP, 3 x POINT_VALUE.hp)', run('getPlayerStats().hp') === hp0 + 3 * run('LEVEL_UP.POINT_VALUE.hp'), `${hp0} -> ${run('getPlayerStats().hp')}`);
 check('C2 level-up shown in the log', logText().some(x => x.includes('เลเวลอัพ') && x.includes('แต้มอิสระ +3')));
 const atk0 = run('getPlayerStats().atk');
 const d0 = run(`simulateBattle(getPlayerStats(), makeEnemy(1,1)).events.find(e=>e.action==='โจมตีธรรมดา' || e.actor==='player').dmg`);
@@ -185,7 +190,7 @@ const playTo21 = (cls, stat, n) => { newGame(cls); win(); run('nextStage()'); wi
   run(`gameState.player.freePoints = ${n}`); for (let i = 0; i < n; i++) run(`assignPoint('${stat}')`); run('nextStage()'); };
 playTo21('Warrior', 'hp', 3);
 check('C5 Warrior with HP points becomes Paladin (bug B3: not always Berserker)', run('gameState.player.line') === 'Paladin' && els['char-name'].innerText === 'Paladin (ร่าง 2)', els['char-name'].innerText);
-check('C5 new base = Paladin Lv2 values, assigned points stack on top', run('gameState.player.base.def') === 20 && run('getPlayerStats().hp') === 230 + (3 + 3) * 5, `HP ${run('getPlayerStats().hp')}`);
+check('C5 new base = Paladin Lv2 values, assigned points stack on top', run('gameState.player.base.def') === run('CLASS_LV2.Paladin.def') && run('getPlayerStats().hp') === run('CLASS_LV2.Paladin.hp') + (3 + 3) * run('LEVEL_UP.POINT_VALUE.hp'), `HP ${run('getPlayerStats().hp')}`);
 check('C5 gets the class skill (Holy Strike) in slot 1', run('gameState.player.skills[0]') === 'holy_strike' && logText().some(x => x.includes('Holy Strike')));
 playTo21('Warrior', 'mp', 3);
 check('C5 same class, different points -> different class (Warrior MP -> Wuxia Hero)', run('gameState.player.line') === 'WuxiaHero', run('gameState.player.name'));
@@ -303,7 +308,7 @@ const eqAtk0 = run('getPlayerStats().atk');
 run(`gameState.inventory = [makeEquip('sword', 'C', 'Warrior'), makeEquip('sword', 'A', 'Warrior'), makeEquip('wand', 'C', 'Mage')]`);
 check('C4 item in the bag does nothing until equipped', run('getPlayerStats().atk') === eqAtk0);
 check('C4 equip Sword [C] -> ATK +8', run('equipItem(0)') === true && run('getPlayerStats().atk') === eqAtk0 + 8 && run('gameState.inventory.length') === 2);
-check('C4 swap to Sword [A] (x2.5 = +20) -> old sword goes back to the bag (Q15)', run('equipItem(0)') === true && run('getPlayerStats().atk') === eqAtk0 + 20 && run(`gameState.inventory.some(i => i.name === 'Sword [C]')`));
+check('C4 swap to Sword [A] (8 x rank A mult) -> old sword goes back to the bag (Q15)', run('equipItem(0)') === true && run('getPlayerStats().atk') === eqAtk0 + Math.round(8 * run('EQUIP_RANKS.A.mult')) && run(`gameState.inventory.some(i => i.name === 'Sword [C]')`));
 check('C4 Warrior cannot wear a Wand (class-bound, Q15)', run(`equipItem(gameState.inventory.findIndex(i => i.equipId === 'wand'))`) === false);
 check('C4 rank C generic item fits any class; rank B+ generic item is bound to the owner class', run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'C', 'Warrior')).ok`) && !run(`canEquip({classGroup:'Mage'}, makeEquip('ring', 'B', 'Warrior')).ok`) && run(`canEquip({classGroup:'Warrior'}, makeEquip('ring', 'B', 'Warrior')).ok`));
 check('C4 unequip -> back to the bag', run(`unequipItem('weapon')`) === true && run('gameState.player.equipment.weapon') === null && run('getPlayerStats().atk') === eqAtk0);
@@ -453,7 +458,7 @@ check('Evo preview (char tab): shows the next class from the points already conf
 run(`stagePoint('hp'); stagePoint('hp'); stagePoint('hp')`);
 check('Staged points do NOT change the real stats or spend free points until confirmed', run('getPlayerStats().hp') === hp0 && run('gameState.player.freePoints') === 3 && run('gameState.player.points.hp') === 0);
 check('Staged points: remaining count drops, +buttons lock when none left, confirm/reset unlock', els['free-points'].innerText === 0 && run(`stagePoint('atk')`) === false && els['btn-pt-confirm'].disabled === false && els['btn-pt-reset'].disabled === false);
-check('Preview: stat shows the value after confirming (HP → +15) and the next class changes (Paladin) with a warning', els['prep-stat-hp-new'].innerText === `→ ${hp0 + 15}` && els['prep-evo-text'].innerText.includes('Paladin') && els['prep-evo-note'].innerText.includes('Berserker') && els['prep-evo-note'].innerText.includes('ยังไม่ได้ยืนยัน'), els['prep-evo-note'].innerText);
+check('Preview: stat shows the value after confirming (HP → +15) and the next class changes (Paladin) with a warning', els['prep-stat-hp-new'].innerText === `→ ${hp0 + 3 * run('LEVEL_UP.POINT_VALUE.hp')}` && els['prep-evo-text'].innerText.includes('Paladin') && els['prep-evo-note'].innerText.includes('Berserker') && els['prep-evo-note'].innerText.includes('ยังไม่ได้ยืนยัน'), els['prep-evo-note'].innerText);
 run('prepMainAction()');
 check('Alert mentions points chosen but not confirmed', els['confirm-text'].innerText.includes('ยังไม่ได้กด') && els['confirm-text'].innerText.includes('3 แต้ม'));
 run('confirmAnswer(false)');
@@ -617,7 +622,7 @@ newGame('Warrior'); run(`gameState.gold = 300; buyCompanion('Rogue')`);
 run(`addExp(gameState.companions[0], 100)`);
 check('Companion: levels up with the same system (+3 key stat, 3 free points)', run('gameState.companions[0].lvl') === 2 && run('gameState.companions[0].freePoints') === 3 && run('gameState.companions[0].keyPoints.atk') === 3);
 run(`assignPoint('hp', 'comp'); assignPoint('hp', 'comp'); assignPoint('hp', 'comp'); assignPoint('hp', 'comp')`);
-check('Companion: free points go into ATK/HP/MP and raise its stats (not the hero\'s)', run('gameState.companions[0].points.hp') === 3 && run('gameState.companions[0].freePoints') === 0 && run('computeStats(gameState.companions[0]).hp') === run('gameState.companions[0].base.hp') + 15 && run('gameState.player.points.hp') === 0);
+check('Companion: free points go into ATK/HP/MP and raise its stats (not the hero\'s)', run('gameState.companions[0].points.hp') === 3 && run('gameState.companions[0].freePoints') === 0 && run('computeStats(gameState.companions[0]).hp') === run('gameState.companions[0].base.hp') + 3 * run('LEVEL_UP.POINT_VALUE.hp') && run('gameState.player.points.hp') === 0);
 run(`gameState.player.points.atk = 2; gameState.phase = 1; gameState.subStage = 3; triggerEvolution()`);
 check('Companion: evolves at the same phase end by its own points (3 HP on a Rogue -> Duelist) while the hero follows his', run('gameState.companions[0].line') === 'Duelist' && run('gameState.companions[0].evolutions') === 1 && run('gameState.player.evolutions') === 1);
 check('Companion: gets the class skill on evolving only if its skill slot is empty', run('gameState.companions[0].skills[0]') === run('CLASS_LV2.Duelist.skill'));
