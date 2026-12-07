@@ -94,3 +94,11 @@ Use only these words, matching the xlsx (Thai term in parentheses):
 
 - Lowercase, separated by `-`, e.g. `enemy-table-b1.md`, `test-f2-2026-12-10.md`
 - AI docs go in `ai-docs/` · scripts go in `ai-docs/tools/` · game backups are named `GoT.backup-YYYYMMDD.html`
+
+## 9. Skills that help with docs (added 2026-12-07)
+
+- Writing or updating a doc: `engineering:documentation`. A design note for a new feature: `product-management:write-spec`.
+- Thai text inside the game (buttons, warnings, help): `design:ux-copy`.
+- Charts in a test report: `dataviz`.
+- Reading the plan: `anthropic-skills:xlsx` (master) or `anthropic-skills:pdf` (export).
+- Full list of skills and when to use them: `agent.md` section 11.

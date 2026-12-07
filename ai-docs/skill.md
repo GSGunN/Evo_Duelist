@@ -54,3 +54,13 @@ description: Run the Evo Duelist balance simulation (100 battles per class) to c
 - No skill 2, Ultimate, items, player-assigned points or grid position yet (waiting on B2, B3, Q3, Q5)
 - Simulates one stage at a time, not a continuous 9-stage run as task F2 needs (requires the EXP/level table from B1 first)
 - When task A3 is done (battle function separated from the screen in `GoT.html`), switch to calling that function so simulation results match the real game
+
+## Related skills (installed plugins, added 2026-12-07)
+
+- Full 9-stage runs of the real game: `node ai-docs/tools/runner.js GoT-v2.html 100 data/runs/<name>.csv` (see `agent.md` section 8). This sim stays for quick one-stage DPS checks.
+- Plan which numbers to test: `engineering:testing-strategy`. Only test what the change touches (boss rule).
+- Odd result (a class at 0% or 100% for no clear reason): `superpowers:systematic-debugging` before changing numbers.
+- Charts of win % or boss HP left for the report: `dataviz`, reading the CSV.
+- Proposing new values in the plan: `anthropic-skills:xlsx`. Propose to the boss; do not edit the xlsx yourself.
+- Changing this skill: `anthropic-skills:skill-creator` or `superpowers:writing-skills`.
+- Full list of skills and when to use them: `agent.md` section 11.
