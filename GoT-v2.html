@@ -103,9 +103,9 @@
                         <div class="grid-cell bg-red-950/30 border border-red-900/50 rounded flex items-center justify-center text-xl relative" id="cell-2"></div>
                         
                         <!-- Neutral zone (Row 2) -->
-                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
-                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700 relative" id="cell-4">.</div>
-                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700">.</div>
+                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700"></div>
+                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700 relative"></div>
+                        <div class="grid-cell bg-slate-900 border border-slate-800 rounded flex items-center justify-center text-xs text-slate-700"></div>
 
                         <!-- Player side (Row 3) -->
                         <div class="grid-cell bg-blue-950/30 border border-blue-900/50 rounded flex items-center justify-center text-xl cursor-pointer hover:border-blue-500" onclick="placePlayer(6)" id="cell-6"></div>
@@ -898,7 +898,7 @@
                     // D6: ฟื้น MP ตามเวลาที่ผ่านไปตั้งแต่ครั้งก่อน แล้วใช้ได้เฉพาะสกิลที่ MP พอ
                     actor.mp = Math.min(actor.maxMp, actor.mp + actor.maxMp * rules.MP_REGEN_RATE * (t - actor.mpAt));
                     actor.mpAt = t;
-                    const slot = actor.order.find(i => (actor.cdReady[i] || 0) <= t && actor.mp >= (actor.skills[i].mpUse || 0) && !(actor.skills[i].summon && (actor !== p || (p.summon && p.summon.hp > 0) || !SUMMON_DB[actor.skills[i].summon])));
+                    const slot = actor.order.find(i => (actor.cdReady[i] || 0) <= t && actor.mp >= (actor.skills[i].mpUse || 0) && !(actor.skills[i].summon && (actor !== p || (p.summon && p.summon.hp > 0) || !SUMMON_DB[actor.skills[i].summon] || 1 + allies.length + 1 > (rules.TEAM_MAX || 3))));
                     let power = actor.atk;
                     if (actor.ult && actor.gauge >= actor.ult.gauge) {
                         isUlt = true;
@@ -1275,7 +1275,7 @@
         // ไอคอนสถานะผิดปกติเหนือตัวละคร (gameState.hpView.st = { side: { statusId: stacks|true } })
         function paintStatus() {
             const view = gameState.hpView, st = (view && view.st) || {};
-            const cellOf = side => side === 'enemy' ? document.getElementById('cell-1') : side === 'sum' ? document.getElementById('cell-4') : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : document.getElementById(`cell-${gameState.playerPos}`);
+            const cellOf = side => side === 'enemy' ? document.getElementById('cell-1') : side === 'sum' ? document.getElementById(`cell-${sumPos()}`) : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : document.getElementById(`cell-${gameState.playerPos}`);
             ['player', 'ally0', 'ally1', 'sum', 'enemy'].forEach(side => {
                 const cell = cellOf(side), el = cell && cell.querySelector && cell.querySelector('.st-icons');
                 if (!el) return;
@@ -1295,7 +1295,7 @@
         function fxHit(ev) {
             if (!FX.ON || gameState.playerPos === null) return;
             const playerCell = document.getElementById(`cell-${gameState.playerPos}`), enemyCell = document.getElementById('cell-1');
-            const cellOf = side => side === 'enemy' ? enemyCell : side === 'sum' ? document.getElementById('cell-4') : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
+            const cellOf = side => side === 'enemy' ? enemyCell : side === 'sum' ? document.getElementById(`cell-${sumPos()}`) : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
             const fromPlayer = ev.actor !== 'enemy';
             const attacker = cellOf(ev.actor), target = cellOf(ev.targetSide || (fromPlayer ? 'enemy' : 'player'));
             fxPlay(attacker, fromPlayer ? 'fx-lunge-up' : 'fx-lunge-down');
@@ -1323,6 +1323,8 @@
             if (cell.dataset) cell.dataset.hpKey = `${side}:${avatar}`;
         }
         // ช่องยืนของ Companion: แถวล่างช่องแรกที่ไม่ใช่ที่ยืนของฮีโร่
+        // ช่องของตัวช่วยที่ Summon: แถวล่างช่องถัดจาก Companion ที่ยังมีชีวิต (ทีมฮีโร่รวมไม่เกิน BATTLE_RULES.TEAM_MAX)
+        function sumPos() { return [7, 6, 8].filter(x => x !== gameState.playerPos)[liveCompanions().length]; }
         function allyPos(i = 0) { return [7, 6, 8].filter(x => x !== gameState.playerPos)[i]; }
         function updateBoard() {
             const view = gameState.hpView;
@@ -1341,8 +1343,8 @@
                 used[gameState.playerPos] = true;
             }
             if (view && view.sum) {   // ตัวช่วยที่ Summon (ลงสนามช่องกลาง)
-                setCellHp(document.getElementById('cell-4'), view.sum.avatar, view.sum.hp, view.sum.max, 'sum');
-                used[4] = true;
+                setCellHp(document.getElementById(`cell-${sumPos()}`), view.sum.avatar, view.sum.hp, view.sum.max, 'sum');
+                used[sumPos()] = true;
             }
             const enemyCell = document.getElementById('cell-1');
             if(enemyCell && gameState.enemy) {
@@ -1352,7 +1354,7 @@
             }
             for(let i=0; i<9; i++) {
                 const cell = document.getElementById(`cell-${i}`);
-                if(cell && !used[i]) { cell.innerText = i === 4 ? '.' : ''; if (cell.dataset) cell.dataset.hpKey = ''; }
+                if(cell && !used[i]) { cell.innerText = ''; if (cell.dataset) cell.dataset.hpKey = ''; }
             }
         }
 
