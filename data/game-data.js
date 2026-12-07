@@ -10,9 +10,9 @@ window.EVO_GAME_DATA = {
   "CLASS_LV2": {
     "Berserker": {"line": "Warrior", "avatar": "🪓", "atk": 33, "def": 15, "spd": 11, "hp": 194, "mp": 30, "skill": "power_slash"},
     "Paladin": {"line": "Warrior", "avatar": "🛡️", "atk": 30, "def": 20, "spd": 9, "hp": 230, "mp": 30, "skill": "holy_strike"},
-    "WuxiaHero": {"line": "Warrior", "avatar": "🗡️", "atk": 34, "def": 12, "spd": 9, "hp": 190, "mp": 40, "skill": "sword_qi", "name": "Wuxia Hero"},
+    "WuxiaHero": {"line": "Warrior", "avatar": "🗡️", "atk": 34, "def": 12, "spd": 9, "hp": 190, "mp": 40, "skill": "flying_sword", "name": "Wuxia Hero"},
     "Archmage": {"line": "Mage", "avatar": "🔥", "atk": 40, "def": 5, "spd": 8, "hp": 130, "mp": 70, "skill": "fire_tornado"},
-    "Warden": {"line": "Mage", "avatar": "🔰", "atk": 30, "def": 14, "spd": 9, "hp": 190, "mp": 60, "skill": "guardian_bolt"},
+    "Warden": {"line": "Mage", "avatar": "🔰", "atk": 30, "def": 14, "spd": 9, "hp": 190, "mp": 60, "skill": "guardian_golem"},
     "Warlock": {"line": "Mage", "avatar": "🕯️", "atk": 34, "def": 6, "spd": 8, "hp": 140, "mp": 90, "skill": "curse_bolt"},
     "Shadow": {"line": "Rogue", "avatar": "🌑", "atk": 24, "def": 8, "spd": 15, "hp": 130, "mp": 45, "skill": "shadow_strike"},
     "Assassin": {"line": "Rogue", "avatar": "🥷", "atk": 30, "def": 5, "spd": 12, "hp": 110, "mp": 35, "skill": "execute"},
@@ -29,9 +29,9 @@ window.EVO_GAME_DATA = {
     "FREE_POINTS": 3,
     "POINT_STATS": ["atk", "hp", "mp"],
     "POINT_VALUE": {"atk": 1, "hp": 5, "mp": 3},
-    "KEY_STAT": {"Warrior": "hp", "Mage": "atk", "Rogue": "atk"}
+    "KEY_STAT": {"Warrior": "hp", "Mage": "mp", "Rogue": "atk"}
   },
-  "PROGRESSION": {"EXP_PER_LEVEL": 100, "ULT_UNLOCK_TOTAL_EXP": 80, "MAX_EVOLUTIONS": 2},
+  "PROGRESSION": {"EXP_PER_LEVEL": 100, "ULT_UNLOCK_TOTAL_EXP": 120, "MAX_EVOLUTIONS": 2},
   "PROVOKE_BASE": {"Warrior": 50, "Mage": 20, "Rogue": 30},
   "ENEMY_TABLE": {
     "1-1": {"hp": 90, "atk": 5, "def": 4, "spd": 5, "exp": 40, "gold": 25},
@@ -49,11 +49,11 @@ window.EVO_GAME_DATA = {
     "fireball": {"id": "fireball", "name": "Fireball", "kind": "normal", "mode": "active", "dmg": 35, "cd": 5, "mpUse": 18, "price": 30},
     "quick_strike": {"id": "quick_strike", "name": "Quick Strike", "kind": "normal", "mode": "active", "dmg": 22, "cd": 4, "mpUse": 12, "price": 30},
     "power_smash": {"id": "power_smash", "name": "Power Smash", "kind": "normal", "mode": "active", "dmg": 30, "cd": 6, "mpUse": 10, "price": 30},
-    "sharp_edge": {"id": "sharp_edge", "name": "Sharp Edge", "kind": "normal", "mode": "passive", "bonus": {"atk": 5}, "price": 30},
-    "iron_skin": {"id": "iron_skin", "name": "Iron Skin", "kind": "normal", "mode": "passive", "bonus": {"def": 5}, "price": 30},
-    "omega_buster": {"id": "omega_buster", "name": "Omega Buster", "kind": "ultimate", "mode": "active", "dmg": 70, "gauge": 100, "price": 60},
-    "meteor_fall": {"id": "meteor_fall", "name": "Meteor Fall", "kind": "ultimate", "mode": "active", "dmg": 120, "gauge": 160, "price": 60},
-    "last_stand": {"id": "last_stand", "name": "Last Stand", "kind": "ultimate", "mode": "passive", "bonus": {"hp": 30}, "price": 60},
+    "sharp_edge": {"id": "sharp_edge", "name": "Sharp Edge", "kind": "normal", "mode": "passive", "price": 30, "bonus": {"atk": 5}},
+    "iron_skin": {"id": "iron_skin", "name": "Iron Skin", "kind": "normal", "mode": "passive", "price": 30, "bonus": {"def": 5}},
+    "omega_buster": {"id": "omega_buster", "name": "Omega Buster", "kind": "ultimate", "mode": "active", "dmg": 70, "price": 60, "gauge": 100},
+    "meteor_fall": {"id": "meteor_fall", "name": "Meteor Fall", "kind": "ultimate", "mode": "active", "dmg": 120, "price": 60, "gauge": 160},
+    "last_stand": {"id": "last_stand", "name": "Last Stand", "kind": "ultimate", "mode": "passive", "price": 60, "bonus": {"hp": 30}},
     "power_slash": {"id": "power_slash", "name": "Power Slash", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 14, "price": 30},
     "holy_strike": {"id": "holy_strike", "name": "Holy Strike", "kind": "normal", "mode": "active", "dmg": 62, "cd": 5, "mpUse": 15, "price": 30},
     "sword_qi": {"id": "sword_qi", "name": "Sword Qi", "kind": "normal", "mode": "active", "dmg": 62, "cd": 5, "mpUse": 18, "price": 30},
@@ -62,7 +62,9 @@ window.EVO_GAME_DATA = {
     "curse_bolt": {"id": "curse_bolt", "name": "Curse Bolt", "kind": "normal", "mode": "active", "dmg": 66, "cd": 5, "mpUse": 22, "price": 30},
     "shadow_strike": {"id": "shadow_strike", "name": "Shadow Strike", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 14, "price": 30},
     "execute": {"id": "execute", "name": "Execute", "kind": "normal", "mode": "active", "dmg": 70, "cd": 8, "mpUse": 20, "price": 30},
-    "riposte_thrust": {"id": "riposte_thrust", "name": "Riposte Thrust", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 16, "price": 30}
+    "riposte_thrust": {"id": "riposte_thrust", "name": "Riposte Thrust", "kind": "normal", "mode": "active", "dmg": 50, "cd": 6, "mpUse": 16, "price": 30},
+    "flying_sword": {"id": "flying_sword", "name": "flying_sword", "kind": "normal", "mode": "active", "dmg": 62, "cd": 5, "mpUse": 18, "price": 60},
+    "guardian_golem": {"id": "guardian_golem", "name": "guardian_golem", "kind": "normal", "mode": "active", "dmg": 10, "cd": 20, "mpUse": 50, "price": 60, "bonus": {"def": 20}}
   },
   "SKILL_LEARN": {
     "slash": {"weapons": ["sword"]},
@@ -84,7 +86,7 @@ window.EVO_GAME_DATA = {
     "execute": {"weapons": ["dagger"]},
     "riposte_thrust": {"weapons": ["sword", "dagger"]}
   },
-  "CLASS_WEAPON": {"Warrior": "sword", "Mage": "staff", "Rogue": "dagger"},
+  "CLASS_WEAPON": {"Warrior": "sword, dagger", "Mage": "staff", "Rogue": "dagger"},
   "EQUIP_DB": {
     "sword": {"name": "Sword", "slot": "weapon", "classes": ["Warrior"], "weapon": "sword", "stats": {"atk": 8}},
     "wand": {"name": "Wand", "slot": "weapon", "classes": ["Mage"], "weapon": "staff", "stats": {"atk": 6, "mp": 15}},
@@ -116,12 +118,12 @@ window.EVO_GAME_DATA = {
     "SECRET_COST": 200,
     "SECRET_RANKS": {"B": 60, "A": 30, "S": 10},
     "REROLL_COST": 20,
-    "RANKS": {"C": {"weight": 60, "price": 30}, "B": {"weight": 30, "price": 60}, "A": {"weight": 10, "price": 120}},
-    "ITEMS": {"slash": {"rank": "C", "classes": ["Warrior"]}, "fireball": {"rank": "C", "classes": ["Mage"]}, "quick_strike": {"rank": "C", "classes": ["Rogue"]}, "power_smash": {"rank": "C"}, "sharp_edge": {"rank": "B"}, "iron_skin": {"rank": "B"}, "power_slash": {"rank": "B", "classes": ["Warrior"]}, "holy_strike": {"rank": "B", "classes": ["Warrior"]}, "sword_qi": {"rank": "B", "classes": ["Warrior"]}, "fire_tornado": {"rank": "B", "classes": ["Mage"]}, "guardian_bolt": {"rank": "B", "classes": ["Mage"]}, "curse_bolt": {"rank": "B", "classes": ["Mage"]}, "shadow_strike": {"rank": "B", "classes": ["Rogue"]}, "execute": {"rank": "B", "classes": ["Rogue"]}, "riposte_thrust": {"rank": "B", "classes": ["Rogue"]}, "omega_buster": {"rank": "A"}, "meteor_fall": {"rank": "A"}, "last_stand": {"rank": "A"}}
+    "RANKS": {"C": {"weight": 60, "price": 30}, "B": {"weight": 60, "price": 60}, "A": {"weight": 60, "price": 120}},
+    "ITEMS": {"slash": {"rank": "C", "classes": ["Warrior"]}, "fireball": {"rank": "C", "classes": ["Mage"]}, "quick_strike": {"rank": "C", "classes": ["Rogue"]}, "power_smash": {"rank": "C"}, "sharp_edge": {"rank": "B"}, "iron_skin": {"rank": "B"}, "power_slash": {"rank": "B", "classes": ["Warrior"]}, "holy_strike": {"rank": "B", "classes": ["Warrior"]}, "sword_qi": {"rank": "B", "classes": ["Warrior"]}, "fire_tornado": {"rank": "B", "classes": ["Mage"]}, "guardian_bolt": {"rank": "B", "classes": ["Mage"]}, "curse_bolt": {"rank": "B", "classes": ["Mage"]}, "shadow_strike": {"rank": "B", "classes": ["Rogue"]}, "execute": {"rank": "B", "classes": ["Rogue"]}, "riposte_thrust": {"rank": "B", "classes": ["Rogue"]}, "omega_buster": {"rank": "A"}, "meteor_fall": {"rank": "A"}, "last_stand": {"rank": "A"}, "flying_sword": {"rank": "B", "classes": ["Warrior"]}, "guardian_golem": {"rank": "B", "classes": ["Mage"]}}
   },
   "BAG": {"START_SLOTS": 6, "SLOTS_PER_EVOLUTION": 3},
-  "ULT_RULES": {"GAUGE_PER_HIT_DEALT": 15, "GAUGE_PER_HIT_TAKEN": 15},
-  "BATTLE_RULES": {"SPD_K": 10, "TURN_INTERVAL": 1, "MAX_TIME": 300, "MIN_DMG": 1, "MAX_BASE_DEF_PCT": 90, "MP_REGEN_RATE": 0.27, "ENEMY_TARGET": "weighted", "REPLAY_MS_PER_SEC": 800},
+  "ULT_RULES": {"GAUGE_PER_HIT_DEALT": 15, "GAUGE_PER_HIT_TAKEN": 7},
+  "BATTLE_RULES": {"SPD_K": 10, "TURN_INTERVAL": 1, "MAX_TIME": 300, "MIN_DMG": 1, "MAX_BASE_DEF_PCT": 90, "MP_REGEN_RATE": 0.05, "ENEMY_TARGET": "weighted", "REPLAY_MS_PER_SEC": 800},
   "COMPANION": {"COST": 300, "MAX": 2, "SECOND_MULT": 2, "REVIVE_MULT": 0.7, "EQUIP_SLOTS": ["weapon", "body"], "SKILL_SLOT": 0, "EXP_SHARE": 1},
   "_notes": {"CLASS_DATA": ["mp = ค่า Lv1 จาก 02_Classes_v2 (งาน C3: เพิ่ม MP เป็นสเตตัส ยังไม่มีผลในการต่อสู้จนกว่างาน D6)"], "EVOLUTION": ["สาย → อาชีพตามแต้มที่ใส่มากสุด (เฉพาะแต้มที่ผู้เล่นใส่เอง ไม่นับแต้ม key stat อัตโนมัติ)", "TIE_ORDER: แต้มเสมอ: ATK > HP > MP (ไม่ใส่แต้มเลย = ATK)", "HYBRID_MIN: ⚠️ ASSUMPTION (ในชีท): Warrior ที่ ATK และ MP ต่างก็ ≥ 25% → Wuxia Hero", "FORM3_MULT: ⚠️ ASSUMPTION: ร่าง 3 = base ของอาชีพ Lv2 × 1.2 จนกว่าจะมีตาราง Lv3 (Q10)"], "LEVEL_UP": ["POINT_VALUE: ⚠️ 1 แต้ม = +1 ATK / +5 HP / +3 MP", "KEY_STAT: ⚠️ Warrior = ความอึด, Mage/Rogue = โจมตี"], "PROGRESSION": ["ULT_UNLOCK_TOTAL_EXP: กติกาเดิม: ปลดล็อก Ultimate เมื่อ EXP สะสม ≥ 80", "MAX_EVOLUTIONS: Q10 (เจ้านายเลือก): วิวัฒนาการทุก Phase = จบ Phase 1 → ร่าง 2, จบ Phase 2 → ร่าง 3", "(ไม่วิวัฒนาการตอนจบ Phase สุดท้ายก่อน Tournament ตามงาน A6)"], "ENEMY_TABLE": ["1-3: บอส", "2-3: บอส", "3-3: บอส"], "SKILL_DB": ["power_smash: ⚠️ MP 10 (ชีทไม่มีค่า)", "Ultimate active: gauge = ขนาดเกจ ต่างกันตามแต่ละ Ultimate (D4) ⚠️ ASSUMPTION รอ B3", "C5: สกิลเริ่มต้นของ 9 อาชีพ Lv2 (dmg, MP use, CD จาก 02_Classes_v2; CD เป็นสมมติฐานในชีท) ⚠️ ราคา 30"], "SKILL_LEARN": ["riposte_thrust: ท่าแทง = อาวุธระยะประชิด"], "EQUIP_RANKS": ["stats = ค่า rank C × mult · price = ราคาซื้อ (ขายได้ครึ่งหนึ่ง)"], "SHOP": ["SLOTS: จำนวน Skill Book ต่อด่าน", "EQUIP_SLOTS: C4: จำนวนอุปกรณ์ต่อด่าน ⚠️", "SECRET_COST: Secret Item ต่อการสุ่ม 1 ครั้ง (เจ้านาย)", "SECRET_RANKS: \"Rare ขึ้นไป\" ⚠️ ASSUMPTION: Rare = rank B ขึ้นไป · น้ำหนักสุ่ม 60/30/10 (สกิลไม่มี rank S จึงได้ B/A)", "REROLL_COST: ราคารีโรลร้าน (เจ้านายไม่ได้ระบุ ⚠️ ASSUMPTION · ตั้ง 0 = ฟรี)", "C: โอกาสสัมพัทธ์ 60 : 30 : 10", "rank ของแต่ละสกิล และ Class (สาย Lv1) ที่เห็นสกิลนี้ในร้าน · ไม่ระบุ classes = ทุก Class"], "BATTLE_RULES": ["SPD_K: D2 (01_Rules ตกลงแล้ว): ระยะห่างต่อ action = K ÷ SPD วินาทีจำลอง · ค่า K = 10 ⚠️ ASSUMPTION", "TURN_INTERVAL: ใช้เมื่อไม่มีค่า SPD (เช่น หุ่นทดสอบ) = 1 วินาทีต่อ action แบบเดิม", "MAX_TIME: เกินเวลานี้ (วินาทีจำลอง) ถือว่าเสมอ = ผู้เล่นไม่ชนะ", "MIN_DMG: ⚠️ ASSUMPTION: ดาเมจขั้นต่ำต่อครั้ง", "MAX_BASE_DEF_PCT: ⚠️ ASSUMPTION: base DEF% สูงสุด กันไม่ให้อมตะ", "MP_REGEN_RATE: D6 (01_Rules ตกลงแล้ว): ฟื้น MP ต่อวินาที = MP สูงสุด × 0.27 (ค่าทดลอง) · เริ่มไฟต์ MP เต็ม", "ศัตรูเลือกเป้าหมายในทีมฮีโร่ (เจ้านาย 2026-12-07: ใช้ค่า Provoke Rate) ⚠️ ASSUMPTION รอเจ้านายยืนยันวิธี", "'weighted' = สุ่มถ่วงน้ำหนักตาม Provoke (ผลรวมไม่ต้อง 100% ระบบคิดสัดส่วนเอง) · 'highest' = ตีคนที่ Provoke สูงสุดเสมอ", "'alternate' = วนทีละคน · 'hero' = ตีฮีโร่คนเดียว", "REPLAY_MS_PER_SEC: ความเร็วตอนเล่นภาพบนจอ: 1 วินาทีจำลอง = 800 ms (เท่าเกมเดิม)"]}
 };
