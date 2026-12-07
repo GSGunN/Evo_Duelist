@@ -504,7 +504,7 @@ check('"Go to Skills tab" is a button styled like the others', /<button onclick=
 {
 const hid = id => !els[id] || els[id].classList.contains('hidden');
 newGame('Mage');
-check('Help: buttons in the header and on the class-select screen', html.includes('id="btn-help" onclick="showHelp()"') && (html.match(/onclick="showHelp\(\)"/g) || []).length === 2);
+check('Help: buttons in the header, on the class-select screen and on the prep screen', html.includes('id="btn-help" onclick="showHelp()"') && (html.match(/onclick="showHelp\(\)"/g) || []).length === 3);
 check('Help: closed at first, opens with the button', hid('help-modal') && run('showHelp()') === true && !hid('help-modal'));
 const hb = els['help-body'].innerHTML;
 check('Help: explains the game (prep screen, tabs, evolution, drops, Ultimate)', ['หน้าเตรียมตัว', 'แท็บตัวละคร', 'แท็บสกิล', 'แท็บร้านค้า', 'วิวัฒนาการ', 'ของดรอป', 'Ultimate'].every(w => hb.includes(w)));
@@ -568,6 +568,8 @@ check('Result fx: after a loss the prep screen still opens (after the delay)', e
 // ---------- Bouncy key buttons (boss 2026-12-07) ----------
 {
 const hasBounce = id => new RegExp('<button id="' + id + '"[^>]*class="fx-bounce ').test(html);
+check('Help: the prep screen has its own help button (the header one is under the prep overlay)', /id="btn-prep-help"[^>]*onclick="showHelp\(\)"/.test(html) && run('showHelp()') === true && !els['help-modal'].classList.contains('hidden'));
+run('closeHelp()');
 check('Bounce: start, next-stage, prep fight and confirm-points buttons bounce', ['btn-start-battle', 'btn-next-stage', 'btn-prep-fight', 'btn-pt-confirm'].every(hasBounce));
 check('Bounce: disabled buttons do not bounce, hover stops it, reduced-motion turns it off', html.includes('.fx-bounce:not(:disabled) {') && html.includes('.fx-bounce:not(:disabled):hover { animation: none') && html.includes('prefers-reduced-motion: reduce'));
 check('Bounce: merge-all button bounces, class cards lift on hover', html.includes('class="fx-bounce px-2 py-0.5 bg-emerald-600') && (html.match(/fx-lift/g) || []).length >= 3);
