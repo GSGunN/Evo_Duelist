@@ -946,7 +946,7 @@
                 interval: actionInterval(st.spd, rules), next: actionInterval(st.spd, rules)
             });
             const p = buildSide(playerStats, 'player', true);
-            const a = opts.ally ? buildSide(opts.ally, 'ally', false) : null;   // Companion (ถ้ามี)
+            const allies = (opts.allies || (opts.ally ? [opts.ally] : [])).map((st, i) => buildSide(st, `ally${i}`, false));   // Companion ที่ยังมีชีวิต (0–2 คน)
             const ultRules = { ...ULT_RULES, ...(opts.ultRules || {}) };
             const addGauge = n => { if (p.ult) p.gauge = Math.min(p.ult.gauge, p.gauge + n); };
             const e = {
@@ -961,7 +961,7 @@
 
             while (p.hp > 0 && e.hp > 0) {
                 // ใครถึงเวลาก่อนได้ลงมือก่อน ถ้าพร้อมกันลำดับ ฮีโร่ → Companion → ศัตรู (เหมือนเกมเดิมเมื่อไม่มี Companion)
-                const alive = [p, a, e].filter(x => x && x.hp > 0);
+                const alive = [p, ...allies, e].filter(x => x.hp > 0);
                 let actor = alive[0];
                 alive.forEach(x => { if (x.next < actor.next) actor = x; });
                 if (actor.next > rules.MAX_TIME) break;
@@ -995,9 +995,10 @@
                     if (actor === p && !isUlt) addGauge(ultRules.GAUGE_PER_HIT_DEALT);
                     turns++;
                 } else {
-                    // ศัตรูตีฮีโร่ หรือสลับกับ Companion ที่ยังอยู่ (ครั้งแรกตีฮีโร่เสมอ)
+                    // ศัตรูตีวนไปทีละคน ฮีโร่ → Companion 1 → Companion 2 (เฉพาะที่ยังอยู่ · ครั้งแรกตีฮีโร่เสมอ)
                     const idx = e.hits++;
-                    target = (a && a.hp > 0 && rules.ENEMY_TARGET === 'alternate' && idx % 2 === 1) ? a : p;
+                    const targets = rules.ENEMY_TARGET === 'alternate' ? [p, ...allies].filter(x => x.hp > 0) : [p];
+                    target = targets[idx % targets.length];
                     action = 'attack';
                     dmg = calcDamage(e.atk, target, rules);
                     if (target === p) addGauge(ultRules.GAUGE_PER_HIT_TAKEN);
@@ -1017,7 +1018,7 @@
                 winner, win: winner === 'player', time: Math.round(t * 10) / 10, turns,
                 playerHp: Math.max(0, p.hp), enemyHp: Math.max(0, e.hp),
                 playerMaxHp: p.maxHp, enemyMaxHp: e.maxHp,
-                allyHp: a ? Math.max(0, a.hp) : null, allyMaxHp: a ? a.maxHp : null, events
+                allies: allies.map(x => ({ hp: Math.max(0, x.hp), maxHp: x.maxHp })), events
             };
         }
     </script>
@@ -1034,7 +1035,7 @@
             maxSubStage: 3, // 3 stages per phase in this demo
             playerPos: 7, // Default bottom center
             player: null,
-            companion: null, // Companion (ช่องฮีโร่เพิ่ม) · null = ยังไม่ซื้อ
+            companions: [], // Companion (ช่องฮีโร่เพิ่ม สูงสุด 2 คน) ตายแล้วอยู่ในลิสต์แต่ dead = true จนกว่าจะชุบ
             enemy: null,  // แม่แบบศัตรูของด่าน (ไม่ถูกแก้ระหว่างสู้ จึงรีเซ็ตทุกครั้งที่สู้ใหม่ — งาน A2)
             inventory: [],
             inBattle: false,
@@ -1084,7 +1085,7 @@
                 equipment: { weapon: null, body: null, hands: null, shoes: null, ring: null, necklace: null } // C4
             };
 
-            gameState.companion = null;
+            gameState.companions = [];
             gameState.runStats = { fights: 0, losses: 0, simTime: 0 }; // สรุปตอนจบเกม
             document.getElementById('class-modal').classList.add('hidden');
             log(`เลือก Class ${className} สำเร็จ! ได้รับสกิลเริ่มต้น: [${SKILL_DB[c.skill].name}]`);
@@ -1180,7 +1181,7 @@
             document.getElementById('prep-stat-spd').innerText = `${s.spd}${plus(it.spd)}`;
             document.getElementById('prep-stat-hp').innerText = `${s.hp}${plus(it.hp)}`;
             document.getElementById('prep-stat-mp').innerText = `${s.mp}${plus(it.mp)}`;
-            prepTab(gameState.prepTab === 'comp' && !gameState.companion ? 'char' : (gameState.prepTab || 'char'));
+            prepTab(gameState.prepTab === 'comp' && !gameState.companions.length ? 'char' : (gameState.prepTab || 'char'));
 
             updateInventoryUI();
             updateEquipUI();
@@ -1307,11 +1308,11 @@
         const PREP_TABS = ['char', 'skills', 'shop', 'comp'];
         function prepTab(name) {
             if (!PREP_TABS.includes(name)) return false;
-            if (name === 'comp' && !gameState.companion) return false;
+            if (name === 'comp' && !gameState.companions.length) return false;
             gameState.prepTab = name;
             PREP_TABS.forEach(t => {
                 document.getElementById(`prep-${t}`).classList[t === name ? 'remove' : 'add']('hidden');
-                document.getElementById(`tab-btn-${t}`).className = `${t === 'comp' && !gameState.companion ? 'hidden ' : ''}px-4 py-1.5 rounded-t-lg ${t === name ? 'bg-slate-700 text-amber-300 font-bold' : 'bg-slate-900/60 text-slate-400 hover:text-slate-200'}`;
+                document.getElementById(`tab-btn-${t}`).className = `${t === 'comp' && !gameState.companions.length ? 'hidden ' : ''}px-4 py-1.5 rounded-t-lg ${t === name ? 'bg-slate-700 text-amber-300 font-bold' : 'bg-slate-900/60 text-slate-400 hover:text-slate-200'}`;
             });
             return true;
         }
@@ -1320,7 +1321,7 @@
         // gameState.hpView = HP ที่แสดงตอนเล่นภาพการต่อสู้ · null = เลือดเต็ม (นอกการต่อสู้)
         function hpCellHtml(avatar, hp, max, side) {
             const pct = max > 0 ? Math.max(0, Math.min(100, Math.round(100 * hp / max))) : 0;
-            const bar = side === 'player' ? 'bg-emerald-500' : side === 'ally' ? 'bg-sky-500' : 'bg-red-500';
+            const bar = side === 'player' ? 'bg-emerald-500' : side.startsWith('ally') ? 'bg-sky-500' : 'bg-red-500';
             return `<div class="flex flex-col items-center justify-center w-full h-full px-1 gap-0.5">
                 <div class="hp-text text-[9px] leading-none text-slate-200 font-mono">${hp}/${max}</div>
                 <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="hp-bar h-full ${bar} transition-all duration-200" style="width:${pct}%"></div></div>
@@ -1338,8 +1339,7 @@
         function fxHit(ev) {
             if (!FX.ON || gameState.playerPos === null) return;
             const playerCell = document.getElementById(`cell-${gameState.playerPos}`), enemyCell = document.getElementById('cell-1');
-            const allyCell = document.getElementById(`cell-${allyPos()}`);
-            const cellOf = side => side === 'enemy' ? enemyCell : side === 'ally' ? allyCell : playerCell;
+            const cellOf = side => side === 'enemy' ? enemyCell : side.startsWith('ally') ? document.getElementById(`cell-${allyPos(+side.slice(4))}`) : playerCell;
             const fromPlayer = ev.actor !== 'enemy';
             const attacker = cellOf(ev.actor), target = cellOf(ev.targetSide || (fromPlayer ? 'enemy' : 'player'));
             fxPlay(attacker, fromPlayer ? 'fx-lunge-up' : 'fx-lunge-down');
@@ -1367,14 +1367,17 @@
             if (cell.dataset) cell.dataset.hpKey = `${side}:${avatar}`;
         }
         // ช่องยืนของ Companion: แถวล่างช่องแรกที่ไม่ใช่ที่ยืนของฮีโร่
-        function allyPos() { return [7, 6, 8].find(i => i !== gameState.playerPos); }
+        function allyPos(i = 0) { return [7, 6, 8].filter(x => x !== gameState.playerPos)[i]; }
         function updateBoard() {
             const view = gameState.hpView;
             const used = {};
-            if (gameState.player && gameState.companion && gameState.playerPos !== null) {
-                const pos = allyPos(), max = view ? view.allyMax : computeStats(gameState.companion).hp;
-                setCellHp(document.getElementById(`cell-${pos}`), gameState.companion.avatar, view ? view.ally : max, max, 'ally');
-                used[pos] = true;
+            if (gameState.player && gameState.playerPos !== null) {
+                // Companion ที่ยังมีชีวิตยืนแถวล่าง (ตัวที่ตายแล้วไม่ลงสนาม)
+                liveCompanions().forEach((c, i) => {
+                    const pos = allyPos(i), max = view && view.allies && view.allies[i] ? view.allies[i].max : computeStats(c).hp;
+                    setCellHp(document.getElementById(`cell-${pos}`), c.avatar, view && view.allies && view.allies[i] ? view.allies[i].hp : max, max, `ally${i}`);
+                    used[pos] = true;
+                });
             }
             if(gameState.player && gameState.playerPos !== null) {
                 const max = view ? view.playerMax : getPlayerStats().hp;
@@ -1419,10 +1422,11 @@
 
             // คำนวณผลทั้งไฟต์ทันที แล้วค่อยเล่นภาพตามเวลาจำลอง
             const ps = getPlayerStats();
-            const cs = gameState.companion ? computeStats(gameState.companion) : null;
-            const result = simulateBattle(ps, gameState.enemy, cs ? { ally: cs } : {});
+            const fighters = liveCompanions(), cs = fighters.map(computeStats);
+            const result = simulateBattle(ps, gameState.enemy, { allies: cs });
             gameState.hpView = { player: ps.hp, playerMax: ps.hp, enemy: gameState.enemy.hp, enemyMax: gameState.enemy.hp,
-                                 ally: cs ? cs.hp : 0, allyMax: cs ? cs.hp : 0 };
+                                 allies: cs.map(x => ({ hp: x.hp, max: x.hp })) };
+            result.fighters = fighters;     // ใช้ตอนจบไฟต์ (ตัวไหนตาย)
             updateBoard();
             log(`⚡ เริ่มการสู้แบบอัตโนมัติกับ ${gameState.enemy.name}!`);
             replayBattle(result, () => endBattle(result));
@@ -1433,12 +1437,16 @@
             const ms = BATTLE_RULES.REPLAY_MS_PER_SEC;
             result.events.forEach(ev => {
                 setTimeout(() => {
-                    if (gameState.hpView) { gameState.hpView[ev.targetSide || (ev.actor === 'player' ? 'enemy' : 'player')] = ev.targetHp; updateBoard(); }
+                    if (gameState.hpView) {
+                        const ts = ev.targetSide || (ev.actor === 'player' ? 'enemy' : 'player');
+                        if (ts.startsWith('ally')) { const a = gameState.hpView.allies[+ts.slice(4)]; if (a) a.hp = ev.targetHp; } else gameState.hpView[ts] = ev.targetHp;
+                        updateBoard();
+                    }
                     fxHit(ev);
                     const g = ev.gaugeMax ? ` [เกจ ${ev.gauge}/${ev.gaugeMax}]` : '';
                     if (ev.ult) {
                         log(`💥 Turn ${ev.turn}: ULTIMATE! ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}`);
-                    } else if (ev.actor === 'player' || ev.actor === 'ally') {
+                    } else if (ev.actor !== 'enemy') {
                         const m = ev.maxMp ? ` [MP ${ev.mp}/${ev.maxMp}]` : '';
                         log(`Turn ${ev.turn}: ${ev.actorName} ใช้ [${ev.action}] ใส่ ${ev.targetName} สร้าง ${ev.dmg} Dmg (เหลือ HP: ${ev.targetHp})${g}${m}`);
                     } else {
@@ -1470,36 +1478,42 @@
         function renderCompanionShop() {
             const box = document.getElementById('shop-comp');
             if (!box) return;
-            const c = gameState.companion;
-            if (c) { box.innerHTML = `<div class="text-slate-300">🤝 คุณมี Companion แล้ว: <b>${c.avatar} ${c.name}</b> LV ${c.lvl} (ดูและจัดการที่แท็บ 🤝 Companion)</div>`; return; }
-            const can = !gameState.player || gameState.inBattle || gameState.gold < COMPANION.COST ? 'disabled' : '';
-            const btn = n => `<button ${can} onclick="buyCompanion('${n}')" class="flex-1 py-2 bg-teal-700 hover:bg-teal-600 text-white font-bold rounded disabled:opacity-40">${CLASS_DATA[n].avatar} ${n}<br><span class="text-[10px] font-normal">${COMPANION.COST}G</span></button>`;
-            box.innerHTML = `<div class="text-slate-300">🤝 จ้าง Companion เป็นช่องฮีโร่เพิ่ม (${COMPANION.COST}G · ซื้อได้ 1 คน) เริ่ม Lv1 ไม่มีสกิลและอุปกรณ์ เรียนได้ 1 สกิลเฉพาะอาชีพ ใส่ได้ 1 อาวุธ + 1 ชุด และเลเวล/วิวัฒนาการด้วยระบบเดียวกับฮีโร่ — เลือกอาชีพ:</div><div class="flex gap-2">${['Warrior', 'Mage', 'Rogue'].map(btn).join('')}</div>`;
+            const list = gameState.companions.map((c, i) => `<div class="p-2 bg-slate-800 border border-slate-700 rounded">🤝 ${i + 1}. <b>${c.avatar} ${c.name}</b> LV ${c.lvl}${c.dead ? ' <span class="text-red-400">💀 ตาย (ชุบที่แท็บ 🤝 Companion)</span>' : ''}</div>`).join('');
+            const price = companionPrice();
+            const can = !gameState.player || gameState.inBattle || gameState.gold < price ? 'disabled' : '';
+            const btn = n => `<button ${can} onclick="buyCompanion('${n}')" class="flex-1 py-2 bg-teal-700 hover:bg-teal-600 text-white font-bold rounded disabled:opacity-40">${CLASS_DATA[n].avatar} ${n}<br><span class="text-[10px] font-normal">${price}G</span></button>`;
+            const buy = gameState.companions.length >= COMPANION.MAX ? `<div class="text-slate-400">ครบ ${COMPANION.MAX} คนแล้ว</div>`
+                : `<div class="text-slate-300">จ้างคนที่ ${gameState.companions.length + 1} (${price}G) เลือกอาชีพ:</div><div class="flex gap-2">${['Warrior', 'Mage', 'Rogue'].map(btn).join('')}</div>`;
+            box.innerHTML = `<div class="text-slate-300">🤝 Companion = ช่องฮีโร่เพิ่ม มีได้ ${COMPANION.MAX} คน (คนแรก ${COMPANION.COST}G · คนที่สอง ${COMPANION.COST * COMPANION.SECOND_MULT}G) เริ่ม Lv1 ไม่มีสกิล/อุปกรณ์ เรียนได้ 1 สกิลเฉพาะอาชีพ ใส่ได้ 1 อาวุธ + 1 ชุด ตายแล้วชุบได้ในราคา ${COMPANION.REVIVE_MULT} เท่าของราคาซื้อ</div>${list}${buy}`;
         }
-        // แท็บ Companion
+        // แท็บ Companion (แสดงทุกคน)
         function renderCompanion() {
-            const box = document.getElementById('comp-body'), c = gameState.companion;
+            const box = document.getElementById('comp-body'), cs = gameState.companions;
             const tb = document.getElementById('tab-btn-comp');
-            if (tb) tb.classList[c ? 'remove' : 'add']('hidden');
-            if (!box || !c) return;
-            const s = computeStats(c), dis = gameState.inBattle ? 'disabled' : '';
-            const pts = k => `<button ${dis || (c.freePoints <= 0 ? 'disabled' : '')} onclick="assignPoint('${k}', 'comp')" class="flex-1 py-1 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">+${k.toUpperCase()}</button>`;
-            const slots = COMPANION.EQUIP_SLOTS.map(sl => {
-                const it = c.equipment[sl];
-                return `<div class="p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2">${it
-                    ? `<span><span class="text-slate-500">${EQUIP_SLOT_NAMES[sl]}:</span> <b class="${rankClass(it.rank)}">${it.name}</b> <span class="text-slate-400">${equipStatText(it)}</span></span><button ${dis} onclick="unequipItem('${sl}', 'comp')" class="px-2 py-0.5 bg-slate-600 hover:bg-slate-500 rounded text-[10px] disabled:opacity-40">ถอด</button>`
-                    : `<span class="text-slate-500">${EQUIP_SLOT_NAMES[sl]}: - ว่าง -</span>`}</div>`;
-            }).join('');
-            const sk = s.skills[COMPANION.SKILL_SLOT];
-            const canEvo = c.evolutions < PROGRESSION.MAX_EVOLUTIONS && gameState.phase < gameState.maxPhase;
-            const evo = !canEvo ? '- (ไม่มีวิวัฒนาการอีกแล้ว)' : c.evolutions === 0 ? `จบ Phase ${gameState.phase} → ${className2(pickEvolution(c.classGroup, c.points))} (จากแต้มที่ใส่เอง)` : `จบ Phase ${gameState.phase} → ร่าง ${c.evolutions + 2}`;
-            box.innerHTML = `<div class="flex items-center gap-3"><span class="text-3xl">${c.avatar}</span><div><div class="font-bold text-amber-300 text-sm">${c.name}</div><div class="text-slate-400">${c.classGroup} · LV ${c.lvl} · EXP ${c.exp}/${PROGRESSION.EXP_PER_LEVEL}</div></div></div>
+            if (tb) tb.classList[cs.length ? 'remove' : 'add']('hidden');
+            if (!box || !cs.length) return;
+            const dis = gameState.inBattle ? 'disabled' : '';
+            box.innerHTML = cs.map((c, i) => {
+                const who = `comp${i}`, s = computeStats(c);
+                const pts = k => `<button ${dis || (c.freePoints <= 0 ? 'disabled' : '')} onclick="assignPoint('${k}', '${who}')" class="flex-1 py-1 bg-slate-700 hover:bg-slate-600 rounded disabled:opacity-40">+${k.toUpperCase()}</button>`;
+                const slots = COMPANION.EQUIP_SLOTS.map(sl => {
+                    const it = c.equipment[sl];
+                    return `<div class="p-2 bg-slate-800 border border-slate-700 rounded flex items-center justify-between gap-2">${it
+                        ? `<span><span class="text-slate-500">${EQUIP_SLOT_NAMES[sl]}:</span> <b class="${rankClass(it.rank)}">${it.name}</b> <span class="text-slate-400">${equipStatText(it)}</span></span><button ${dis} onclick="unequipItem('${sl}', '${who}')" class="px-2 py-0.5 bg-slate-600 hover:bg-slate-500 rounded text-[10px] disabled:opacity-40">ถอด</button>`
+                        : `<span class="text-slate-500">${EQUIP_SLOT_NAMES[sl]}: - ว่าง -</span>`}</div>`;
+                }).join('');
+                const sk = s.skills[COMPANION.SKILL_SLOT];
+                const canEvo = c.evolutions < PROGRESSION.MAX_EVOLUTIONS && gameState.phase < gameState.maxPhase;
+                const evo = !canEvo ? '- (ไม่มีวิวัฒนาการอีกแล้ว)' : c.evolutions === 0 ? `จบ Phase ${gameState.phase} → ${className2(pickEvolution(c.classGroup, c.points))} (จากแต้มที่ใส่เอง)` : `จบ Phase ${gameState.phase} → ร่าง ${c.evolutions + 2}`;
+                const rc = reviveCost(c);
+                const dead = c.dead ? `<div class="p-2 bg-red-950/50 border border-red-800 rounded flex items-center justify-between gap-2"><span class="text-red-300">💀 ตายแล้ว ไม่ลงสนามจนกว่าจะชุบ</span><button ${gameState.inBattle || gameState.gold < rc ? 'disabled' : ''} onclick="reviveCompanion(${i})" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded disabled:opacity-40">✨ ชุบ (${rc}G)</button></div>` : '';
+                return `<div class="space-y-2 ${i ? 'border-t border-slate-700 pt-3' : ''}"><div class="flex items-center gap-3"><span class="text-3xl">${c.avatar}</span><div><div class="font-bold text-amber-300 text-sm">Companion ${i + 1}: ${c.name}</div><div class="text-slate-400">${c.classGroup} · LV ${c.lvl} · EXP ${c.exp}/${PROGRESSION.EXP_PER_LEVEL}</div></div></div>${dead}
                 <div class="text-slate-200">ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · SPD ${s.spd} · HP ${s.hp} · MP ${s.mp}</div>
                 <div><div class="text-slate-400 mb-1">⭐ แต้มอิสระ <b class="text-emerald-300">${c.freePoints}</b> <span class="text-slate-500">(ใส่แล้ว ATK ${c.points.atk} · HP ${c.points.hp} · MP ${c.points.mp} · ใส่แล้วมีผลทันที)</span></div><div class="flex gap-1">${LEVEL_UP.POINT_STATS.map(pts).join('')}</div></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${slots}</div>
                 <div class="p-2 bg-slate-800 border border-slate-700 rounded">📘 สกิล (1 ช่อง): ${sk ? `<b data-skill="${sk.id}" class="cursor-help ${rankClass(skillRank(sk.id))}">${sk.name}${sk.merge ? ` +${sk.merge}` : ''}</b>` : '<span class="text-slate-500">- ว่าง -</span>'}</div>
-                <div class="text-slate-300">🧬 ${evo}</div>
-                <div class="text-[10px] text-slate-500">ใส่ของ/เรียนสกิลให้ Companion จากปุ่ม "ใส่ 🤝" / "เรียน 🤝" ในกระเป๋า (แท็บตัวละคร/สกิล)</div>`;
+                <div class="text-slate-300">🧬 ${evo}</div></div>`;
+            }).join('') + `<div class="text-[10px] text-slate-500">ใส่ของ/เรียนสกิลให้ Companion จากปุ่ม "ใส่ 🤝" / "เรียน 🤝" ในกระเป๋า (แท็บตัวละคร/สกิล)</div>`;
         }
 
         function updateShopUI() {
@@ -1728,14 +1742,18 @@
             gameState.inBattle = false;
             const rs = gameState.runStats;
             if (rs) { rs.fights++; rs.simTime += result.time; if (!result.win) rs.losses++; }
+            // Companion ที่ HP หมดในไฟต์นี้ = ตาย อยู่ต่อไปจนกว่าจะจ่ายชุบ (เจ้านาย) · ฮีโร่ตาย = แพ้ (ผลจาก simulateBattle)
+            (result.fighters || []).forEach((c, i) => {
+                if (result.allies && result.allies[i] && result.allies[i].hp <= 0) { c.dead = true; log(`💀 Companion ${c.avatar} ${c.name} ตายในไฟต์นี้ (ชุบได้ที่แท็บ 🤝 ในราคา ${reviveCost(c)}G)`); }
+            });
             if(result.win) {
                 log(`🎉 ชัยชนะ! (ใช้เวลา ${result.time} วินาทีจำลอง เหลือ HP ${result.playerHp}/${result.playerMaxHp}) ได้รับ ${gameState.enemy.gold} Gold และ EXP +${gameState.enemy.exp}`);
                 gameState.gold += gameState.enemy.gold;   // B1: รางวัลตามตารางศัตรู
                 const lvUp = addExp(gameState.player, gameState.enemy.exp);
-                if (gameState.companion) {      // Companion ได้ EXP เท่าฮีโร่ (⚠️ ASSUMPTION: COMPANION.EXP_SHARE)
-                    const cl = addExp(gameState.companion, Math.round(gameState.enemy.exp * COMPANION.EXP_SHARE));
-                    if (cl > 0) log(`⬆️ 🤝 Companion เลเวลอัพ! ตอนนี้ LV ${gameState.companion.lvl} · แต้มอิสระคงเหลือ ${gameState.companion.freePoints}`);
-                }
+                liveCompanions().forEach(c => {  // Companion ที่ยังรอดได้ EXP เท่าฮีโร่ (⚠️ ASSUMPTION: COMPANION.EXP_SHARE · ตัวที่ตายไม่ได้)
+                    const cl = addExp(c, Math.round(gameState.enemy.exp * COMPANION.EXP_SHARE));
+                    if (cl > 0) log(`⬆️ 🤝 Companion ${c.avatar} เลเวลอัพ! ตอนนี้ LV ${c.lvl} · แต้มอิสระคงเหลือ ${c.freePoints}`);
+                });
                 if (lvUp > 0) {
                     const key = (LEVEL_UP.KEY_STAT[gameState.player.classGroup] || '').toUpperCase();
                     log(`⬆️ เลเวลอัพ! ตอนนี้ LV ${gameState.player.lvl} · ${key} +${LEVEL_UP.KEY_STAT_POINTS * lvUp} แต้ม · ได้แต้มอิสระ +${LEVEL_UP.FREE_POINTS * lvUp} (คงเหลือ ${gameState.player.freePoints})`);
@@ -1799,12 +1817,21 @@
         // ⚠️ ASSUMPTION (เจ้านายไม่ได้ระบุ): เลือกอาชีพตอนซื้อ (ซื้อได้ 1 คน) · EXP เท่าฮีโร่ · ใส่แต้มอิสระทันที (ไม่มีขั้นยืนยัน)
         //   · "สกิลเฉพาะอาชีพ" = สกิล active ปกติที่มีเงื่อนไขอาวุธ/อาชีพ และอาชีพนี้เรียนได้ (ไม่รวมสกิลที่ทุกคนเรียนได้ และ Ultimate)
         //   · ศัตรูตีสลับฮีโร่/Companion (BATTLE_RULES.ENEMY_TARGET) · Companion ไม่มี Ultimate · แพ้เมื่อฮีโร่ตายเท่านั้น · ฟื้น HP เต็มทุกด่าน
-        const COMPANION = { COST: 300, EQUIP_SLOTS: ['weapon', 'body'], SKILL_SLOT: 0, EXP_SHARE: 1 };
-        function actorOf(who) { return who === 'comp' ? gameState.companion : gameState.player; }
-        function makeCompanion(className) {
+        // ⚠️ ASSUMPTION (ส่วนที่เจ้านายไม่ได้ระบุ): ตายแล้วยังอยู่ในทีมแต่ไม่ลงสนามจนกว่าจะชุบ · ชุบทำได้เฉพาะนอกการต่อสู้ · Companion ที่ตายไม่ได้ EXP
+        // เจ้านาย: มีได้ 2 คน คนแรก 300G คนที่สองราคา 2 เท่าของคนแรก (600G) · ชุบ = 0.7 เท่าของราคาที่ซื้อตัวนั้น · ฮีโร่ตาย = แพ้
+        const COMPANION = { COST: 300, MAX: 2, SECOND_MULT: 2, REVIVE_MULT: 0.7, EQUIP_SLOTS: ['weapon', 'body'], SKILL_SLOT: 0, EXP_SHARE: 1 };
+        // who: 'comp' / 'comp0' = Companion คนแรก · 'comp1' = คนที่สอง · อื่นๆ = ฮีโร่
+        function actorOf(who) {
+            if (typeof who === 'string' && who.startsWith('comp')) return gameState.companions[+(who.slice(4) || 0)] || null;
+            return gameState.player;
+        }
+        function liveCompanions() { return (gameState.companions || []).filter(c => !c.dead); }
+        function companionPrice(n = gameState.companions.length) { return COMPANION.COST * (n === 0 ? 1 : COMPANION.SECOND_MULT); }
+        function reviveCost(c) { return Math.round(c.buyPrice * COMPANION.REVIVE_MULT); }
+        function makeCompanion(className, buyPrice = COMPANION.COST) {
             const c = CLASS_DATA[className];
             return {
-                isCompanion: true,
+                isCompanion: true, dead: false, buyPrice,
                 classGroup: className, name: c.name, avatar: c.avatar,
                 lvl: 1, exp: 0, totalExp: 0, evolutions: 0, line: null,
                 base: { atk: c.atk, def: c.def, spd: c.spd, hp: c.hp, mp: c.mp },
@@ -1815,11 +1842,23 @@
         }
         function buyCompanion(className) {
             if (gameState.inBattle || !gameState.player || !CLASS_DATA[className]) return false;
-            if (gameState.companion) { log('❌ มี Companion อยู่แล้ว (ช่องฮีโร่เพิ่มมีได้ 1 ช่อง)'); return false; }
-            if (gameState.gold < COMPANION.COST) { log(`❌ ทองไม่พอซื้อ Companion (${gameState.gold}/${COMPANION.COST}G)`); return false; }
-            gameState.gold -= COMPANION.COST;
-            gameState.companion = makeCompanion(className);
-            log(`🤝 ได้ Companion ใหม่: ${className} Lv1 (-${COMPANION.COST}G) · ไม่มีสกิลและอุปกรณ์ ใส่ของให้ได้จากกระเป๋า`);
+            if (gameState.companions.length >= COMPANION.MAX) { log(`❌ มี Companion ครบ ${COMPANION.MAX} คนแล้ว`); return false; }
+            const price = companionPrice();
+            if (gameState.gold < price) { log(`❌ ทองไม่พอซื้อ Companion (${gameState.gold}/${price}G)`); return false; }
+            gameState.gold -= price;
+            gameState.companions.push(makeCompanion(className, price));
+            log(`🤝 ได้ Companion คนที่ ${gameState.companions.length}: ${className} Lv1 (-${price}G) · ไม่มีสกิลและอุปกรณ์ ใส่ของให้ได้จากกระเป๋า`);
+            updateUI();
+            return true;
+        }
+        function reviveCompanion(i) {
+            const c = gameState.companions[i];
+            if (!c || !c.dead || gameState.inBattle) return false;
+            const cost = reviveCost(c);
+            if (gameState.gold < cost) { log(`❌ ทองไม่พอชุบ Companion (${gameState.gold}/${cost}G)`); return false; }
+            gameState.gold -= cost;
+            c.dead = false;
+            log(`✨ ชุบ Companion ${c.avatar} ${c.name} (-${cost}G = ${COMPANION.REVIVE_MULT} เท่าของราคาซื้อ ${c.buyPrice}G)`);
             updateUI();
             return true;
         }
@@ -1860,11 +1899,11 @@
             log(`✨ ร่างใหม่ของ${who}คือ: [${p.name}] !! โบนัสสเตตัสเพิ่มขึ้นมหาศาล${comp ? '' : ` · กระเป๋าขยายเป็น ${bagCapacity(p)} ช่อง`}`);
         }
         function triggerEvolution() {
-            const p = gameState.player, c = gameState.companion;
+            const p = gameState.player;
             log(`🌟 จบ Phase ${gameState.phase}! ระบบเริ่มคำนวณวิวัฒนาการร่าง...`);
             if (p.evolutions >= PROGRESSION.MAX_EVOLUTIONS) log(`(${p.name} วิวัฒนาการครบแล้ว)`);
             else evolveCharacter(p);
-            if (c && c.evolutions < PROGRESSION.MAX_EVOLUTIONS) evolveCharacter(c);   // Companion ใช้ระบบเปลี่ยนอาชีพเดียวกัน
+            gameState.companions.forEach(c => { if (c.evolutions < PROGRESSION.MAX_EVOLUTIONS) evolveCharacter(c); });   // Companion ใช้ระบบเปลี่ยนอาชีพเดียวกัน (ตัวที่ตายก็เปลี่ยนร่าง)
         }
 
         function triggerTournament() {
@@ -1888,7 +1927,7 @@
                 ['สเตตัส', `ATK ${s.atk} · DEF ${s.baseDefPct}% (+${s.equipDef}) · HP ${s.hp} · MP ${s.mp}`],
                 ['แต้มที่ใส่', LEVEL_UP.POINT_STATS.map(k => `${k.toUpperCase()} ${p.points[k]}`).join(' · ')],
                 ['สกิล', skills],
-                ...(gameState.companion ? [['Companion', `${gameState.companion.avatar} ${gameState.companion.name} LV ${gameState.companion.lvl}`]] : []),
+                ...gameState.companions.map((c, i) => [`Companion ${i + 1}`, `${c.avatar} ${c.name} LV ${c.lvl}${c.dead ? ' (ตาย)' : ''}`]),
                 ['ไฟต์ทั้งหมด', `${r.fights || 0} ครั้ง (แพ้ ${r.losses || 0})`],
                 ['เวลาสู้รวม', `${r.simTime || 0} วินาทีจำลอง`],
                 ['ทองคงเหลือ', `${gameState.gold} G`]
@@ -1905,7 +1944,7 @@
 
         function restartGame() {
             Object.assign(gameState, { gold: 50, phase: 1, subStage: 1, playerPos: 7, player: null, enemy: null,
-                inventory: [], shop: [], secretLast: null, companion: null, inBattle: false, screen: 'class', runStats: null });
+                inventory: [], shop: [], secretLast: null, companions: [], inBattle: false, screen: 'class', runStats: null });
             document.getElementById('end-modal').classList.add('hidden');
             closePrep();
             document.getElementById('combat-log').innerHTML = '';
@@ -1940,12 +1979,14 @@
                         `<button ${dis} onclick="askLearn(${index}, ${slot})" title="เรียนลงช่อง ${SLOT_NAMES[slot]}" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded text-[10px] disabled:opacity-40">เรียน ${SLOT_SHORT[slot]}</button>`).join(' ');
             }
             // Companion: ปุ่มใส่/เรียนให้ Companion (อาวุธ/ชุด และสกิลเฉพาะอาชีพ 1 ช่อง)
-            const comp = gameState.companion;
-            if (comp && item.type === 'equip' && COMPANION.EQUIP_SLOTS.includes(item.slot) && canEquip(comp, item).ok) {
-                use += ` <button ${dis} onclick="equipItem(${index}, 'comp')" title="ใส่ให้ Companion" class="px-2 py-0.5 bg-teal-700 hover:bg-teal-600 text-white rounded text-[10px] disabled:opacity-40">ใส่ 🤝</button>`;
-            } else if (comp && sk && companionSkillOk(comp, sk.id).ok) {
-                use += ` <button ${dis} onclick="askLearn(${index}, ${COMPANION.SKILL_SLOT}, 'comp')" title="ให้ Companion เรียน" class="px-2 py-0.5 bg-teal-700 hover:bg-teal-600 text-white rounded text-[10px] disabled:opacity-40">เรียน 🤝</button>`;
-            }
+            gameState.companions.forEach((comp, ci) => {
+                const tag = gameState.companions.length > 1 ? `🤝${ci + 1}` : '🤝';
+                if (item.type === 'equip' && COMPANION.EQUIP_SLOTS.includes(item.slot) && canEquip(comp, item).ok) {
+                    use += ` <button ${dis} onclick="equipItem(${index}, 'comp${ci}')" title="ใส่ให้ Companion ${ci + 1} (${comp.classGroup})" class="px-2 py-0.5 bg-teal-700 hover:bg-teal-600 text-white rounded text-[10px] disabled:opacity-40">ใส่ ${tag}</button>`;
+                } else if (sk && companionSkillOk(comp, sk.id).ok) {
+                    use += ` <button ${dis} onclick="askLearn(${index}, ${COMPANION.SKILL_SLOT}, 'comp${ci}')" title="ให้ Companion ${ci + 1} (${comp.classGroup}) เรียน" class="px-2 py-0.5 bg-teal-700 hover:bg-teal-600 text-white rounded text-[10px] disabled:opacity-40">เรียน ${tag}</button>`;
+                }
+            });
             const partner = findMergePartner(index);
             const mergeBtn = partner >= 0 ? `<button ${dis} onclick="mergeBag(${index}, ${partner})" title="รวมกับ [${gameState.inventory[partner].name}] สเตตัสและราคา × ${MERGE.MULT}" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded text-[10px] disabled:opacity-40">🔗 รวม</button>` : '';
             const toSkills = mode === 'char' && item.type === 'book' ? `<button onclick="prepTab('skills')" class="px-2 py-0.5 bg-slate-600 hover:bg-slate-500 text-white rounded text-[10px]">ไปแท็บสกิล</button>` : '';
